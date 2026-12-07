@@ -1,0 +1,147 @@
+import { config } from './config.js';
+
+const QUEUE_ORIGIN = 'https://qr-ntu.connections.com.vn';
+const REQUEST_TIMEOUT_MS = 8000;
+
+let _status = {
+  ok: false,
+  hidden: true,
+  queue: null,
+  updatedAt: null,
+};
+let _inflight = null;
+let _pendingQid = null;
+let _disabledLogged = false;
+
+function debug(...args) {
+  console.error('[queue]', ...args);
+}
+
+function isConfigured() {
+  return Boolean(config.queueToken && config.queueId);
+}
+
+async function callQueue(payload) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(config.queueApiUrl, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        accept: 'application/json',
+        'accept-language': 'vi-VN,vi;q=0.9,en;q=0.8',
+        authorization: `Bearer ${config.queueToken}`,
+        'cache-control': 'no-cache',
+        'content-type': 'text/plain;charset=UTF-8',
+        origin: QUEUE_ORIGIN,
+        pragma: 'no-cache',
+        referer: `${QUEUE_ORIGIN}/`,
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      },
+      body: JSON.stringify({ d: payload, e: {} }),
+    });
+    const text = await response.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${text.slice(0, 120)}`);
+    }
+    if (!data || data.ok === false) {
+      throw new Error(data?.error || 'queue request failed');
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function leaveQueue(qid) {
+  const data = await callQueue({
+    act: 'leave',
+    q: config.queueId,
+    qID: qid,
+  });
+  return typeof data.queue === 'string' ? data.queue : null;
+}
+
+export async function refreshQueue() {
+  if (!isConfigured()) {
+    if (!_disabledLogged) {
+      _disabledLogged = true;
+      debug('disabled (thiếu QUEUE_TOKEN hoặc QUEUE_ID)');
+    }
+    return _status;
+  }
+  if (_inflight) return _inflight;
+
+  _inflight = (async () => {
+    const startedAt = Date.now();
+    try {
+      if (_pendingQid) {
+        try {
+          const queue = await leaveQueue(_pendingQid);
+          _pendingQid = null;
+          _status = { ok: true, hidden: false, queue, updatedAt: Date.now() };
+          debug(`leave-retry ${Date.now() - startedAt}ms queue=${queue}`);
+          return _status;
+        } catch (error) {
+          _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
+          debug(`leave-retry failed: ${error.message}`);
+          return _status;
+        }
+      }
+
+      const joined = await callQueue({
+        act: 'join',
+        q: config.queueId,
+      });
+      const qid = joined.qID;
+      if (!qid) throw new Error('join không trả qID');
+      _pendingQid = qid;
+      debug(`join ${Date.now() - startedAt}ms qID=${qid} queue=${joined.queue || '?'}`);
+
+      try {
+        const queue = await leaveQueue(qid);
+        _pendingQid = null;
+        _status = { ok: true, hidden: false, queue, updatedAt: Date.now() };
+        debug(`leave ${Date.now() - startedAt}ms queue=${queue}`);
+      } catch (error) {
+        _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
+        debug(`leave failed: ${error.message} (sẽ thử lại)`);
+      }
+      return _status;
+    } catch (error) {
+      _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
+      debug(`poll failed ${Date.now() - startedAt}ms: ${error.message}`);
+      return _status;
+    } finally {
+      _inflight = null;
+    }
+  })();
+
+  return _inflight;
+}
+
+export function getQueueStatus() {
+  return _status;
+}
+
+export async function stopQueue() {
+  if (_inflight) {
+    await _inflight.catch(() => {});
+  }
+  if (_pendingQid) {
+    try {
+      await leaveQueue(_pendingQid);
+      _pendingQid = null;
+    } catch (error) {
+      debug(`shutdown leave failed: ${error.message}`);
+    }
+  }
+}

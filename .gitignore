@@ -1,0 +1,12 @@
+node_modules/
+.env
+.profile/
+.profile-ci/
+.profile-ci*/
+.tgc
+.cache/
+.vercel/
+research/
+backend/backend.zip
+*.log
+dist/

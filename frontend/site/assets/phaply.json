@@ -1,0 +1,30 @@
+{
+  "updatedAt": "05/12/2026",
+  "cards": [
+    {
+      "title": "Miễn trừ trách nhiệm",
+      "html": "<p>Thông tin trên NTU-Event chỉ mang tính tham khảo. Trang không đảm bảo dữ liệu luôn đầy đủ, chính xác hoặc cập nhật kịp thời.</p>"
+    },
+    {
+      "title": "Không liên kết chính thức",
+      "html": "<p>Đây là dự án cá nhân, không phải website, ứng dụng hay kênh truyền thông chính thức của Trường Đại học Nha Trang.</p>"
+    },
+    {
+      "title": "Dữ liệu và quyền riêng tư",
+      "html": "<ul><li>Trang không yêu cầu bạn nhập tài khoản hay mật khẩu.</li><li>Không lưu bất kỳ thông tin của người dùng.</li></ul>"
+    },
+    {
+      "title": "Ủng hộ tự nguyện",
+      "html": "<p>Ủng hộ là tự nguyện và không hoàn lại. Khoản chuyển khoản đi đến tài khoản cá nhân của người duy trì dự án, <b>không phải tài khoản của trường</b>. Vui lòng kiểm tra kỹ thông tin trên mã QR trước khi chuyển.</p>"
+    },
+    {
+      "title": "Bản quyền và thương hiệu",
+      "html": "<p>Mã nguồn và giao diện thuộc dự án cá nhân. Dữ liệu, tên gọi và nhận diện thương hiệu của trường thuộc quyền của Trường Đại học Nha Trang.</p>"
+    },
+    {
+      "title": "Liên hệ",
+      "html": "<p>Mọi phản ánh đều được liên hệ qua email: <a href=\"mailto:apple@anhsang.qzz.io\">apple@anhsang.qzz.io</a>.</p>"
+    }
+  ],
+  "note": "Việc tiếp tục sử dụng trang đồng nghĩa với việc bạn đã đọc và hiểu các lưu ý trên."
+}

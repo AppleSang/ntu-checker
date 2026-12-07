@@ -1,0 +1,51 @@
+name: Refresh NTU feed
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ntu-feed-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.65.2-${{ runner.os }}
+
+      - name: Install Chromium
+        run: npx -y playwright@1.65.2 install --with-deps chromium
+
+      - name: Refresh feed
+        env:
+          NTU_TGC: ${{ secrets.NTU_TGC }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          HEADLESS: 'true'
+          CHROME_CHANNEL: chromium
+          PROFILE_DIR: .profile-ci
+          NAV_TIMEOUT_MS: '60000'
+        run: npm run refresh

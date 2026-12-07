@@ -1,0 +1,17 @@
+.env
+.profile/
+.profile-ci/
+.profile-ci*/
+.tgc
+.cache/
+.vercel/
+node_modules/
+research/
+dist/
+docs/
+backend/backend.zip
+backend/scripts/
+backend/feed.js
+probe-*.mjs
+inspect-board-api.mjs
+*.log

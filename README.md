@@ -1,0 +1,247 @@
+# NTU Event
+
+Trang xem hoạt động ngoại khóa (HDNK) NTU theo dạng chỉ đọc, lấy dữ liệu từ cổng trường bằng Playwright.
+
+## Kiến trúc
+
+Bản production dùng **Vercel + GitHub Actions + Upstash Redis**:
+
+```
+GitHub Actions (cron 1 giờ)
+  └─ Playwright + TGC → silent SSO → scrape feed
+       └─ ghi JSON vào Upstash Redis
+
+Vercel
+  ├─ frontend tĩnh (frontend/site)
+  └─ /api/* serverless, đọc feed/status từ Upstash
+```
+
+- Vercel **không chạy Chromium**. API chỉ đọc dữ liệu đã được GitHub Actions ghi vào Redis.
+- GitHub Actions là nơi duy nhất scrape dữ liệu, dùng secret `NTU_TGC` để đăng nhập lại khi phiên hết hạn.
+- Local vẫn chạy được bằng Node server + Playwright + TGC như trước.
+
+Luồng đăng nhập đã kiểm chứng:
+
+1. Mở trang HDNK để tạo phiên khách (`sID`).
+2. Inject cookie `TGC` của CAS vào `sso.ntu.edu.vn`, mở `/cas/login?service=...`.
+3. CAS trả ticket, app đổi ticket lấy phiên đăng nhập mới.
+4. Chờ `tôi.đãĐăngNhập()` trả `true`, sau đó mở tab `hđnk` và scrape.
+
+Không dùng `sID`/`aID` để kiểm tra đăng nhập: khách cũng có hai giá trị này. API HDNK còn yêu cầu header `Authorization: Bearer` do SPA tự sinh, nên không thể thay Playwright bằng HTTP thuần.
+
+## Cấu trúc
+
+```
+backend/
+  server.js             HTTP API local + warm-up + CORS + proxy ảnh
+  feed.js               Scraper, silent SSO, cache feed
+  store.js              Upstash/Vercel KV REST + file fallback
+  media.js              Proxy/thumbnail dùng chung local và Vercel
+  event-code.js         Giải mã code QR, tra tên sự kiện
+  queue.js              Join/leave hàng chờ theo request /api/queue
+  audience-labels.js    Tự học ID khoá/khoa từ popup đối tượng
+  data/                 audience-labels.json (có thể sửa tay)
+  config.js             Cấu hình từ biến môi trường
+  scripts/login.js      Đăng nhập SSO, ghi TGC vào .tgc
+  scripts/refresh-feed.js  Scrape một lần, ghi feed/status vào store
+  scripts/serve-frontend.js  Static server khi dev
+api/[...path].js        Vercel serverless API
+.github/workflows/      Cron refresh feed
+frontend/site/          Frontend tĩnh
+research/debug/         Script probe/debug (không cần cho chạy thật)
+```
+
+## Chạy local
+
+```powershell
+npm install
+npm run login        # mở Chrome, đăng nhập SSO một lần
+npm start            # API + warm-up tại http://127.0.0.1:12345
+npm run frontend     # static frontend tại http://127.0.0.1:8080
+```
+
+`npm run login` mở Chrome để đăng nhập, rồi ghi cookie TGC vào `.tgc` (đã gitignore) trước khi đóng trình duyệt. Không thể dựa vào `.profile/` sau khi đóng Chrome vì TGC và sID là session cookie và bị xoá. Backend tự đọc `.tgc` nếu chưa có `NTU_TGC`. Khi phiên hết hạn, chạy lại `npm run login`.
+
+Có thể đặt thẳng TGC vào `.env` nếu muốn:
+
+```powershell
+npm run login
+# copy nội dung .tgc vào NTU_TGC trong .env (không commit)
+```
+
+Nếu đã điền `NTU_TGC` trong `.env`, mỗi lần đăng nhập lại nhớ cập nhật giá trị mới hoặc xoá dòng đó để backend dùng `.tgc`. `NTU_TGC` được ưu tiên hơn file.
+
+`npm run login` chỉ in đường dẫn và độ dài, không in giá trị cookie. Dừng `npm start` trước khi chạy để tránh khoá profile. `npm run login` là bước `prestart` của `npm start`; dùng `npm run start:api` nếu muốn bỏ qua đăng nhập tự động.
+
+Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `NTU_TGC`, `QUEUE_TOKEN`, `QUEUE_ID`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
+
+Frontend đọc API từ `frontend/site/assets/config.js`:
+
+- Local/file → `http://127.0.0.1:12345`.
+- Vercel hoặc domain riêng → cùng origin (`''`), gọi `/api/...`.
+- GitHub Pages → backend công khai cũ (có thể đổi bằng `?api=` trên URL).
+
+## Triển khai Vercel + GitHub Actions
+
+### 0. Chuẩn bị một repo GitHub duy nhất
+
+Root của dự án hiện chưa phải Git repo, còn `frontend/site` là một Git repo riêng. Nếu `git init` ở root ngay, Git sẽ coi `frontend/site` là submodule và Vercel sẽ không có file frontend. Cần gộp trước:
+
+```powershell
+# Giữ lại repo frontend cũ để backup, không xoá
+Move-Item frontend/site/.git "$env:USERPROFILE\NTU-Event-frontend-git-backup"
+
+git init
+git add .
+git commit -m "NTU Event: Vercel + GitHub Actions"
+git branch -M main
+git remote add origin https://github.com/<tài-khoản>/<repo>.git
+git push -u origin main
+```
+
+Kiểm tra `git status` trước khi commit: không được thấy `.env`, `.tgc`, `.profile/`, `.cache/` hay `node_modules/`. Nếu vẫn muốn cập nhật GitHub Pages cũ, push thay đổi frontend lên repo `NTU-Event` trước khi move `.git`, hoặc restore backup sau.
+
+Nếu không muốn move `.git`, có thể tạo một thư mục root mới, copy toàn bộ file (trừ `frontend/site/.git`) rồi `git init` ở đó.
+
+### 1. Tạo Upstash Redis
+
+Tạo database Upstash (hoặc Vercel KV) và lấy:
+
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+
+Hai giá trị này phải giống nhau ở **GitHub Actions** và **Vercel**. Mặc định dùng key `ntu:feed` và `ntu:status`; có thể đổi bằng `STORE_FEED_KEY`, `STORE_STATUS_KEY`.
+
+### 2. Lấy TGC và tạo GitHub secret
+
+Trên máy đã đăng nhập:
+
+```powershell
+npm run login
+```
+
+Lệnh này ghi TGC vào `.tgc`. Mở file `.tgc`, copy toàn bộ nội dung. Trong GitHub repo → **Settings → Secrets and variables → Actions**, thêm:
+
+- `NTU_TGC` — nội dung file `.tgc`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+
+Không commit `.tgc`, `.env`, `.profile/` hay bất kỳ token nào.
+
+### 3. Cấu hình Vercel
+
+Import repo vào Vercel. Cấu hình đã có trong `vercel.json`:
+
+- Output directory: `frontend/site`
+- API: `api/[...path].js`
+- Region: `sin1`
+
+Thêm Environment Variables cho Vercel:
+
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `QUEUE_TOKEN`, `QUEUE_ID` — nếu muốn footer hàng chờ hoạt động
+- `ALLOWED_ORIGINS` — chỉ cần khi frontend chạy ở origin khác (cách nhau bằng dấu phẩy)
+
+Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape.
+
+### 4. Chạy cron lần đầu
+
+Workflow `.github/workflows/refresh-feed.yml` chạy mỗi 1 giờ và có nút **Run workflow**. Sau lần chạy đầu:
+
+- `GET https://<domain>/api/status` trả `feed: "ready"`, `refresh.ok: true`.
+- Mở chính trang Vercel: frontend gọi `/api/feed` cùng origin và nhận danh sách hoạt động. Gọi `/api/feed` trực tiếp bằng trình duyệt/curl không có Origin hợp lệ sẽ bị `403` theo thiết kế.
+- Nếu chưa có dữ liệu, `/api/feed` trả `202 { loading: true }` và frontend tự thử lại.
+
+GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy, chỉ dựa vào `NTU_TGC`, nên không cần upload `.profile/`.
+
+### 5. Khi TGC hết hạn
+
+TGC là session cookie của CAS. Cron 1 giờ vẫn giữ phiên ấm tương đối, nhưng TGT phía server vẫn có thể hết hạn. Khi đó:
+
+- `/api/status` có `refresh.needsLogin: true`.
+- Log workflow báo `NO_FEED`.
+
+Cách xử lý: chạy lại `npm run login` → cập nhật secret `NTU_TGC` từ file `.tgc`. Không cần đổi code.
+
+Chưa xác định được TTL chính xác của TGT phía CAS (payload TGC bị mã hoá). TGC đã từng còn hiệu lực sau hơn 25 phút và hết sau khoảng 2 ngày; cron 1 giờ giúp giữ phiên ấm nhưng không đảm bảo tuyệt đối. Nếu workflow báo `needsLogin`, chỉ cần làm lại bước trên.
+
+Lưu ý: GitHub Actions có thể trễ vài phút, và workflow schedule có thể bị tạm dừng nếu repo không hoạt động lâu. Có thể bấm **Run workflow** thủ công bất cứ lúc nào.
+
+Để giữ miễn phí, nên để repo **public**: GitHub Actions miễn phí không giới hạn phút cho repo public. Repo private chỉ có 2.000 phút/tháng, cron 1 giờ sẽ tốn khoảng 720 phút/tháng nếu mỗi lần chạy 1 phút — vẫn trong hạn mức, nhưng nên theo dõi. Nếu muốn tiết kiệm hơn, có thể giảm tần suất cron và tăng `CACHE_TTL_MS` tương ứng.
+
+## API
+
+- `GET /api/feed` — feed đã scrape; `202` nếu chưa có.
+- `GET /api/event?code=...` — tên sự kiện từ code QR.
+- `GET /api/queue` — join/leave hàng chờ một lượt.
+- `GET /api/status`, `GET /api/health` — trạng thái feed/store/queue.
+- `GET /api/thumb?src=...` — proxy ảnh connections.vn.
+
+Các API dữ liệu (`/api/feed`, `/api/event`, `/api/queue`) chỉ cho phép:
+
+- Origin trong allow-list: `localhost`/`127.0.0.1` mọi cổng, `https://applesang.github.io`, hoặc `ALLOWED_ORIGINS`.
+- Request cùng origin từ chính site Vercel (`Sec-Fetch-Site: same-origin` hoặc Referer cùng host).
+
+Gọi trực tiếp không có Origin/Referer hợp lệ sẽ nhận `403` với nội dung `Tại sao bạn lại lại làm thế với tôi?`. Ảnh qua `/api/thumb` vẫn mở được bình thường.
+
+Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
+
+## Màn hình tải
+
+Không còn dữ liệu mẫu dự phòng. Khi backend chưa sẵn sàng hoặc mất kết nối, trang giữ màn hình tải, hiện trạng thái “Đang khởi động máy chủ…” hoặc “Chờ chút, đang xử lý lỗi…” và tự thử lại. Logo có aura màu, kể cả khi đang dùng giao diện nhẹ. Bảng tin chỉ hiện khi API trả dữ liệu hợp lệ.
+
+## GitHub Pages (legacy)
+
+Trang cũ: `https://applesang.github.io/NTU-Event/`.
+
+Chỉ upload **nội dung bên trong `frontend/site/`** lên thư mục GitHub Pages đang phát hành. Không upload `backend/`, `.env`, `node_modules/`, `research/`, `docs/` hay `package.json`.
+
+GitHub Pages không có API cùng origin. Mặc định `assets/config.js` trỏ về backend công khai cũ; có thể đổi bằng `?api=https://...` hoặc sửa `pagesBase` trong `config.js`. Khi đã có domain Vercel, nên chuyển hẳn sang Vercel.
+
+## Trang chờ điểm danh
+
+Mã QR check-in/check-out trên trang Hoạt động mở `redirect.html?code=<base64>`. QR chỉ chứa phần code, không chứa `to`, `kind` hay `title`.
+
+- Trang redirect decode base64: `in...` là check-in, `out...` là check-out.
+- URL đích được dựng lại thành `https://qr-ntu.connections.com.vn/?hdnk=hdnk<code>`.
+- Tên sự kiện lấy từ `GET /api/event?code=...`; API chỉ trả `{ "title": "..." }`.
+- Nếu chưa có feed, API trả `202` và trang thử lại; nếu không tìm thấy, tiêu đề tạm là “Hoạt động NTU”.
+- Hiện thông báo cảm ơn trong 5 giây.
+- Poll `/api/queue` mỗi 5 giây.
+- Nếu phần đầu của chuỗi hàng chờ (ví dụ `0/23/100`) lớn hơn `1`, hiện popup cảnh báo hàng chờ đang đầy.
+- Khi phần đầu về `0`, tự chuyển sang URL check-in/check-out đã dựng.
+- Có game rắn kiểu Nokia, chơi bằng vuốt hoặc phím mũi tên trong lúc chờ; chạm tường sẽ chui sang cạnh đối diện, tự cắn thân mới thua.
+
+## Backend zip (legacy)
+
+Bản đóng gói cũ nằm ở `dist/ntu-backend.zip`. Cách chạy trên server:
+
+1. Giải nén, vào thư mục `ntu-backend`.
+2. `npm install`.
+3. Copy `.env.example` thành `.env`, điền `QUEUE_TOKEN`, `QUEUE_ID` và cấu hình cần thiết.
+4. Copy `.tgc` đã tạo từ máy local sang server, hoặc chạy `npm run login` trên máy có giao diện. `.profile/` chỉ là profile trình duyệt; không chứa TGC sau khi đóng Chrome.
+5. `npm run start:api` (bỏ qua bước login tự động của `npm start`).
+
+Máy chủ cần cài Google Chrome vì backend dùng `playwright-core` với `CHROME_CHANNEL=chrome`. Với cách Vercel + GitHub Actions, không cần bước này.
+
+## Ủng hộ
+
+Trang **Ủng hộ** tạo QR từ chuỗi VietQR trong `frontend/site/assets/app.js` và đọc bảng xếp hạng từ `frontend/site/assets/ungho.json`:
+
+```json
+{
+  "donors": [
+    { "name": "Tên người ủng hộ", "amount": 50000, "message": "Lời nhắn (không bắt buộc)" }
+  ]
+}
+```
+
+Có thể dùng `entries` thay cho `donors`, hoặc `soTien`/`ten`/`loiNhan`. Mục có `"hidden": true` hoặc số tiền `<= 0` sẽ bị bỏ qua. Bảng xếp hạng sắp xếp theo số tiền giảm dần.
+
+## Giao diện
+
+- Mặc định vào trang là **giao diện nhẹ**: nền trắng, không đổ bóng, blur, animation hay hiệu ứng nền.
+- Nút **Giao diện đẹp** bật lại hiệu ứng đầy đủ; trước khi bật sẽ hiện cảnh báo về tài nguyên GPU/CPU.
+- Lựa chọn được lưu trong `localStorage` với khoá `ntu-ui-effects`.
+- Topbar luôn căn giữa; tab đang chọn có hiệu ứng chuyển động khi đổi trang.

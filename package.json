@@ -1,0 +1,21 @@
+{
+  "name": "ntu-event",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only personal feed for NTU extracurricular activities (HDNK).",
+  "scripts": {
+    "login": "node backend/scripts/login.js",
+    "refresh": "node backend/scripts/refresh-feed.js",
+    "prestart": "npm run login",
+    "start": "node backend/server.js",
+    "start:api": "node backend/server.js",
+    "frontend": "node backend/scripts/serve-frontend.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

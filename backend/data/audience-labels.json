@@ -1,0 +1,19 @@
+{
+  "cohorts": {
+    "19034": "Khóa 63",
+    "39921": "Khóa 64",
+    "41770": "Khóa 65",
+    "51159": "Khóa 66",
+    "78452": "Khóa 68",
+    "78453": "Khóa 67"
+  },
+  "faculties": {
+    "82065": "Khoa Động lực và Ô tô",
+    "82070": "Khoa Khoa học Thủy sản",
+    "82071": "Khoa Nuôi trồng Thủy sản",
+    "82072": "Khoa Công nghệ Sinh học",
+    "82073": "Khoa Công nghệ Thực phẩm",
+    "82074": "Khoa Kỹ thuật Hóa học và Môi trường"
+  },
+  "majors": {}
+}
