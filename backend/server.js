@@ -102,14 +102,14 @@ async function autoRefreshFeed() {
   if (autoRefreshing || isFeedWarming()) return;
   autoRefreshing = true;
   const startedAt = Date.now();
-  console.log('[refresh] hourly start');
+  console.log('[refresh] auto start');
   try {
     const data = await getFeed({ force: true });
     console.log(
-      `[refresh] hourly ready ${Date.now() - startedAt}ms (${data?.count || 0} items)`,
+      `[refresh] auto ready ${Date.now() - startedAt}ms (${data?.count || 0} items)`,
     );
   } catch (error) {
-    console.error(`[refresh] hourly failed ${Date.now() - startedAt}ms: ${error.message}`);
+    console.error(`[refresh] auto failed ${Date.now() - startedAt}ms: ${error.message}`);
   } finally {
     autoRefreshing = false;
   }
@@ -119,7 +119,10 @@ function startAutoRefresh() {
   if (hourlyTimer || !(config.refreshIntervalMs > 0)) return;
   hourlyTimer = setInterval(autoRefreshFeed, config.refreshIntervalMs);
   hourlyTimer.unref?.();
-  console.log(`[refresh] auto every ${Math.round(config.refreshIntervalMs / 60000)} min`);
+  const minutes = Math.round(config.refreshIntervalMs / 60000);
+  console.log(
+    `[refresh] auto every ${minutes >= 1 ? `${minutes} min` : `${Math.round(config.refreshIntervalMs / 1000)} s`}`,
+  );
 }
 
 const server = http.createServer(async (req, res) => {
