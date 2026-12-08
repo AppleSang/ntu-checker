@@ -56,6 +56,9 @@ function isAllowedOrigin(origin, host) {
 }
 
 function isAllowedRequest(req, host) {
+  const mode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();
+  const dest = String(req.headers['sec-fetch-dest'] || '').toLowerCase();
+  if (mode === 'navigate' || dest === 'document') return false;
   if (req.headers.origin) return isAllowedOrigin(req.headers.origin, host);
   const referer = req.headers.referer;
   if (referer) {

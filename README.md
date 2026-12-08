@@ -198,7 +198,7 @@ Các API `/api/*` chỉ cho phép các origin sau:
 - Origin phụ khai báo trong `ALLOWED_ORIGINS`.
 - Local dev: `localhost`/`127.0.0.1` mọi cổng khi backend cũng chạy trên máy local.
 
-Request từ origin khác, hoặc mở trực tiếp API không có Origin/Referer hợp lệ, sẽ nhận `302` chuyển sang `https://www.youtube.com/watch?v=mE22IOUbBCc`. Frontend cũng chuyển hướng khi nhận response bị chặn từ API.
+Request từ origin khác, hoặc mở trực tiếp API trên thanh địa chỉ, sẽ nhận `302` chuyển sang `https://www.youtube.com/watch?v=mE22IOUbBCc`. Web UI vẫn giữ nguyên và chỉ hiện lỗi nếu API không cho phép, không bị chuyển hướng.
 
 Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
 
