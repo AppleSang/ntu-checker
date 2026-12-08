@@ -141,7 +141,7 @@ Thêm Environment Variables cho Vercel:
 - `UPSTASH_REDIS_REST_URL`
 - `UPSTASH_REDIS_REST_TOKEN`
 - `QUEUE_TOKEN`, `QUEUE_ID` — nếu muốn footer hàng chờ hoạt động
-- `ALLOWED_ORIGINS` — chỉ cần khi frontend chạy ở origin khác (cách nhau bằng dấu phẩy)
+- `ALLOWED_ORIGINS` — thêm origin phụ nếu dùng custom domain/Cloudflare (cách nhau bằng dấu phẩy). Mặc định đã cho GitHub Pages và `ntu-checker-delta.vercel.app`.
 
 Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape.
 
@@ -150,7 +150,7 @@ Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape.
 Workflow `.github/workflows/refresh-feed.yml` chạy mỗi 1 giờ và có nút **Run workflow**. Sau lần chạy đầu:
 
 - `GET https://<domain>/api/status` trả `feed: "ready"`, `refresh.ok: true`.
-- Mở chính trang Vercel: frontend gọi `/api/feed` cùng origin và nhận danh sách hoạt động. Gọi `/api/feed` trực tiếp bằng trình duyệt/curl không có Origin hợp lệ sẽ bị `403` theo thiết kế.
+- Mở chính trang Vercel: frontend gọi `/api/feed` cùng origin và nhận danh sách hoạt động. Gọi `/api/feed` trực tiếp bằng trình duyệt/curl không có Origin/Referer hợp lệ sẽ bị chuyển hướng sang YouTube theo thiết kế.
 - Nếu chưa có dữ liệu, `/api/feed` trả `202 { loading: true }` và frontend tự thử lại.
 
 GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy, chỉ dựa vào `NTU_TGC`, nên không cần upload `.profile/`.
@@ -170,6 +170,19 @@ Lưu ý: GitHub Actions có thể trễ vài phút, và workflow schedule có th
 
 Để giữ miễn phí, nên để repo **public**: GitHub Actions miễn phí không giới hạn phút cho repo public. Repo private chỉ có 2.000 phút/tháng, cron 1 giờ sẽ tốn khoảng 720 phút/tháng nếu mỗi lần chạy 1 phút — vẫn trong hạn mức, nhưng nên theo dõi. Nếu muốn tiết kiệm hơn, có thể giảm tần suất cron và tăng `CACHE_TTL_MS` tương ứng.
 
+### 6. Gắn custom domain qua Cloudflare (tuỳ chọn)
+
+Nếu domain dùng Cloudflare làm DNS:
+
+1. Vercel → Project → Settings → Domains → Add domain.
+2. Cloudflare → DNS → thêm bản ghi đúng như Vercel hiển thị:
+   - Subdomain: `CNAME`, ví dụ `ntu` → target Vercel cung cấp.
+   - Apex: `A`, ví dụ `@` → IP Vercel cung cấp.
+3. Để **Proxy status: DNS only** (đám mây xám) cho bản ghi đó. Vercel cần thấy DNS trỏ trực tiếp để cấp SSL; bật proxy Cloudflare có thể gây lỗi xác thực/redirect loop.
+4. Chờ Vercel báo hợp lệ. Sau đó thêm domain vào `ALLOWED_ORIGINS` trên Vercel, nếu không API sẽ chuyển hướng sang YouTube.
+
+Cloudflare chỉ làm DNS; website vẫn chạy trên Vercel.
+
 ## API
 
 - `GET /api/feed` — feed đã scrape; `202` nếu chưa có.
@@ -178,12 +191,14 @@ Lưu ý: GitHub Actions có thể trễ vài phút, và workflow schedule có th
 - `GET /api/status`, `GET /api/health` — trạng thái feed/store/queue.
 - `GET /api/thumb?src=...` — proxy ảnh connections.vn.
 
-Các API dữ liệu (`/api/feed`, `/api/event`, `/api/queue`) chỉ cho phép:
+Các API `/api/*` chỉ cho phép các origin sau:
 
-- Origin trong allow-list: `localhost`/`127.0.0.1` mọi cổng, `https://applesang.github.io`, hoặc `ALLOWED_ORIGINS`.
-- Request cùng origin từ chính site Vercel (`Sec-Fetch-Site: same-origin` hoặc Referer cùng host).
+- `https://applesang.github.io`
+- `https://ntu-checker-delta.vercel.app`
+- Origin phụ khai báo trong `ALLOWED_ORIGINS`.
+- Local dev: `localhost`/`127.0.0.1` mọi cổng khi backend cũng chạy trên máy local.
 
-Gọi trực tiếp không có Origin/Referer hợp lệ sẽ nhận `403` với nội dung `Tại sao bạn lại lại làm thế với tôi?`. Ảnh qua `/api/thumb` vẫn mở được bình thường.
+Request từ origin khác, hoặc mở trực tiếp API không có Origin/Referer hợp lệ, sẽ nhận `302` chuyển sang `https://www.youtube.com/watch?v=mE22IOUbBCc`. Frontend cũng chuyển hướng khi nhận response bị chặn từ API.
 
 Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
 

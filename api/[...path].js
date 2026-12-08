@@ -4,42 +4,73 @@ import { getQueueStatus, refreshQueue } from '../backend/queue.js';
 import { findEventByCode, normalizeEventCode } from '../backend/event-code.js';
 import { createThumbServer, withThumbProxy } from '../backend/media.js';
 
-const DENY_TEXT = 'Tại sao bạn lại lại làm thế với tôi?';
+const YOUTUBE_URL = 'https://www.youtube.com/watch?v=mE22IOUbBCc';
+const ALLOWED_API_ORIGINS = new Set(
+  [
+    'https://applesang.github.io',
+    'https://ntu-checker-delta.vercel.app',
+    ...config.allowedOrigins,
+  ]
+    .map((value) => {
+      try {
+        return new URL(value).origin;
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean),
+);
+const ALLOWED_API_HOSTS = new Set(
+  [...ALLOWED_API_ORIGINS].map((value) => new URL(value).hostname.toLowerCase()),
+);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
-const PAGES_ORIGIN = 'https://applesang.github.io';
-const EXTRA_ORIGINS = new Set(config.allowedOrigins);
 const serveThumb = createThumbServer({ fallbackUrl: '/assets/cover-default.webp' });
-
-function isProtectedApi(pathname) {
-  return pathname === '/api/feed' || pathname === '/api/queue' || pathname === '/api/event';
-}
 
 function hostOf(req) {
   return String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost');
 }
 
-function isAllowedOrigin(origin, host) {
-  if (!origin) return false;
-  if (origin === PAGES_ORIGIN || LOCAL_ORIGIN.test(origin) || EXTRA_ORIGINS.has(origin)) {
-    return true;
-  }
+function hostnameOf(host) {
   try {
-    return new URL(origin).host === host;
+    return new URL(`http://${host}`).hostname.toLowerCase();
   } catch {
-    return false;
+    return '';
   }
 }
 
-function isSameOriginRequest(req, host) {
-  const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
-  if (site === 'same-origin') return true;
+function isLocalHost(host) {
+  const name = hostnameOf(host);
+  return name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '[::1]';
+}
+
+function isAllowedOrigin(origin, host) {
+  if (!origin) return false;
+  let normalized;
+  try {
+    normalized = new URL(origin).origin;
+  } catch {
+    return false;
+  }
+  if (ALLOWED_API_ORIGINS.has(normalized)) return true;
+  return isLocalHost(host) && LOCAL_ORIGIN.test(normalized);
+}
+
+function isAllowedRequest(req, host) {
+  if (req.headers.origin) return isAllowedOrigin(req.headers.origin, host);
   const referer = req.headers.referer;
   if (referer) {
     try {
-      return new URL(referer).host === host;
-    } catch {}
+      return isAllowedOrigin(new URL(referer).origin, host);
+    } catch {
+      return false;
+    }
   }
-  return false;
+  const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+  return site === 'same-origin' && ALLOWED_API_HOSTS.has(hostnameOf(host));
+}
+
+function isApiRequest(pathname) {
+  return pathname.startsWith('/api/');
 }
 
 function applyCors(req, res) {
@@ -65,13 +96,13 @@ function sendJson(res, status, body, cacheControl = 'no-store') {
   res.end(payload);
 }
 
-function sendText(res, status, text) {
-  res.writeHead(status, {
-    'content-type': 'text/plain; charset=utf-8',
+function sendRedirect(res, location) {
+  res.writeHead(302, {
+    location,
     'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(text),
+    'content-length': 0,
   });
-  res.end(text);
+  res.end();
 }
 
 export default async function handler(req, res) {
@@ -86,8 +117,8 @@ export default async function handler(req, res) {
     );
   });
 
-  if (req.headers.origin && !isAllowedOrigin(req.headers.origin, host)) {
-    sendText(res, 403, DENY_TEXT);
+  if (isApiRequest(url.pathname) && !isAllowedRequest(req, host)) {
+    sendRedirect(res, YOUTUBE_URL);
     return;
   }
   applyCors(req, res);
@@ -96,13 +127,6 @@ export default async function handler(req, res) {
     res.writeHead(204);
     res.end();
     return;
-  }
-
-  if (isProtectedApi(url.pathname) && !req.headers.origin) {
-    if (!isSameOriginRequest(req, host)) {
-      sendText(res, 403, DENY_TEXT);
-      return;
-    }
   }
 
   try {
