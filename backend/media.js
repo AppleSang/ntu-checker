@@ -109,14 +109,14 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
           res.writeHead(200, {
             'content-type': 'image/webp',
             'content-length': data.length,
-            'cache-control': 'public, max-age=3600',
+            'cache-control': 'private, max-age=3600',
           });
           res.end(data);
           return;
         } catch {}
       }
       if (fallbackUrl) {
-        res.writeHead(302, { location: fallbackUrl, 'cache-control': 'public, max-age=300' });
+        res.writeHead(302, { location: fallbackUrl, 'cache-control': 'private, max-age=300' });
         res.end();
         return;
       }
@@ -137,7 +137,7 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
         res.writeHead(200, {
           'content-type': sniffImageType(cached) || 'image/webp',
           'content-length': cached.length,
-          'cache-control': 'public, max-age=31536000, immutable',
+          'cache-control': 'private, max-age=31536000, immutable',
         });
         res.end(cached);
         return;
@@ -160,7 +160,7 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
     res.writeHead(200, {
       'content-type': fetched.type,
       'content-length': fetched.buffer.length,
-      'cache-control': 'public, max-age=31536000, immutable',
+      'cache-control': 'private, max-age=31536000, immutable',
     });
     res.end(fetched.buffer);
   };

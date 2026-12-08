@@ -146,12 +146,7 @@ export default async function handler(req, res) {
         });
         return;
       }
-      sendJson(
-        res,
-        200,
-        withThumbProxy({ ...feed, cached: true, source: 'store' }),
-        'public, s-maxage=60, stale-while-revalidate=300',
-      );
+      sendJson(res, 200, withThumbProxy({ ...feed, cached: true, source: 'store' }));
       return;
     }
 
