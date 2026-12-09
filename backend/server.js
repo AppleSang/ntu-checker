@@ -23,6 +23,7 @@ const ALLOWED_API_ORIGINS = new Set(
   [
     'https://applesang.github.io',
     'https://ntu-checker-delta.vercel.app',
+    'https://ntu-event.anhsang.qzz.io',
     ...config.allowedOrigins,
   ]
     .map((value) => {
