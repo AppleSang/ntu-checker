@@ -195,6 +195,7 @@ Các API `/api/*` chỉ cho phép các origin sau:
 
 - `https://applesang.github.io`
 - `https://ntu-checker-delta.vercel.app`
+- `https://ntu-event.anhsang.qzz.io`
 - Origin phụ khai báo trong `ALLOWED_ORIGINS`.
 - Local dev: `localhost`/`127.0.0.1` mọi cổng khi backend cũng chạy trên máy local.
 
