@@ -426,13 +426,13 @@
     <tr><td>Ví dụ “Đáng ngờ”</td><td>8/100 — Rủi ro cao</td><td class="ok">Đạt</td></tr>
     <tr><td>Ví dụ “Mơ hồ”</td><td>55/100 — Cần kiểm tra thêm</td><td class="ok">Đạt</td></tr>
     <tr><td>Sao chép phiếu</td><td>“Đã sao chép phiếu.”</td><td class="ok">Đạt</td></tr>
-    <tr><td>Tải tệp</td><td><code>phieu-kiem-chung-202612100104.txt</code></td><td class="ok">Đạt</td></tr>
+    <tr><td>Tải tệp</td><td><code>phieu-kiem-chung-202612100111.txt</code></td><td class="ok">Đạt</td></tr>
     <tr><td>Chuyển tab bằng ArrowRight</td><td>Sang tab “02 Nội dung”</td><td class="ok">Đạt</td></tr>
     <tr><td>Giới hạn lịch sử</td><td>Sau 9 lần lưu còn 5 phiếu</td><td class="ok">Đạt</td></tr>
     <tr><td>Tràn ngang mobile</td><td>0px</td><td class="ok">Đạt</td></tr>
     <tr><td>Menu mobile</td><td><code>aria-expanded</code> true/false; menu hiện/ẩn đúng</td><td class="ok">Đạt</td></tr>
     <tr><td>Nút ví dụ trên mobile</td><td>85×44px, đạt vùng chạm 44px; có xác nhận trước khi ghi đè</td><td class="ok">Đạt</td></tr>
-    <tr><td>Liên kết hồ sơ trong footer</td><td>4 URL GitHub đúng, không còn đường dẫn <code>../</code> gây 404</td><td class="ok">Đạt</td></tr>
+    <tr><td>Nhãn hồ sơ trong footer</td><td>4 nhãn đúng; 0 liên kết tới kho riêng; nút GitHub mở profile công khai</td><td class="ok">Đạt</td></tr>
     <tr><td>Kết quả trên mobile</td><td>Không tràn ngang (0px)</td><td class="ok">Đạt</td></tr>
     <tr><td>Console và request lỗi</td><td>0 lỗi console; 0 request thất bại</td><td class="ok">Đạt</td></tr>
   </tbody>
@@ -450,10 +450,10 @@
 <p><strong>Hiện tượng:</strong> HTML trỏ tới <code>hero-ai.png</code> nhưng không có tệp; caption lại ghi “do AI tạo”. <strong>Nguyên nhân:</strong> ba lần thử tạo ảnh thất bại do hạn mức/dịch vụ. <strong>Cách sửa:</strong> vẽ <code>hero-illustration.svg</code> bằng SVG, đổi <code>src</code>, sửa alt và caption thành “do nhóm thiết kế bằng SVG”. <strong>Kiểm chứng:</strong> ảnh 800×600 tải xong; không còn tuyên bố AI sai sự thật.</p>
 
 <h4>Lỗi 4 — Định dạng ngày khó đọc</h4>
-<p><strong>Hiện tượng:</strong> meta kết quả hiển thị “07:37 10/12/2026”, dễ nhầm giữa giờ và ngày. <strong>Cách sửa:</strong> dùng dấu phân cách “08:04 · 10/12/2026” trong <code>app.js</code>. <strong>Kiểm chứng:</strong> kết quả chạy thật hiển thị đúng định dạng, vẫn giữ giờ Việt Nam.</p>
+<p><strong>Hiện tượng:</strong> meta kết quả hiển thị “07:37 10/12/2026”, dễ nhầm giữa giờ và ngày. <strong>Cách sửa:</strong> dùng dấu phân cách “08:11 · 10/12/2026” trong <code>app.js</code>. <strong>Kiểm chứng:</strong> kết quả chạy thật hiển thị đúng định dạng, vẫn giữ giờ Việt Nam.</p>
 
 <h4>Lỗi 5 — Liên kết hồ sơ trong footer bị 404</h4>
-<p><strong>Hiện tượng:</strong> bốn liên kết “README / Prompt Log / AI Use Statement / Tài liệu tham khảo” trong footer không mở được khi chạy bằng <code>serve.mjs</code>. <strong>Nguyên nhân:</strong> footer dùng đường dẫn <code>../README.md</code>, nhưng server tĩnh chỉ phục vụ thư mục <code>website/</code>; các tệp hồ sơ nằm ở thư mục cha. <strong>Cách sửa:</strong> trỏ bốn liên kết tới đúng tệp trên GitHub (<code>blob/main/do_an/...</code>), mở tab mới với <code>rel="noopener noreferrer"</code>. <strong>Kiểm chứng:</strong> kiểm tra href trong Playwright; sau khi push, mở từng URL xác nhận HTTP 200.</p>
+<p><strong>Hiện tượng:</strong> bốn liên kết “README / Prompt Log / AI Use Statement / Tài liệu tham khảo” trong footer không mở được khi chạy bằng <code>serve.mjs</code>. <strong>Nguyên nhân:</strong> footer dùng đường dẫn <code>../README.md</code>, nhưng server tĩnh chỉ phục vụ thư mục <code>website/</code>; các tệp hồ sơ nằm ở thư mục cha. <strong>Cách sửa ban đầu:</strong> trỏ bốn liên kết tới GitHub <code>blob/main/do_an/...</code>. Khi kiểm tra công khai, kho đang private nên các URL đó vẫn trả 404 với người ngoài. <strong>Cách sửa cuối:</strong> bỏ liên kết tới kho riêng, giữ bốn nhãn hồ sơ dạng chữ; nút liên hệ trỏ tới profile GitHub công khai của nhóm. <strong>Kiểm chứng:</strong> Playwright ghi nhận 4 nhãn, 0 liên kết tài liệu tới kho riêng; profile GitHub trả HTTP 200.</p>
 
 <h3>5.4. Năm góp ý của reviewer độc lập</h3>
 <p>Sau khi sản phẩm chạy, một AI review agent đọc ba tệp HTML/CSS/JS và kiểm tra nhanh ở 390×844 và 390×667. Nhóm phân loại từng góp ý, chỉ sửa khi tái hiện được và không làm thay đổi phạm vi sản phẩm.</p>

@@ -34,7 +34,7 @@ Dùng checklist này trước khi nộp. Mọi mục đều trỏ tới tệp ho
 - [ ] Điền **email liên hệ** thật (hoặc dùng link repository) vào `README.md` mục 10.
 - [ ] Nếu sửa bìa báo cáo, chạy lại `node do_an/minh-chung/build-pdf.mjs`.
 - [ ] Chạy lại `node do_an/minh-chung/test-ui.mjs` sau mọi thay đổi giao diện.
-- [ ] Push lên GitHub, sau đó mở 4 liên kết hồ sơ ở footer để chắc chắn trả về 200.
+- [ ] Kiểm tra footer có 4 nhãn hồ sơ, không còn liên kết tới kho riêng; nút GitHub mở profile công khai.
 - [ ] Kiểm tra quyền truy cập kho (public hoặc thêm giảng viên) và link sản phẩm Vercel.
 - [ ] Không đưa `.env`, token, mật khẩu, OTP, `sID` hoặc dữ liệu cá nhân vào commit.
 

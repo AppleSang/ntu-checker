@@ -58,10 +58,11 @@ results.errorFocus = await page.evaluate(() => document.activeElement?.id || doc
 const errorBox = await page.locator('#formError').boundingBox();
 const tabsBox = await page.locator('.tabs').boundingBox();
 results.errorAboveTabs = Boolean(errorBox && tabsBox && errorBox.y < tabsBox.y);
-results.footerDocLinks = await page
-  .locator('.footer-links a[href^="https://github.com/AppleSang/ntu-checker/blob/main/do_an/"]')
-  .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-results.footerDocLinkCount = results.footerDocLinks.length;
+results.footerDocLabels = await page
+  .locator('.footer-docs span')
+  .evaluateAll((items) => items.map((item) => item.textContent.trim()));
+results.footerDocLabelCount = results.footerDocLabels.length;
+results.footerDocLinkCount = await page.locator('.footer-links a[href^="https://github.com/AppleSang/ntu-checker/blob/main/do_an/"]').count();
 const exampleBox = await page.locator('[data-example="official"]').boundingBox();
 results.exampleButtonSize = exampleBox
   ? { width: Math.round(exampleBox.width), height: Math.round(exampleBox.height) }

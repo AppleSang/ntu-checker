@@ -18,7 +18,7 @@
 - **Giảng viên hướng dẫn:** `[Tên giảng viên]`
 - **Học phần:** `[Mã học phần]` — Kỹ năng số
 - **Năm học:** 2026–2027
-- **Kho mã nguồn:** https://github.com/AppleSang/ntu-checker
+- **Kho mã nguồn:** https://github.com/AppleSang/ntu-checker (kho private; cấp quyền cho giảng viên khi nộp)
 
 ## 2. Ý tưởng và mục tiêu
 
@@ -162,7 +162,7 @@ do_an/
 
 - **Môi trường:** Chrome (Playwright), desktop 1440×1000, mobile 390×844.
 - **Kết quả chính:** không tràn ngang; form chặn câu trả lời thiếu; ba ví dụ cho 100/8/55 điểm; menu mobile mở/đóng; ảnh proof tải đúng; không có lỗi console nghiêm trọng.
-- **Lỗi đã sửa:** selector menu mobile sai (`#siteNav` → `#site-nav`), ảnh proof 404 do trỏ ra ngoài thư mục website, ảnh hero AI bị thiếu (thay bằng SVG), định dạng ngày thiếu dấu phân cách, liên kết hồ sơ trong footer 404 (đổi sang GitHub).
+- **Lỗi đã sửa:** selector menu mobile sai (`#siteNav` → `#site-nav`), ảnh proof 404 do trỏ ra ngoài thư mục website, ảnh hero AI bị thiếu (thay bằng SVG), định dạng ngày thiếu dấu phân cách, liên kết hồ sơ trong footer 404 (kho private nên chuyển thành nhãn chữ, nút GitHub trỏ profile công khai).
 - **Sửa theo review độc lập:** focus vào tiêu đề kết quả; đưa hộp lỗi lên trên tab và gắn badge/ARIA cho câu thiếu; ẩn kết quả cũ khi sửa đáp án; tăng tương phản viền/focus; tăng nút ví dụ lên 44px và thêm xác nhận trước khi ghi đè.
 - **Ảnh:** `screenshots/website-desktop.png`, `website-mobile.png`, `website-tool.png`, `website-result.png`, `website-tool-mobile.png`, `website-proof.png`, `desktop-app.png`, `mobile-app.png`.
 - **Nhật ký đầy đủ:** `KIEM_THU.md`.

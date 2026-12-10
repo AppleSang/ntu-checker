@@ -28,13 +28,14 @@
   "questionErrorVisible": true,
   "errorFocus": "formError",
   "errorAboveTabs": true,
-  "footerDocLinks": [
-    "https://github.com/AppleSang/ntu-checker/blob/main/do_an/README.md",
-    "https://github.com/AppleSang/ntu-checker/blob/main/do_an/PROMPT_LOG.md",
-    "https://github.com/AppleSang/ntu-checker/blob/main/do_an/AI_USE_STATEMENT.md",
-    "https://github.com/AppleSang/ntu-checker/blob/main/do_an/TAI_LIEU_THAM_KHAO.md"
+  "footerDocLabels": [
+    "README",
+    "Prompt Log",
+    "AI Use Statement",
+    "T├ái liß╗çu tham khß║úo"
   ],
-  "footerDocLinkCount": 4,
+  "footerDocLabelCount": 4,
+  "footerDocLinkCount": 0,
   "exampleButtonSize": {
     "width": 85,
     "height": 44
@@ -42,9 +43,9 @@
   "resultFocus": "resultTitle",
   "officialScore": "100",
   "officialLevel": "─Éß╗º tin cß║¡y ─æß╗â c├ón nhß║»c",
-  "officialMeta": "08:04 ┬╖ 10/12/2026 ┬╖ K├¬nh ch├¡nh thß╗⌐c cß╗ºa tr╞░ß╗¥ng/khoa/CLB ┬╖ 8/8 c├óu ─æ├ú trß║ú lß╗¥i",
+  "officialMeta": "08:11 ┬╖ 10/12/2026 ┬╖ K├¬nh ch├¡nh thß╗⌐c cß╗ºa tr╞░ß╗¥ng/khoa/CLB ┬╖ 8/8 c├óu ─æ├ú trß║ú lß╗¥i",
   "copyStatus": "─É├ú sao ch├⌐p phiß║┐u.",
-  "downloadName": "phieu-kiem-chung-202612100104.txt",
+  "downloadName": "phieu-kiem-chung-202612100111.txt",
   "activeTabAfterArrow": "02 Nß╗Öi dung",
   "staleResultHidden": true,
   "suspiciousScore": "8",

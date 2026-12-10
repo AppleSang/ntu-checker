@@ -26,9 +26,9 @@
 | 10 | Focus sau khi báo thiếu câu | `#formError` nhận focus | ✅ |
 | 11 | Ví dụ “Chính thức” | 100/100 — Đủ tin cậy để cân nhắc | ✅ |
 | 12 | Focus sau khi tạo phiếu | `#resultTitle` nhận focus | ✅ |
-| 13 | Meta kết quả | `08:04 · 10/12/2026 · Kênh chính thức… · 8/8 câu` | ✅ |
+| 13 | Meta kết quả | `08:11 · 10/12/2026 · Kênh chính thức… · 8/8 câu` | ✅ |
 | 14 | Sao chép phiếu | “Đã sao chép phiếu.” | ✅ |
-| 15 | Tải tệp | `phieu-kiem-chung-202612100104.txt` | ✅ |
+| 15 | Tải tệp | `phieu-kiem-chung-202612100111.txt` | ✅ |
 | 16 | Chuyển tab bằng ArrowRight | Sang “02 Nội dung” | ✅ |
 | 17 | Sửa câu trả lời sau khi có kết quả | Kết quả cũ ẩn ngay, không còn copy/tải bản cũ | ✅ |
 | 18 | Lưu lịch sử tối đa 5 | Sau 9 lần lưu còn 5 phiếu | ✅ |
@@ -38,7 +38,7 @@
 | 22 | Nút ví dụ trên mobile | 85×44px (đạt vùng chạm 44px) | ✅ |
 | 23 | Console và request lỗi | 0 lỗi console; 0 request thất bại | ✅ |
 | 24 | Ví dụ “Đáng ngờ” / “Mơ hồ” | 8/100 (Rủi ro cao) / 55/100 (Cần kiểm tra thêm) | ✅ |
-| 25 | Liên kết hồ sơ trong footer | 4 URL GitHub đúng, không còn `../` | ✅ |
+| 25 | Nhãn hồ sơ trong footer | 4 nhãn đúng; 0 liên kết tới kho riêng; nút GitHub mở profile công khai | ✅ |
 
 ### Kết quả JSON rút gọn
 
@@ -50,7 +50,8 @@
   "errorFocus": "formError",
   "errorAboveTabs": true,
   "exampleButtonSize": { "width": 85, "height": 44 },
-  "footerDocLinkCount": 4,
+  "footerDocLabelCount": 4,
+  "footerDocLinkCount": 0,
   "resultFocus": "resultTitle",
   "staleResultHidden": true,
   "suspiciousScore": "8",
@@ -73,8 +74,8 @@
 | 1 | Menu mobile không mở | JS query `#siteNav`, HTML dùng `#site-nav` | Đổi selector, cập nhật `aria-expanded` | Test mobile: menu mở/đóng đúng |
 | 2 | Ảnh proof 404 | Ảnh nằm ngoài thư mục server tĩnh (`../screenshots`) | Copy vào `website/assets/img/`, đổi đường dẫn | Không còn request lỗi; ảnh 1440×1000 và 390×844 |
 | 3 | Ảnh hero thiếu, caption sai | Ba lần tạo ảnh AI thất bại; HTML vẫn trỏ `hero-ai.png` | Vẽ `hero-illustration.svg`, đổi `src`/caption | Ảnh 800×600; caption “do nhóm thiết kế bằng SVG” |
-| 4 | Ngày khó đọc | Chuỗi “07:37 10/12/2026” thiếu dấu phân cách | Đổi thành “08:04 · 10/12/2026” | Meta kết quả thực tế |
-| 5 | Liên kết hồ sơ trong footer 404 | Footer dùng `../README.md` nhưng server tĩnh chỉ phục vụ `website/`; các tệp nằm ở thư mục cha | Đổi sang URL GitHub `blob/main/do_an/...`, mở tab mới | Playwright kiểm tra 4 href; sau push mở từng URL nhận HTTP 200 |
+| 4 | Ngày khó đọc | Chuỗi “07:37 10/12/2026” thiếu dấu phân cách | Đổi thành “08:11 · 10/12/2026” | Meta kết quả thực tế |
+| 5 | Liên kết hồ sơ trong footer 404 | Footer dùng `../README.md` nhưng server tĩnh chỉ phục vụ `website/`; các tệp nằm ở thư mục cha. Khi trỏ GitHub, kho private nên vẫn 404 với người ngoài | Bỏ liên kết tới kho riêng, giữ 4 nhãn chữ; nút GitHub trỏ profile công khai | `footerDocLabelCount: 4`, `footerDocLinkCount: 0`; profile GitHub trả HTTP 200 |
 
 ## 4. Năm góp ý của reviewer độc lập và cách xử lý
 
