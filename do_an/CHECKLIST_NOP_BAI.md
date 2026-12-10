@@ -31,7 +31,7 @@ Dùng checklist này trước khi nộp. Mọi mục đều trỏ tới tệp ho
 
 - [ ] Điền **họ tên, MSSV, lớp, phân công** thật vào `README.md` mục 1.
 - [ ] Điền **tên nhóm, giảng viên, mã học phần** vào `README.md`, `AI_USE_STATEMENT.md` và bìa `BAO_CAO.html`.
-- [ ] Điền **email liên hệ** thật (hoặc dùng link repository) vào `README.md` mục 10.
+- [ ] Điền **email liên hệ** thật (hoặc link GitHub profile công khai) vào `README.md` mục 10.
 - [ ] Nếu sửa bìa báo cáo, chạy lại `node do_an/minh-chung/build-pdf.mjs`.
 - [ ] Chạy lại `node do_an/minh-chung/test-ui.mjs` sau mọi thay đổi giao diện.
 - [ ] Kiểm tra footer có 4 nhãn hồ sơ, không còn liên kết tới kho riêng; nút GitHub mở profile công khai.
