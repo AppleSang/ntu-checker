@@ -8,7 +8,7 @@ Bản production dùng **Vercel + GitHub Actions + Upstash Redis**:
 
 ```
 GitHub Actions (cron 1 giờ)
-  └─ Playwright + TGC → silent SSO → scrape feed
+  └─ Playwright + NTU_USERNAME/NTU_PASSWORD → CAS login → scrape feed
        └─ ghi JSON vào Upstash Redis
 
 Vercel
@@ -17,13 +17,13 @@ Vercel
 ```
 
 - Vercel **không chạy Chromium**. API chỉ đọc dữ liệu đã được GitHub Actions ghi vào Redis.
-- GitHub Actions là nơi duy nhất scrape dữ liệu, dùng secret `NTU_TGC` để đăng nhập lại khi phiên hết hạn.
-- Local vẫn chạy được bằng Node server + Playwright + TGC như trước.
+- GitHub Actions là nơi duy nhất scrape dữ liệu, đăng nhập tài khoản mỗi giờ bằng secrets `NTU_USERNAME`/`NTU_PASSWORD`.
+- Local vẫn chạy được bằng Node server + Playwright; có thể dùng tài khoản hoặc TGC có sẵn.
 
 Luồng đăng nhập đã kiểm chứng:
 
 1. Mở trang HDNK để tạo phiên khách (`sID`).
-2. Inject cookie `TGC` của CAS vào `sso.ntu.edu.vn`, mở `/cas/login?service=...`.
+2. Mở `/cas/login?service=...`: tự điền `NTU_USERNAME`/`NTU_PASSWORD`, hoặc inject cookie `TGC` có sẵn.
 3. CAS trả ticket, app đổi ticket lấy phiên đăng nhập mới.
 4. Chờ `tôi.đãĐăngNhập()` trả `true`, sau đó mở tab `hđnk` và scrape.
 
@@ -71,7 +71,9 @@ NTU_USERNAME=...
 NTU_PASSWORD=...
 ```
 
-Nếu tài khoản có OTP/2FA, script sẽ dừng ở bước nhập mã và chờ bạn nhập trong cửa sổ Chrome. Headless không thể nhập OTP; khi đó dùng đăng nhập thủ công rồi cập nhật `NTU_TGC`.
+Nếu tài khoản có OTP/2FA, script sẽ dừng ở bước nhập mã và chờ bạn nhập trong cửa sổ Chrome. Headless không thể nhập OTP; khi đó dùng đăng nhập thủ công.
+
+Khi chạy `npm run refresh` với `NTU_USERNAME`/`NTU_PASSWORD`, script luôn đăng nhập tài khoản trước rồi mới lấy feed đúng một lần; không thử TGC trước.
 
 Có thể đặt thẳng TGC vào `.env` nếu muốn:
 
@@ -125,21 +127,16 @@ Tạo database Upstash (hoặc Vercel KV) và lấy:
 
 Hai giá trị này phải giống nhau ở **GitHub Actions** và **Vercel**. Mặc định dùng key `ntu:feed` và `ntu:status`; có thể đổi bằng `STORE_FEED_KEY`, `STORE_STATUS_KEY`.
 
-### 2. Lấy TGC và tạo GitHub secret
+### 2. Tạo GitHub secrets cho tài khoản
 
-Trên máy đã đăng nhập:
+Trong GitHub repo → **Settings → Secrets and variables → Actions**, thêm:
 
-```powershell
-npm run login
-```
-
-Lệnh này ghi TGC vào `.tgc`. Mở file `.tgc`, copy toàn bộ nội dung. Trong GitHub repo → **Settings → Secrets and variables → Actions**, thêm:
-
-- `NTU_TGC` — nội dung file `.tgc`
+- `NTU_USERNAME`
+- `NTU_PASSWORD`
 - `UPSTASH_REDIS_REST_URL`
 - `UPSTASH_REDIS_REST_TOKEN`
 
-Không commit `.tgc`, `.env`, `.profile/` hay bất kỳ token nào.
+Workflow hiện tại không đọc `NTU_TGC`; secret này chỉ còn dùng cho local/backend khi không cấu hình tài khoản. Không commit `.env`, `.tgc`, `.profile/` hay bất kỳ token nào.
 
 ### 3. Cấu hình Vercel
 
@@ -166,35 +163,32 @@ Workflow `.github/workflows/refresh-feed.yml` chạy mỗi 1 giờ và có nút 
 - Mở chính trang Vercel: frontend gọi `/api/feed` cùng origin và nhận danh sách hoạt động. Gọi `/api/feed` trực tiếp bằng trình duyệt/curl không có Origin/Referer hợp lệ sẽ bị chuyển hướng sang YouTube theo thiết kế.
 - Nếu chưa có dữ liệu, `/api/feed` trả `202 { loading: true }` và frontend tự thử lại.
 
-GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy. Workflow cache file `.tgc` giữa các lần chạy và chỉ đăng nhập lại khi phiên hết hạn.
+GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy. Mỗi lần chạy, workflow đăng nhập tài khoản NTU bằng `NTU_USERNAME`/`NTU_PASSWORD` rồi lấy feed đúng một lần; không dùng cache `.tgc` và không kiểm tra `NTU_TGC`.
 
-### 5. Tự động đăng nhập trên GitHub Actions
+### 5. Đăng nhập tài khoản mỗi giờ
 
 Thêm hai **Actions secrets** (Settings → Secrets and variables → Actions):
 
 - `NTU_USERNAME`
 - `NTU_PASSWORD`
 
-Secret `NTU_TGC` vẫn dùng được như phương án dự phòng khi cache chưa có `.tgc`. Workflow sẽ:
+Workflow chạy theo cron `0 * * * *` (mỗi giờ). Trong mỗi lần chạy:
 
-1. Restore `.tgc` từ Actions cache (nếu có).
-2. Chạy refresh bằng TGC đó; nếu chưa có thì dùng secret `NTU_TGC`.
-3. Nếu TGC hết hạn (`NO_FEED`), tự đăng nhập CAS bằng `NTU_USERNAME`/`NTU_PASSWORD`, lưu TGC mới rồi thử lại.
-4. Lưu `.tgc` mới vào cache cho lần chạy sau.
+1. Đăng nhập CAS bằng `NTU_USERNAME`/`NTU_PASSWORD` (headless Chromium).
+2. Lưu TGC mới vào `.tgc` tạm trên runner (không commit, không cache).
+3. Gọi `getFeed` đúng một lần để lấy feed mới.
+4. Ghi feed/status lên Upstash.
 
-Cache chỉ chứa cookie phiên TGC (không chứa mật khẩu), được GitHub mã hoá và giới hạn trong repo. Không dán mật khẩu/TGC vào log, issue hay chat. Nếu nghi ngờ lộ, đổi mật khẩu và cập nhật lại secret.
+Không cần secret `NTU_TGC` và không cần cache `.tgc`. Nếu vẫn còn `NTU_TGC` trong repo secrets, có thể xoá; workflow hiện tại không đọc secret này.
 
-Trạng thái refresh có thêm `autoLogin` (`not-needed` / `ok` / `failed` / `skipped`), `autoLoginError` và `autoLoginFailedAt`. Sau một lần tự đăng nhập lỗi, workflow tạm nghỉ 6 giờ trước khi thử lại để tránh khoá tài khoản.
+Trạng thái refresh có thêm `autoLogin` (`ok` / `failed` / `skipped` / `not-needed`), `autoLoginError` và `autoLoginFailedAt`. Sau lỗi đăng nhập do sai mật khẩu/OTP, workflow tạm nghỉ 6 giờ trước khi thử lại để tránh khoá tài khoản; lỗi mạng/timeout sẽ thử lại ở lần chạy kế tiếp.
 
-Nếu tài khoản bắt buộc OTP/2FA, headless không thể nhập mã. Khi đó:
+Nếu tài khoản bắt buộc OTP/2FA, headless không thể nhập mã:
 
-- Chạy `npm run login` trên máy có cửa sổ Chrome, nhập OTP.
-- Cập nhật secret `NTU_TGC` từ file `.tgc`, hoặc để workflow dùng cache mới.
-- Có thể xoá `NTU_USERNAME`/`NTU_PASSWORD` để tắt tự đăng nhập.
-
-TGC là session cookie của CAS. Cron 1 giờ vẫn giữ phiên ấm tương đối, nhưng TGT phía server vẫn có thể hết hạn. Khi đó `/api/status` có `refresh.needsLogin: true` và log workflow báo `NO_FEED`/mã lỗi đăng nhập.
-
-Chưa xác định được TTL chính xác của TGT phía CAS (payload TGC bị mã hoá). TGC đã từng còn hiệu lực sau hơn 25 phút và hết sau khoảng 2 ngày; cron 1 giờ giúp giữ phiên ấm nhưng không đảm bảo tuyệt đối.
+- Workflow sẽ báo `OTP_REQUIRED` và không lấy được feed.
+- `npm run login` trên máy có cửa sổ Chrome chỉ tạo phiên local; workflow không đọc `.tgc` nên không giúp vượt OTP.
+- Cần dùng tài khoản dịch vụ không bật OTP (nếu chính sách cho phép), hoặc chấp nhận refresh thủ công trên máy local.
+- Có thể xoá `NTU_USERNAME`/`NTU_PASSWORD` để tắt đăng nhập tự động.
 
 Lưu ý: GitHub Actions có thể trễ vài phút, và workflow schedule có thể bị tạm dừng nếu repo không hoạt động lâu. Có thể bấm **Run workflow** thủ công bất cứ lúc nào.
 

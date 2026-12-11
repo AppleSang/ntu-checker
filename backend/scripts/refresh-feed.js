@@ -1,6 +1,6 @@
 import { config } from '../config.js';
-import { getFeed, closeBrowser, FeedError } from '../feed.js';
-import { runLogin } from '../login.js';
+import { getFeed, closeBrowser } from '../feed.js';
+import { runLogin, LoginError } from '../login.js';
 import {
   isStoreConfigured,
   readStatus,
@@ -10,6 +10,11 @@ import {
 
 const startedAt = Date.now();
 const AUTO_LOGIN_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const COOLDOWN_CODES = new Set([
+  'BAD_CREDENTIALS',
+  'OTP_REQUIRED',
+  'NO_CREDENTIALS',
+]);
 const LOGIN_CODES = new Set([
   'NO_FEED',
   'NO_CREDENTIALS',
@@ -18,6 +23,7 @@ const LOGIN_CODES = new Set([
   'LOGIN_TIMEOUT',
   'NO_TGC',
   'LOGIN_FAILED',
+  'LOGIN_COOLDOWN',
 ]);
 
 function errorCode(error) {
@@ -38,20 +44,15 @@ function cooldownActive(previous) {
   return Number.isFinite(at) && Date.now() - at < AUTO_LOGIN_COOLDOWN_MS;
 }
 
-function isAuthFailure(error) {
-  if (!(error instanceof FeedError)) return false;
-  if (error.code === 'NO_FEED') return true;
-  return /Phiên đăng nhập|đăng nhập|TGC|SSO/i.test(String(error.message || ''));
-}
-
 function failureStatus(error, previous, extra = {}) {
   const code = errorCode(error);
-  const failedAt =
-    extra.autoLogin === 'failed'
-      ? new Date().toISOString()
-      : extra.autoLogin === 'ok'
-        ? null
-        : (previous && previous.autoLoginFailedAt) || null;
+  const cooldownFailure =
+    extra.autoLogin === 'failed' && COOLDOWN_CODES.has(code);
+  const failedAt = cooldownFailure
+    ? new Date().toISOString()
+    : extra.autoLogin === 'ok'
+      ? null
+      : (previous && previous.autoLoginFailedAt) || null;
 
   return {
     ok: false,
@@ -80,23 +81,18 @@ async function main() {
   try {
     let feed;
 
-    try {
-      feed = await getFeed({ force: true });
-    } catch (error) {
-      if (!isAuthFailure(error)) throw error;
-
-      if (!hasCredentials()) {
-        console.log('[refresh] auto-login skipped: NTU_USERNAME/NTU_PASSWORD chưa được cấu hình');
-        autoLogin = 'skipped';
-        throw error;
-      }
-
+    // Ưu tiên đăng nhập bằng tài khoản. Không thử TGC trước để tránh phụ thuộc
+    // vào cookie cũ; mỗi lần chạy chỉ lấy feed một lần sau khi đăng nhập.
+    if (hasCredentials()) {
       if (cooldownActive(previous)) {
         autoLogin = 'skipped';
-        throw error;
+        throw new LoginError(
+          'LOGIN_COOLDOWN',
+          'Đăng nhập tự động đang tạm dừng 6 giờ sau lỗi gần nhất để tránh khóa tài khoản. Kiểm tra NTU_USERNAME/NTU_PASSWORD rồi chạy lại sau.',
+        );
       }
 
-      console.log('[refresh] Phiên TGC hết hạn; thử đăng nhập tự động...');
+      console.log('[refresh] Đăng nhập tài khoản NTU trước khi lấy feed...');
       await closeBrowser();
 
       try {
@@ -104,6 +100,7 @@ async function main() {
           headless: true,
           allowManual: false,
           timeoutMs: Math.min(config.loginTimeoutMs, 180000),
+          checkBoard: false,
         });
         config.tgc = result.tgc;
         autoLogin = 'ok';
@@ -114,9 +111,15 @@ async function main() {
         );
         throw loginError;
       }
-
-      feed = await getFeed({ force: true, ignoreThrottle: true });
+    } else {
+      // Tương thích ngược cho máy local đã có .tgc hoặc NTU_TGC.
+      // Workflow GitHub Actions luôn có NTU_USERNAME/NTU_PASSWORD nên không đi nhánh này.
+      console.log(
+        '[refresh] NTU_USERNAME/NTU_PASSWORD chưa cấu hình; dùng TGC hiện có (nếu có).',
+      );
     }
+
+    feed = await getFeed({ force: true, ignoreThrottle: true });
 
     await writeFeed(feed);
 

@@ -188,6 +188,7 @@ async function verifyBoard(page) {
  * - Có NTU_USERNAME/NTU_PASSWORD: tự động điền form.
  * - Không có credentials: mở cửa sổ để đăng nhập thủ công (nếu allowManual).
  * - OTP/2FA: chờ người dùng nhập nếu đang mở cửa sổ; headless sẽ báo OTP_REQUIRED.
+ * - checkBoard: kiểm tra bảng hoạt động sau khi lưu TGC (mặc định true).
  *
  * Không bao giờ in username, password hoặc giá trị TGC.
  */
@@ -195,6 +196,7 @@ export async function runLogin({
   headless = config.loginHeadless,
   allowManual = !headless,
   timeoutMs = config.loginTimeoutMs,
+  checkBoard = true,
 } = {}) {
   const credentials = hasCredentials();
   if (!credentials && headless) {
@@ -260,7 +262,7 @@ export async function runLogin({
             throw new LoginError(
               result.code,
               result.code === 'OTP_REQUIRED'
-                ? 'CAS yêu cầu OTP/2FA. Chạy `npm run login` trên máy có cửa sổ Chrome để nhập mã, sau đó dùng TGC mới.'
+                ? 'CAS yêu cầu OTP/2FA. Headless không thể nhập mã; cần tài khoản không OTP hoặc refresh thủ công trên máy local.'
                 : result.code === 'BAD_CREDENTIALS'
                   ? 'CAS từ chối thông tin đăng nhập. Kiểm tra NTU_USERNAME/NTU_PASSWORD; không thử lại liên tục để tránh khóa tài khoản.'
                   : 'Hết thời gian chờ đăng nhập CAS. Kiểm tra mạng hoặc đăng nhập thủ công.',
@@ -288,13 +290,15 @@ export async function runLogin({
       }
     }
 
-    await page
-      .goto(config.listUrl, {
-        waitUntil: 'domcontentloaded',
-        timeout: config.navTimeoutMs,
-      })
-      .catch(() => {});
-    await waitForApp(page, timeoutMs);
+    if (checkBoard) {
+      await page
+        .goto(config.listUrl, {
+          waitUntil: 'domcontentloaded',
+          timeout: config.navTimeoutMs,
+        })
+        .catch(() => {});
+      await waitForApp(page, timeoutMs);
+    }
 
     const cookies = await context.cookies();
     const tgc =
@@ -312,11 +316,11 @@ export async function runLogin({
     await fs.mkdir(path.dirname(config.tgcFile), { recursive: true });
     await fs.writeFile(config.tgcFile, tgc, { encoding: 'utf8', mode: 0o600 });
 
-    const cardCount = await verifyBoard(page);
+    const cardCount = checkBoard ? await verifyBoard(page) : null;
     console.log(
       `Đã lưu TGC (${tgc.length} ký tự) vào ${path.relative(config.root, config.tgcFile)}.`,
     );
-    console.log(`Bảng hoạt động: ${cardCount} thẻ.`);
+    if (checkBoard) console.log(`Bảng hoạt động: ${cardCount} thẻ.`);
 
     return { tgc, cardCount };
   } finally {

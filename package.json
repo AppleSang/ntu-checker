@@ -18,5 +18,8 @@
   },
   "engines": {
     "node": ">=20.12"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }
