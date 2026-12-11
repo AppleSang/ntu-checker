@@ -1,63 +1,43 @@
-# AI Use Statement
+# AI Use Statement — NTU-Event
 
-**Đồ án:** NTU-Event · Kiểm chứng trước khi tin
-**Nhóm:** `[Điền tên nhóm]`
-**Ngày:** 10/12/2026
+## 1. Thông tin nhóm
 
-## 1. Tóm tắt
-
-Nhóm có sử dụng AI để hỗ trợ **ý tưởng, cấu trúc, mã mẫu, nội dung nháp, kiểm thử và phản biện thiết kế**. AI không thay nhóm ra quyết định, không tạo dữ liệu thật, không tự chạy kiểm thử mà không có người xác nhận, và không tạo ra hình ảnh nào được đưa vào sản phẩm.
-
-Sản phẩm cuối cùng là website tĩnh do nhóm chọn phạm vi, viết lại nội dung, chỉnh sửa mã, chạy kiểm thử và đối chiếu nguồn. Không có đầu ra AI nào được nộp nguyên văn.
+- **Nhóm:** [Tên nhóm]
+- **Thành viên:** [Họ và tên] — [MSSV] — [Lớp]
+- **Giảng viên hướng dẫn:** [Tên giảng viên]
+- **Học phần:** [Mã học phần] — Kỹ năng số
 
 ## 2. Công cụ AI đã dùng
 
-| Công cụ | Giai đoạn | Mục đích | Đầu vào | Đầu ra có dùng? |
-|---------|-----------|----------|---------|-----------------|
-| **AI coding agent** trong OpenCode (DeepSeek V4.1 Flash) | Ý tưởng → thiết kế → code → gỡ lỗi | Gợi ý hướng đề tài; design brief; scaffold HTML/CSS/JS; nội dung nháp; gợi ý test case | Mô tả đồ án, yêu cầu sản phẩm, mã nguồn do nhóm cung cấp; không có dữ liệu cá nhân | Có, nhưng đã được nhóm đọc, sửa, kiểm tra và viết lại |
-| **AI review agent** (subagent độc lập) | Sau khi sản phẩm chạy | Phản biện UX/accessibility/responsive | Ba tệp HTML/CSS/JS của prototype | Có, dùng để phân loại và sửa lỗi; nhóm tự kiểm chứng từng góp ý |
-| **AI image generator** tích hợp | Thử minh họa hero | Tạo ảnh minh họa | Prompt mô tả bằng chữ; không có ảnh/dữ liệu cá nhân | **Không.** Ba lần thử thất bại do hạn mức/dịch vụ; nhóm vẽ SVG thay thế |
+| Công cụ | Giai đoạn | Mục đích | Mức độ sử dụng |
+|---------|-----------|----------|----------------|
+| AI coding assistant | Ý tưởng, thiết kế, viết mã | Gợi ý cấu trúc, soạn khung HTML/CSS/JS, viết test Playwright | Có, nhưng nhóm đọc và sửa lại toàn bộ |
+| AI review độc lập | Sau khi có bản chạy được | Rà soát UX, accessibility, responsive | Có; nhóm sửa 6 điểm được chỉ ra |
+| AI tạo ảnh | Thử nghiệm | Tạo ảnh minh họa hero | Thử 3 lần, không dùng kết quả |
 
-## 3. AI đã hỗ trợ những phần nào
+## 3. AI đã làm gì và nhóm đã kiểm tra gì
 
-- **Ý tưởng:** gợi ý 5 hướng; nhóm chọn hướng kiểm chứng nguồn tin.
-- **Thiết kế:** gợi ý concept “hồ sơ kiểm chứng”, palette, kiểu chữ, bố cục và checklist accessibility.
-- **Mã nguồn:** gợi ý cấu trúc HTML, CSS responsive, logic tính điểm, lưu `localStorage`, copy/download.
-- **Nội dung:** bản nháp tiêu đề, mô tả tính năng, thông điệp; nhóm biên tập lại cho đúng giọng và đúng sản phẩm.
-- **Kiểm thử:** gợi ý test case; nhóm chạy bằng Playwright/Chrome và ghi kết quả thật.
-- **Phản biện:** reviewer độc lập chỉ ra vấn đề UX; nhóm tự quyết định sửa gì.
+- AI hỗ trợ **gợi ý ý tưởng, bố cục, mã nguồn mẫu và test case**. Nhóm chọn lọc, chỉnh sửa và chịu trách nhiệm về nội dung cuối.
+- Các thông tin về sản phẩm thật (feed NTU Connections, mã QR check-in/check-out, API `/api/event`) do nhóm đối chiếu với mã nguồn và README của dự án, không lấy nguyên từ AI.
+- Kết quả kiểm thử trong `KIEM_THU.md` và `minh-chung/ket-qua-kiem-tra.json` là kết quả chạy thật bằng Playwright, không phải số liệu AI tự tạo.
+- Sáu lỗi giao diện/khả dụng được ghi nhận và sửa sau review: grid mobile, chiều cao modal QR, khôi phục focus, tìm kiếm không dấu, trạng thái nút chi tiết, banner mô phỏng.
+- Không có mật khẩu NTU, TGC, token, OTP, `sID`, email hay dữ liệu cá nhân trong prompt, mã nguồn công khai hoặc tệp minh chứng.
 
-## 4. Phần nhóm tự làm
+## 4. Hình ảnh và nội dung
 
-- Chọn đề tài, phạm vi, đối tượng người dùng và tiêu chí thành công.
-- Viết lại toàn bộ nội dung tiếng Việt; kiểm tra tính chính xác và giọng điệu.
-- Chỉnh sửa mã nguồn, sửa selector menu mobile, sửa đường dẫn ảnh, thay ảnh AI bằng SVG.
-- Thiết kế hình minh họa SVG, chụp ảnh sản phẩm, kiểm tra giao diện desktop/mobile.
-- Chạy test, đọc lỗi console, đo tràn ngang, kiểm tra bàn phím và form.
-- Chọn và kiểm tra 8 nguồn; viết báo cáo, prompt log, test log và tuyên bố này.
-- Quyết định không dùng ảnh AI sau khi ba lần thử thất bại.
+- Ảnh minh họa hero là **SVG do nhóm tự vẽ**, không dùng ảnh stock.
+- Ảnh trong phần minh chứng là **ảnh chụp sản phẩm NTU-Event thật**, có ghi chú nguồn.
+- Ba lần thử tạo ảnh bằng AI không đạt yêu cầu nên **không có ảnh AI trong sản phẩm cuối**. Điều này được ghi trung thực trong Prompt Log.
+- Sáu sự kiện trong bảng tin mẫu là **dữ liệu mô phỏng**, không phải lịch thật của NTU; website ghi rõ “Dữ liệu mẫu” và “Mô phỏng, không phải điểm danh thật”.
 
-## 5. Cách nhóm kiểm chứng đầu ra AI
+## 5. Cam kết
 
-1. **Đọc lại toàn bộ** nội dung, sửa chỗ sai hoặc quá chung.
-2. **Chạy mã** bằng `node --check` và kiểm thử tương tác bằng Playwright/Chrome.
-3. **Đối chiếu giao diện** ở 1440×1000 và 390×844; kiểm tra tràn ngang, ảnh, font, console.
-4. **Kiểm tra logic điểm** bằng ba bộ đáp án: 100, 8, 55.
-5. **Kiểm tra nguồn** bằng cách mở từng URL, xác nhận HTTP 200 và tiêu đề.
-6. **Rà soát bảo mật:** không có API key, token, mật khẩu, OTP, dữ liệu cá nhân; website không gửi form lên server.
-7. **Đối chiếu yêu cầu đồ án** theo bảng trong `README.md`.
+Nhóm cam kết:
 
-## 6. Những gì AI không được dùng để làm
+- Không dùng AI để bịa dữ liệu, nguồn, kết quả kiểm thử hoặc phản hồi người dùng.
+- Không đưa thông tin đăng nhập hoặc dữ liệu cá nhân vào prompt/công cụ AI.
+- Đã đọc, hiểu và chỉnh sửa mã nguồn do AI gợi ý.
+- Chịu trách nhiệm cuối cùng về sản phẩm và báo cáo.
 
-- Không dùng để tạo dữ liệu khảo sát, kết quả kiểm thử hoặc nguồn giả.
-- Không dùng để thay nhóm quyết định phạm vi hay đạo đức của sản phẩm.
-- Không đưa thông tin cá nhân, mật khẩu, OTP, token, API key hoặc tài liệu nội bộ vào prompt.
-- Không dùng ảnh AI (vì không có ảnh nào được tạo thành công).
-- Không sao chép nguyên mã hoặc văn bản của bên thứ ba.
-
-## 7. Tuyên bố
-
-Nhóm chịu trách nhiệm về toàn bộ nội dung, mã nguồn, hình ảnh, số liệu kiểm thử và nguồn trích dẫn trong hồ sơ. Các phần có hỗ trợ của AI đã được ghi rõ trong `PROMPT_LOG.md`; các phần nhóm tự làm được liệt kê ở mục 4. Nhóm hiểu rằng nộp nguyên văn đầu ra AI hoặc bịa nguồn/dữ liệu là vi phạm yêu cầu học thuật.
-
-**Đại diện nhóm:** `[Họ và tên]`
-**Liên hệ:** `[Email]`
+**Đại diện nhóm:** [Họ và tên]
+**Ngày:** 11/12/2026

@@ -1,22 +1,33 @@
-# Tài liệu tham khảo
+# Tài liệu tham khảo — NTU-Event
 
-Tất cả đường dẫn dưới đây đã được mở và kiểm tra trả về HTTP 200 ngày **10/12/2026**. Khi trích dẫn trong báo cáo, dùng số trong ngoặc vuông tương ứng.
+> Truy cập lần cuối: 11/12/2026. Các nguồn dưới đây được dùng để tham khảo cách trình bày, accessibility, responsive và bối cảnh sản phẩm; không có nguồn nào được trích dẫn thay cho dữ liệu kiểm thử thật.
 
-| # | Tài liệu | Tổ chức / tác giả | Loại | Dùng cho |
-|---|----------|-------------------|------|----------|
-| [1] | [Getting started with Vercel](https://vercel.com/docs/getting-started-with-vercel) | Vercel | Tài liệu chính thức | Cách triển khai website tĩnh, quy trình deploy và domain |
-| [2] | [About the repository README file](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) | GitHub Docs | Tài liệu chính thức | Cấu trúc README, cách giới thiệu sản phẩm và hướng dẫn chạy |
-| [3] | [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) | W3C | Tiêu chuẩn chính thức | Tiêu chí accessibility: tương phản, bàn phím, nhãn, focus |
-| [4] | [Responsive web design](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design) | MDN Web Docs | Tài liệu chính thức | Kiểm tra desktop/mobile, breakpoint, layout một cột |
-| [5] | [F-Shaped Pattern of Reading: Misunderstood, But Still Relevant](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/) | Nielsen Norman Group | Nghiên cứu / phân tích UX | Bố cục nội dung theo nhịp đọc, tiêu đề và đoạn ngắn |
-| [6] | [The Impact of AI on Developer Productivity: Evidence from GitHub Copilot](https://arxiv.org/abs/2302.06590) | Peng et al., arXiv:2302.06590 | Bài báo khoa học (preprint) | Bối cảnh dùng AI hỗ trợ lập trình có kiểm chứng |
-| [7] | [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) | Google Fonts | Nguồn font chính thức | Font hiển thị tiếng Việt, giấy phép SIL Open Font License |
-| [8] | [Prompt engineering](https://platform.openai.com/docs/guides/prompt-engineering) | OpenAI | Tài liệu chính thức | Cách viết prompt rõ mục tiêu, ngữ cảnh và tiêu chí kiểm tra |
+1. **NTU Connections** — cổng hoạt động ngoại khóa của Trường Đại học Nha Trang (nguồn công khai chính thức).
+   https://ntu.connections.vn/
 
-## Ghi chú sử dụng nguồn
+2. **Trường Đại học Nha Trang** — thông tin chung về trường, đơn vị và hoạt động.
+   https://ntu.edu.vn/
 
-- [3], [4], [7] là nguồn chính thức dùng trực tiếp cho thiết kế và kiểm thử.
-- [6] là bài báo khoa học tham khảo về năng suất lập trình có AI; báo cáo không dùng con số 55,8% như bằng chứng cho sản phẩm này, chỉ dùng để đặt bối cảnh.
-- [5] là nghiên cứu UX của Nielsen Norman Group, dùng để giải thích cách trình bày nội dung, không phải số liệu khảo sát của nhóm.
-- Hình minh họa trong website do nhóm vẽ bằng SVG, không dùng ảnh stock. Logo NTU thuộc Trường Đại học Nha Trang, dùng với mục đích học tập và có ghi nguồn ở footer.
-- Không có dữ liệu cá nhân, mật khẩu, OTP, API key hay thông tin nội bộ trong bất kỳ tệp nào của hồ sơ.
+3. **W3C — Web Content Accessibility Guidelines (WCAG) 2.2** (chuẩn accessibility).
+   https://www.w3.org/TR/WCAG22/
+
+4. **W3C — ARIA Authoring Practices Guide** (mẫu dialog, tab, bàn phím).
+   https://www.w3.org/WAI/ARIA/apg/
+
+5. **MDN Web Docs — Responsive design** (hướng dẫn layout responsive).
+   https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design
+
+6. **web.dev — Responsive web design basics** (hướng dẫn của Google).
+   https://web.dev/articles/responsive-web-design-basics
+
+7. **Peng, S., Kalliamvakou, E., Cihon, P., & Demirer, M. (2023).** *The Impact of AI on Developer Productivity: Evidence from GitHub Copilot.* arXiv:2302.06590 (bài báo học thuật).
+   https://arxiv.org/abs/2302.06590
+
+8. **ISO/IEC 18004:2015** — *Information technology — Automatic identification and data capture techniques — QR Code bar code symbology specification* (chuẩn QR Code).
+   https://www.iso.org/standard/62021.html
+
+## Ghi chú về nguồn dữ liệu
+
+- Sáu sự kiện trong `data/vi-du-kiem-chung.csv` và trên website là **dữ liệu mẫu do nhóm tự tạo**, không phải bài đăng thật trên NTU Connections.
+- Website không lấy dữ liệu trực tiếp từ NTU Connections ở bản tĩnh; sản phẩm thật dùng feed công khai tại `https://ntu-checker-delta.vercel.app/`.
+- Không sử dụng tên, số điện thoại, email hoặc thông tin cá nhân của người tổ chức trong dữ liệu mẫu.

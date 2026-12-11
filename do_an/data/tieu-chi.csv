@@ -1,9 +1,8 @@
-ma,tieu_chi,trong_so,goi_y_khi_chua_ro
-q1,"Người đăng là kênh chính thức của trường, khoa hoặc CLB mà bạn biết?",18,"Mở trang chính thức của trường/khoa/CLB và đối chiếu tên, logo, đường dẫn."
-q2,"Thông tin có ngày, giờ và địa điểm cụ thể, nhất quán?",10,"So sánh ngày giờ giữa bài đăng, poster và email; kiểm tra múi giờ."
-q3,"Có ít nhất hai nguồn độc lập cùng xác nhận sự kiện?",11,"Tìm thông báo trên website trường, fanpage CLB và email sinh viên."
-q4,"Đường dẫn hoặc tệp đính kèm trỏ đúng tên miền chính thức?",13,"Di chuột qua link, kiểm tra tên miền; không bấm link rút gọn lạ."
-q5,"Có thông tin liên hệ rõ ràng để hỏi lại (email, số điện thoại, người phụ trách)?",14,"Tìm mục Liên hệ hoặc người đăng; hỏi trực tiếp nếu chưa rõ."
-q6,"Nội dung không tạo áp lực kiểu 'chỉ còn 5 phút', 'chuyển khoản ngay'?",9,"Dừng lại; kiểm tra thời hạn thật và kênh thanh toán chính thức."
-q7,"Bạn đã tìm thấy thông báo gốc hoặc bài đăng của ban tổ chức?",15,"Tìm bài gốc trên trang chính thức; tránh chỉ dựa vào ảnh chụp/forward."
-q8,"Bạn sẵn sàng xác nhận lại qua một kênh khác trước khi đăng ký/chia sẻ?",10,"Gọi hoặc email cho ban tổ chức; nhờ bạn cùng lớp kiểm tra chéo."
+﻿ma,tieu_chi,bat_buoc,goi_y
+C1,"Bài đăng sự kiện lấy từ nguồn công khai trên NTU Connections",Có,"Chỉ dùng bài đăng hoặc trang sự kiện mà sinh viên có thể mở và đối chiếu; không lấy từ nhóm kín, tin nhắn riêng hoặc ảnh chụp không rõ nguồn."
+C2,"Có liên kết hoặc mã sự kiện để mở lại bài đăng gốc",Có,"Lưu URL sự kiện hoặc mã code trên NTU Connections để người đọc kiểm tra lại."
+C3,"Có đủ tên, thời gian, địa điểm và đơn vị tổ chức",Có,"Hiển thị đủ bốn thông tin trên thẻ sự kiện; nếu thiếu, gắn nhãn Chưa đủ dữ kiện thay vì tự suy đoán."
+C4,"Không đưa dữ liệu cá nhân vào bảng tin hoặc mã QR",Có,"Không hiển thị số điện thoại, email, MSSV, danh sách người tham gia hoặc thông tin liên hệ cá nhân."
+C5,"Mã QR chỉ chứa mã sự kiện và loại thao tác",Có,"QR mẫu dùng #checkin-<mã> hoặc #checkout-<mã>; không nhúng thông tin cá nhân hay nội dung thanh toán."
+C6,"Sự kiện còn hiệu lực hoặc được ghi rõ đã kết thúc",Có,"Sự kiện sắp diễn ra được ưu tiên; sự kiện đã qua vẫn có thể xem nhưng phải gắn nhãn Đã kết thúc."
+C7,"Thông tin mẫu được ghi rõ là mô phỏng",Có,"Trang giới thiệu dùng dữ liệu mẫu; không trình bày như lịch thật của NTU hoặc như kết quả điểm danh thật."

@@ -1,116 +1,112 @@
-# Kiểm thử — NTU-Event · Kiểm chứng trước khi tin
+# Kiểm thử website NTU-Event
 
-## 1. Môi trường
+## 1. Phạm vi
 
-- **Ngày:** 10/12/2026.
-- **Máy:** Windows, Node.js 26.
-- **Trình duyệt:** Chrome do Playwright điều khiển (headless).
-- **Cách chạy:** `cd do_an/website` → `node serve.mjs` → `http://127.0.0.1:8090/`.
-- **Kích thước:** desktop 1440×1000; mobile 390×844.
-- **Script:** `minh-chung/test-ui.mjs`; kết quả JSON: `minh-chung/ket-qua-kiem-tra.json`.
-- **Ảnh:** `screenshots/website-desktop.png`, `website-mobile.png`, `website-tool.png`, `website-result.png`, `website-tool-mobile.png`, `website-proof.png`.
+Bản trong `do_an/website/` là website giới thiệu tĩnh cho NTU-Event:
 
-## 2. Kịch bản và kết quả
+- Tổng hợp các hoạt động được công khai trên NTU Connections.
+- Chuẩn hóa tên, thời gian, địa điểm và đơn vị tổ chức.
+- Thêm mã QR mẫu cho check-in/check-out để thao tác điểm danh nhanh.
 
-| # | Kịch bản | Kết quả thực tế | Đạt |
-|---|----------|-----------------|-----|
-| 1 | Mở trang, đọc tiêu đề | `NTU-Event · Kiểm chứng trước khi tin` | ✅ |
-| 2 | Kiểm tra H1 | “Trước khi bấm đăng ký, hãy kiểm chứng.” | ✅ |
-| 3 | Đếm section trong `main` | 10 section | ✅ |
-| 4 | Ảnh minh họa hero | SVG 800×600, `complete: true` | ✅ |
-| 5 | Tràn ngang desktop | 0px | ✅ |
-| 6 | Font tiếng Việt | 5 weight (400–800), 10 file tải đúng | ✅ |
-| 7 | Submit khi chưa có tên | Báo “Hãy điền tên sự kiện…”, focus vào ô tên | ✅ |
-| 8 | Submit khi có tên, thiếu 8 câu | Báo “Còn 8 câu chưa trả lời…”, đánh dấu 8 fieldset | ✅ |
-| 9 | Vị trí hộp lỗi | Nằm trên khu vực tab, trong viewport | ✅ |
-| 10 | Focus sau khi báo thiếu câu | `#formError` nhận focus | ✅ |
-| 11 | Ví dụ “Chính thức” | 100/100 — Đủ tin cậy để cân nhắc | ✅ |
-| 12 | Focus sau khi tạo phiếu | `#resultTitle` nhận focus | ✅ |
-| 13 | Meta kết quả | `08:11 · 10/12/2026 · Kênh chính thức… · 8/8 câu` | ✅ |
-| 14 | Sao chép phiếu | “Đã sao chép phiếu.” | ✅ |
-| 15 | Tải tệp | `phieu-kiem-chung-202612100111.txt` | ✅ |
-| 16 | Chuyển tab bằng ArrowRight | Sang “02 Nội dung” | ✅ |
-| 17 | Sửa câu trả lời sau khi có kết quả | Kết quả cũ ẩn ngay, không còn copy/tải bản cũ | ✅ |
-| 18 | Lưu lịch sử tối đa 5 | Sau 9 lần lưu còn 5 phiếu | ✅ |
-| 19 | Tràn ngang mobile | 0px | ✅ |
-| 20 | Menu mobile | `aria-expanded` true/false; menu hiện/ẩn đúng | ✅ |
-| 21 | Kết quả trên mobile | Không tràn ngang (0px) | ✅ |
-| 22 | Nút ví dụ trên mobile | 85×44px (đạt vùng chạm 44px) | ✅ |
-| 23 | Console và request lỗi | 0 lỗi console; 0 request thất bại | ✅ |
-| 24 | Ví dụ “Đáng ngờ” / “Mơ hồ” | 8/100 (Rủi ro cao) / 55/100 (Cần kiểm tra thêm) | ✅ |
-| 25 | Nhãn hồ sơ trong footer | 4 nhãn đúng; 0 liên kết tới kho riêng; nút GitHub mở profile công khai | ✅ |
+Website dùng **6 sự kiện mẫu** và **mô phỏng quét QR**. Đây không phải lịch thật của NTU và không kết nối với hệ thống điểm danh thật.
 
-### Kết quả JSON rút gọn
+## 2. Môi trường kiểm thử
 
-```json
-{
-  "officialScore": "100",
-  "officialLevel": "Đủ tin cậy để cân nhắc",
-  "questionsMissingAfterName": 8,
-  "errorFocus": "formError",
-  "errorAboveTabs": true,
-  "exampleButtonSize": { "width": 85, "height": 44 },
-  "footerDocLabelCount": 4,
-  "footerDocLinkCount": 0,
-  "resultFocus": "resultTitle",
-  "staleResultHidden": true,
-  "suspiciousScore": "8",
-  "unclearScore": "55",
-  "historyCountAfterLimit": 5,
-  "desktopOverflow": 0,
-  "mobileOverflow": 0,
-  "mobileResultOverflow": 0,
-  "consoleErrors": [],
-  "failedRequests": []
-}
-```
+| Thành phần | Giá trị |
+|---|---|
+| Trình duyệt | Chrome do Playwright điều khiển |
+| Desktop | 1440 × 900 |
+| Mobile | 390 × 844 |
+| Server tĩnh | `http://127.0.0.1:8090/` |
+| Công cụ | `node do_an/minh-chung/test-ui.mjs` |
+| Kết quả | `do_an/minh-chung/ket-qua-kiem-tra.json` |
 
-> Lần chạy này lưu 9 phiếu (chính thức, chính thức sau khi sửa, đáng ngờ, mơ hồ và 5 lần lặp kiểm tra giới hạn); lịch sử còn đúng 5. Điểm 8 và 55 được đo trong cùng lần chạy, không dùng lại số liệu cũ.
+## 3. Kết quả tổng hợp
 
-## 3. Năm lỗi UI đã sửa (trước khi review)
+- `pass`: **true**
+- `failures`: **[]**
+- Số section trong `main`: **8**
+- Số thẻ sự kiện mẫu: **6**
+- Tràn ngang desktop: **0**
+- Tràn ngang mobile: **0**
+- Lỗi console: **[]**
+- Request lỗi: **[]**
 
-| # | Lỗi | Nguyên nhân | Cách sửa | Minh chứng |
-|---|-----|-------------|----------|------------|
-| 1 | Menu mobile không mở | JS query `#siteNav`, HTML dùng `#site-nav` | Đổi selector, cập nhật `aria-expanded` | Test mobile: menu mở/đóng đúng |
-| 2 | Ảnh proof 404 | Ảnh nằm ngoài thư mục server tĩnh (`../screenshots`) | Copy vào `website/assets/img/`, đổi đường dẫn | Không còn request lỗi; ảnh 1440×1000 và 390×844 |
-| 3 | Ảnh hero thiếu, caption sai | Ba lần tạo ảnh AI thất bại; HTML vẫn trỏ `hero-ai.png` | Vẽ `hero-illustration.svg`, đổi `src`/caption | Ảnh 800×600; caption “do nhóm thiết kế bằng SVG” |
-| 4 | Ngày khó đọc | Chuỗi “07:37 10/12/2026” thiếu dấu phân cách | Đổi thành “08:11 · 10/12/2026” | Meta kết quả thực tế |
-| 5 | Liên kết hồ sơ trong footer 404 | Footer dùng `../README.md` nhưng server tĩnh chỉ phục vụ `website/`; các tệp nằm ở thư mục cha. Khi trỏ GitHub, kho private nên vẫn 404 với người ngoài | Bỏ liên kết tới kho riêng, giữ 4 nhãn chữ; nút GitHub trỏ profile công khai | `footerDocLabelCount: 4`, `footerDocLinkCount: 0`; profile GitHub trả HTTP 200 |
+## 4. Các nhóm kiểm thử
 
-## 4. Năm góp ý của reviewer độc lập và cách xử lý
+### 4.1 Nội dung và cấu trúc
 
-Reviewer đọc `index.html`, `styles.css`, `app.js`, kiểm tra nhanh ở 390×844 và 390×667. Nhóm không sửa máy móc; mỗi mục dưới đây đã được tái hiện hoặc kiểm tra lại.
+| # | Kiểm tra | Kết quả |
+|---|---|---|
+| 1 | Tiêu đề trang đúng `NTU-Event · Một bảng tin, một mã QR` | Đạt |
+| 2 | H1 đúng `Mọi hoạt động NTU, trong một bảng tin.` | Đạt |
+| 3 | Có ít nhất 4 phần; thực tế 8 section | Đạt |
+| 4 | Có đủ Vấn đề, Cách hoạt động, Bảng tin mẫu, Tính năng, Nhóm/Liên hệ | Đạt |
+| 5 | Ghi rõ dữ liệu mẫu, không phải lịch thật | Đạt |
+| 6 | Footer có 4 nhãn hồ sơ, không có link tới kho riêng | Đạt |
 
-| # | Góp ý | Cách xử lý | Minh chứng |
-|---|-------|------------|------------|
-| 1 | Sau khi tạo phiếu, focus vẫn ở nút submit; người dùng bàn phím không được đưa vào kết quả | Thêm `tabindex="-1"` cho `#resultTitle`; gọi `resultTitle.focus()` sau `renderResult()` | `resultFocus: "resultTitle"` |
-| 2 | Hộp lỗi “còn câu chưa trả lời” nằm dưới form, ngoài viewport; chỉ đổi màu, không có nhãn | Chuyển `#formError` lên trên tab; thêm `tabindex="-1"`, focus khi lỗi; thêm `aria-invalid`, `aria-describedby`, badge “Chưa trả lời” cho từng câu | `errorFocus: "formError"`, `errorAboveTabs: true`, `questionsMissingAfterName: 8` |
-| 3 | Kết quả cũ vẫn hiện và vẫn copy/tải được sau khi sửa câu trả lời | Thêm `invalidateResult()`: ẩn kết quả, xóa `lastResult` khi tên/nguồn/link/câu trả lời thay đổi | `staleResultHidden: true` |
-| 4 | Viền control và focus quá nhạt (khoảng 1,56:1 và 1,8:1) | Thêm token `--control-line: #767f8f` cho input/segmented/tab; đổi focus sang indigo; input focus có outline 2px indigo + ring sky | Kiểm tra thủ công: #767F8F trên trắng ≈ 4,0:1; indigo trên nền sáng > 7:1 |
-| 5 | Nút ví dụ quá nhỏ (63,4×25,6px), dễ chạm nhầm và ghi đè dữ liệu | Tăng `.text-btn` lên tối thiểu 44px; thêm xác nhận trước khi thay câu trả lời đang có | `exampleButtonSize: 85×44`; hộp thoại xác nhận xuất hiện 8 lần trong test |
+### 4.2 Bảng tin và bộ lọc
 
-**Điểm mạnh reviewer ghi nhận:** form dùng `<fieldset><legend>` + radio thật; tabs có `role="tablist"`, roving `tabindex`, hỗ trợ Arrow/Home/End; có skip-link và `prefers-reduced-motion`. Nhóm giữ nguyên cấu trúc này, chỉ sửa phần thông báo/focus.
+| # | Kiểm tra | Kết quả |
+|---|---|---|
+| 7 | Hiển thị đủ 6 sự kiện mẫu | Đạt |
+| 8 | Dòng đếm hiển thị `Hiển thị 6/6 sự kiện mẫu` | Đạt |
+| 9 | Tìm `Git` còn đúng 1 sự kiện | Đạt |
+| 10 | Tìm chuỗi không có dữ liệu hiện trạng thái rỗng | Đạt |
+| 11 | Nút xóa bộ lọc trả lại đủ 6 sự kiện | Đạt |
+| 12 | Lọc CLB còn 2 sự kiện | Đạt |
+| 13 | Lọc sự kiện đã qua còn 1 sự kiện | Đạt |
+| 14 | Tìm không dấu vẫn khớp nội dung có dấu | Đạt |
 
-## 5. Hạn chế của kiểm thử
+### 4.3 Chi tiết và QR
 
-- Chưa chạy axe-core hoặc kiểm tra với trình đọc màn hình thật (NVDA/VoiceOver); mới kiểm tra DOM, focus và tương phản thủ công.
-- Chưa có người dùng ngoài nhóm tham gia test usability; các kết luận UX dựa trên quan sát và reviewer.
-- Chưa kiểm tra Safari/Firefox; mới kiểm tra Chrome trên Windows.
-- Ba ví dụ là dữ liệu mô phỏng, không phải khảo sát thật.
-- `localStorage` có thể bị chặn ở chế độ riêng tư; khi đó lịch sử không lưu nhưng form vẫn dùng được.
+| # | Kiểm tra | Kết quả |
+|---|---|---|
+| 15 | Mở/đóng chi tiết sự kiện, `aria-expanded` đổi đúng | Đạt |
+| 16 | Mở hộp thoại QR, focus vào nút đóng | Đạt |
+| 17 | Ảnh QR là data URL, tải xong với kích thước 264 × 264 | Đạt |
+| 18 | Chuyển Check-in/Check-out đổi nội dung QR | Đạt |
+| 19 | Mô phỏng check-out hiện banner và đổi hash `#checkout-DEMO-GIT` | Đạt |
+| 20 | Mở link `#checkin-DEMO-CLB` hiện đúng banner và highlight thẻ | Đạt |
+| 21 | Đóng banner xóa hash | Đạt |
+| 22 | Phím Escape đóng hộp thoại và trả focus về nút đã mở | Đạt |
+| 23 | Nội dung QR chỉ chứa mã sự kiện và hành động mẫu | Đạt |
 
-## 6. Cách chạy lại kiểm thử
+### 4.4 Responsive và khả dụng
 
-```bash
+| # | Kiểm tra | Kết quả |
+|---|---|---|
+| 24 | Mobile không tràn ngang | Đạt |
+| 25 | Menu mobile mở/đóng được | Đạt |
+| 26 | Lưới sự kiện còn 1 cột ở 390px | Đạt |
+| 27 | Hộp thoại QR nằm trong viewport mobile | Đạt |
+| 28 | Focus nhìn thấy rõ trên nền sáng và nền tối | Đạt |
+| 29 | Tôn trọng `prefers-reduced-motion` | Đạt |
+| 30 | Ảnh có alt text; nút có nhãn; trạng thái không chỉ dùng màu | Đạt |
+
+## 5. Vấn đề giao diện/khả dụng đã sửa
+
+1. **Lưới sự kiện bị chật trên mobile.** Ba cột desktop thu nhỏ thành một cột ở 390px, thẻ được đặt `min-width: 0` để nội dung dài không đẩy trang tràn ngang. Kết quả đo `mobileOverflow: 0`.
+2. **Hộp thoại QR có nguy cơ vượt viewport.** Dialog được giới hạn `max-height`, cho phần thân cuộn và căn giữa; đo thực tế dialog 358 × 744 trong viewport 390 × 844.
+3. **Mất focus sau khi đóng QR.** Khi đóng bằng nút, backdrop, nút Hủy hoặc Escape, focus được trả về đúng nút đã mở. Test xác nhận focus trở lại thẻ `DEMO-CLB`.
+4. **Tìm kiếm không khớp khi gõ không dấu.** Bộ lọc chuẩn hóa dấu tiếng Việt và khoảng trắng, nên `ky nang` vẫn tìm được `Kỹ năng`.
+5. **Nút chi tiết không thông báo trạng thái.** Nút đổi giữa `Chi tiết` và `Thu gọn`, cập nhật `aria-expanded`; vùng chi tiết có `id` liên kết bằng `aria-controls`.
+6. **Banner mô phỏng dễ bị bỏ qua.** Banner có `role="status"`, được focus và cuộn tới sau khi mô phỏng quét; thẻ tương ứng được highlight.
+
+## 6. Hạn chế đã biết
+
+- QR trong website là **mô phỏng**, không gọi API điểm danh thật.
+- 6 sự kiện là dữ liệu mẫu, không phải lịch thật của NTU Connections.
+- Website không thu thập dữ liệu người dùng, không có đăng nhập và không lưu lịch sử.
+- Bản giới thiệu không thay thế sản phẩm thật tại `https://ntu-checker-delta.vercel.app/`.
+
+## 7. Cách chạy lại
+
+```powershell
 cd do_an/website
 node serve.mjs
-# terminal khác, tại thư mục gốc repo:
+# cửa sổ khác
 node do_an/minh-chung/test-ui.mjs
-node do_an/minh-chung/capture.mjs
 ```
 
-Yêu cầu: Node.js 18+, Chrome, và gói `playwright-core` có trong `node_modules` của repo. Nếu chưa có:
-
-```bash
-npm install --no-save playwright-core
-```
+Kết quả ghi đè vào `do_an/minh-chung/ket-qua-kiem-tra.json`.

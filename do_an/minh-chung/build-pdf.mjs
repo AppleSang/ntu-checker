@@ -23,7 +23,7 @@ await page.pdf({
   displayHeaderFooter: true,
   headerTemplate: '<span></span>',
   footerTemplate:
-    '<div style="width:100%;font-size:7.5px;color:#777;padding:0 15mm;display:flex;justify-content:space-between;"><span>NTU-Event · Kiểm chứng trước khi tin</span><span>Trang <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+    '<div style="width:100%;font-size:7.5px;color:#777;padding:0 15mm;display:flex;justify-content:space-between;"><span>NTU-Event · Một bảng tin, một mã QR</span><span>Trang <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
 });
 await browser.close();
 

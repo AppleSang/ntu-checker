@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="NTU-Event giúp sinh viên kiểm chứng thông tin sự kiện trước khi đăng ký, chia sẻ hoặc chuyển khoản."
+      content="NTU-Event tổng hợp các sự kiện được đăng công khai trên NTU Connections thành một bảng tin, kèm mã QR để check-in/check-out nhanh."
     />
     <meta name="theme-color" content="#3d46a6" />
-    <title>NTU-Event · Kiểm chứng trước khi tin</title>
+    <title>NTU-Event · Một bảng tin, một mã QR</title>
     <link rel="icon" href="assets/img/ntu-logo-192.png" />
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
@@ -34,7 +34,7 @@
           />
           <span class="brand-copy">
             <strong>NTU-Event</strong>
-            <small>Kiểm chứng tin sự kiện</small>
+            <small>Sự kiện công khai &amp; QR điểm danh</small>
           </span>
         </a>
 
@@ -51,10 +51,10 @@
         <nav class="site-nav" id="site-nav" aria-label="Điều hướng chính">
           <a href="#van-de">Vấn đề</a>
           <a href="#cach-lam">Cách hoạt động</a>
-          <a href="#kiem-chung">Kiểm chứng</a>
+          <a href="#bang-tin">Bảng tin mẫu</a>
           <a href="#tinh-nang">Tính năng</a>
           <a href="#nhom">Nhóm</a>
-          <a class="nav-cta" href="#kiem-chung">Kiểm tra ngay</a>
+          <a class="nav-cta" href="#bang-tin">Xem bảng tin</a>
         </nav>
       </div>
     </header>
@@ -65,63 +65,82 @@
           <div class="hero-copy">
             <p class="kicker"><span aria-hidden="true"></span> Dành cho sinh viên NTU</p>
             <h1 id="hero-title">
-              Trước khi bấm đăng ký,<br />
-              <span class="mark">hãy kiểm chứng.</span>
+              Mọi hoạt động NTU,<br />
+              <span class="mark">trong một bảng tin.</span>
             </h1>
             <p class="lede">
-              Một tin sự kiện có thể đến từ fanpage chính thức, một nhóm chat, hoặc một người
-              lạ. NTU-Event giúp bạn kiểm tra nguồn, đối chiếu thông tin và biết mình nên làm
-              gì tiếp theo.
+              NTU-Event tổng hợp các sự kiện được đăng công khai trên NTU Connections, sắp xếp
+              lại theo ngày, giờ và địa điểm. Mỗi sự kiện có mã QR để check-in/check-out nhanh
+              khi bạn có mặt.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#kiem-chung">Kiểm chứng một tin</a>
-              <a class="btn btn-ghost" href="#cach-lam">Xem cách hoạt động</a>
+              <a class="btn btn-primary" href="#bang-tin">Xem bảng tin mẫu</a>
+              <a class="btn btn-ghost" href="#cach-lam">Cách hoạt động</a>
             </div>
             <ul class="hero-facts" aria-label="Thông tin nhanh">
-              <li><strong>8</strong><span>tiêu chí kiểm tra</span></li>
-              <li><strong>0</strong><span>dữ liệu gửi lên server</span></li>
-              <li><strong>1 phút</strong><span>để có kết quả</span></li>
+              <li><strong>1</strong><span>bảng tin chung</span></li>
+              <li><strong>QR</strong><span>check-in / check-out</span></li>
+              <li><strong>0</strong><span>tài khoản cần tạo</span></li>
             </ul>
           </div>
 
-          <aside class="case-card" aria-label="Ví dụ phiếu kiểm chứng">
-            <div class="case-tab">
-              <span>Hồ sơ 024</span>
-              <span class="stamp">Chưa xác minh</span>
-            </div>
-            <div class="case-body">
-              <p class="case-kicker">Ví dụ minh họa</p>
-              <h2>Workshop “Git &amp; GitHub cơ bản”</h2>
-              <p class="case-meta">Fanpage Khoa CNTT · 12/12 · Phòng A2.201</p>
-
-              <div class="score-row">
-                <div class="score-ring" style="--score: 72; --ring-color: var(--amber)">
-                  <span>72<small>/100</small></span>
-                </div>
-                <div>
-                  <p class="score-level">Cần kiểm tra thêm</p>
-                  <p class="score-note">3 tín hiệu chưa được đối chiếu</p>
-                </div>
+          <aside class="feed-preview" aria-label="Bảng tin mẫu">
+            <div class="feed-preview-head">
+              <div>
+                <p class="case-kicker">Bảng tin mẫu</p>
+                <strong>Tuần này có gì?</strong>
               </div>
-
-              <ul class="case-list">
-                <li class="ok">Có tên đơn vị tổ chức</li>
-                <li class="ok">Có thời gian và địa điểm</li>
-                <li class="warn">Chưa đối chiếu nguồn thứ hai</li>
-                <li class="bad">Link đăng ký dùng tên miền lạ</li>
-              </ul>
-
-              <p class="case-foot">Phiếu mẫu · Không phải kết quả thật</p>
+              <span class="stamp stamp-demo">Dữ liệu mẫu</span>
             </div>
+
+            <div class="feed-preview-list">
+              <article class="mini-event">
+                <span class="mini-date">12/12</span>
+                <div>
+                  <strong>Workshop Git &amp; GitHub cơ bản</strong>
+                  <p>18:00 · Phòng A2.201</p>
+                </div>
+                <span class="mini-dot" aria-hidden="true"></span>
+              </article>
+              <article class="mini-event">
+                <span class="mini-date">15/12</span>
+                <div>
+                  <strong>Ngày hội Câu lạc bộ</strong>
+                  <p>08:00 · Sân trường</p>
+                </div>
+                <span class="mini-dot" aria-hidden="true"></span>
+              </article>
+              <article class="mini-event">
+                <span class="mini-date">18/12</span>
+                <div>
+                  <strong>Talkshow Kỹ năng thuyết trình</strong>
+                  <p>19:00 · Hội trường B</p>
+                </div>
+                <span class="mini-dot" aria-hidden="true"></span>
+              </article>
+            </div>
+
+            <div class="feed-preview-qr">
+              <div>
+                <p class="case-kicker">Mã QR check-in</p>
+                <strong>Workshop Git</strong>
+                <p class="mini-qr-note">Quét để mở đúng sự kiện</p>
+              </div>
+              <div class="mini-qr" id="heroQrWrap">
+                <img id="heroQr" width="104" height="104" alt="Mã QR mẫu cho Workshop Git và GitHub cơ bản" hidden />
+                <span class="mini-qr-fallback" id="heroQrFallback" aria-hidden="true">QR</span>
+              </div>
+            </div>
+            <p class="case-foot">Mô phỏng · Không phải lịch thật của NTU</p>
           </aside>
         </div>
       </section>
 
-      <section class="principles" aria-label="Ba nguyên tắc kiểm chứng">
+      <section class="principles" aria-label="Ba nguyên tắc của NTU-Event">
         <div class="wrap principles-grid">
-          <p><span>01</span> Kiểm tra nguồn gốc</p>
-          <p><span>02</span> Đối chiếu ít nhất hai nguồn</p>
-          <p><span>03</span> Không chuyển khoản khi chưa xác minh</p>
+          <p><span>01</span> Chỉ tổng hợp bài đăng công khai</p>
+          <p><span>02</span> Một sự kiện, một mã QR</p>
+          <p><span>03</span> Không lưu dữ liệu điểm danh thật</p>
         </div>
       </section>
 
@@ -130,16 +149,15 @@
           <div class="section-intro">
             <p class="section-label">Vấn đề</p>
             <h2 id="problem-title">
-              Thông tin sự kiện không thiếu. Thứ thiếu là <em>độ tin cậy.</em>
+              Sự kiện không thiếu. Chỗ tìm thì <em>rải rác.</em>
             </h2>
             <p>
-              Một bài đăng có thể được chuyển tiếp hàng trăm lần nhưng vẫn không cho biết ai
-              tổ chức, ai chịu trách nhiệm, và tiền đi đâu. Sinh viên năm nhất thường phải tự
-              ghép các mảnh thông tin từ nhiều nơi — trong khi người gửi tin không có nghĩa là
-              người tổ chức.
+              Hoạt động ngoại khóa nằm rải rác trên NTU Connections, fanpage khoa, nhóm lớp và
+              email. Sinh viên phải mở nhiều nơi, tự ghép lịch, rồi đến lượt điểm danh lại phải
+              tìm đúng link check-in. Thông tin càng nhiều, càng dễ bỏ lỡ.
             </p>
             <p class="pull-quote">
-              “Nếu không tìm được nguồn gốc, đó chưa phải là thông tin — đó chỉ là một tin nhắn.”
+              “Một bảng tin đúng lúc tốt hơn mười thông báo nằm ở mười nơi.”
             </p>
           </div>
 
@@ -148,22 +166,22 @@
               <article class="signal">
                 <span class="signal-num" aria-hidden="true">01</span>
                 <div>
-                  <h3>Nguồn bị trôi</h3>
-                  <p>Ảnh chụp màn hình, bài đăng lại, tin nhắn chuyển tiếp — không còn link gốc để đối chiếu.</p>
+                  <h3>Nhiều nguồn, một lịch</h3>
+                  <p>Bài đăng công khai nằm ở nhiều trang; sinh viên phải tự nhớ và tự đối chiếu.</p>
                 </div>
               </article>
               <article class="signal">
                 <span class="signal-num" aria-hidden="true">02</span>
                 <div>
-                  <h3>Dấu hiệu bị làm giả</h3>
-                  <p>Logo mờ, tên miền lạ, form đăng ký không rõ đơn vị, hoặc yêu cầu chuyển khoản trước.</p>
+                  <h3>Dễ bỏ lỡ deadline</h3>
+                  <p>Thời gian, địa điểm và hạn đăng ký không được trình bày thống nhất.</p>
                 </div>
               </article>
               <article class="signal">
                 <span class="signal-num" aria-hidden="true">03</span>
                 <div>
-                  <h3>Chi phí của sự chậm trễ</h3>
-                  <p>Bỏ lỡ deadline, mất phí, hoặc đăng ký nhầm chỗ vì thông tin không được cập nhật.</p>
+                  <h3>Điểm danh thủ công</h3>
+                  <p>Tìm lại đúng sự kiện và đúng mã check-in mất thời gian tại chỗ.</p>
                 </div>
               </article>
             </div>
@@ -171,7 +189,7 @@
             <figure class="ai-figure">
               <img
                 src="assets/img/hero-illustration.svg"
-                alt="Minh họa: chồng poster sự kiện nhiều màu và một kính lúp đang kiểm tra thông tin"
+                alt="Minh họa: nhiều tấm poster sự kiện được gom về một bảng tin có mã QR"
                 loading="lazy"
               />
               <figcaption>Hình minh họa do nhóm thiết kế bằng SVG · Không dùng ảnh stock.</figcaption>
@@ -185,325 +203,269 @@
           <div class="section-heading split">
             <div>
               <p class="section-label">Cách hoạt động</p>
-              <h2 id="how-title">Từ một tin nhắn mơ hồ đến một quyết định rõ ràng.</h2>
+              <h2 id="how-title">Từ bài đăng công khai đến một lần quét QR.</h2>
             </div>
             <p class="heading-note">
-              Bốn bước, làm được ngay trên điện thoại. Không cần tài khoản, không cần cài đặt.
+              Bốn bước, bắt đầu từ nguồn công khai trên NTU Connections. Không cần đăng nhập
+              thay sinh viên.
             </p>
           </div>
 
           <ol class="steps">
             <li class="step">
               <span class="step-num">01</span>
-              <h3>Chọn tin cần kiểm tra</h3>
-              <p>Dán tên sự kiện và nơi bạn thấy tin. Có link gốc càng tốt.</p>
+              <h3>Thu thập bài đăng công khai</h3>
+              <p>Chỉ đọc các bài đăng mà bất kỳ ai cũng xem được trên NTU Connections.</p>
             </li>
             <li class="step">
               <span class="step-num">02</span>
-              <h3>Trả lời 8 câu hỏi</h3>
-              <p>Chia thành ba nhóm: nguồn gốc, nội dung và bằng chứng.</p>
+              <h3>Chuẩn hóa thông tin</h3>
+              <p>Tách ngày, giờ, địa điểm, đơn vị tổ chức; bỏ bài trùng và sự kiện đã hết hạn.</p>
             </li>
             <li class="step">
               <span class="step-num">03</span>
-              <h3>Đọc phiếu kết quả</h3>
-              <p>Xem điểm, mức tin cậy và những điểm còn thiếu — không chỉ một màu đỏ.</p>
+              <h3>Đưa lên một bảng tin</h3>
+              <p>Sắp xếp theo thời gian, có tìm kiếm và bộ lọc để chọn đúng hoạt động.</p>
             </li>
             <li class="step">
               <span class="step-num">04</span>
-              <h3>Làm bước tiếp theo</h3>
-              <p>Mở nguồn chính thức, gọi xác nhận, hoặc dừng lại nếu có dấu hiệu bất thường.</p>
+              <h3>Quét QR khi có mặt</h3>
+              <p>Mỗi sự kiện có mã check-in/check-out riêng, mở thẳng đúng sự kiện.</p>
             </li>
           </ol>
         </div>
       </section>
 
-      <section class="section check" id="kiem-chung" aria-labelledby="check-title">
+      <section class="section demo" id="bang-tin" aria-labelledby="demo-title">
         <div class="wrap">
-          <div class="section-heading split check-heading">
+          <div class="section-heading split">
             <div>
-              <p class="section-label">Công cụ</p>
-              <h2 id="check-title">Kiểm chứng một tin sự kiện.</h2>
+              <p class="section-label">Bảng tin mẫu</p>
+              <h2 id="demo-title">Thử lọc và mở mã QR.</h2>
             </div>
             <p class="heading-note">
-              Kết quả là một phiếu tham khảo, không phải kết luận thay bạn. Khi còn nghi ngờ, hãy
-              gọi trực tiếp cho ban tổ chức.
+              Đây là dữ liệu mẫu mô phỏng để kiểm thử giao diện, không phải lịch thật của NTU.
+              Sản phẩm thật lấy bài đăng công khai trên NTU Connections.
             </p>
           </div>
 
-          <div class="check-grid">
-            <form class="check-form" id="checkForm" novalidate>
-              <div class="form-head">
-                <div>
-                  <p class="form-kicker">Bước 1 · Thông tin cơ bản</p>
-                  <h3>Tin bạn đang xem</h3>
-                </div>
-                <div class="example-picker" aria-label="Điền ví dụ mẫu">
-                  <span>Ví dụ:</span>
-                  <button type="button" class="text-btn" data-example="official">Chính thức</button>
-                  <button type="button" class="text-btn" data-example="suspicious">Đáng ngờ</button>
-                  <button type="button" class="text-btn" data-example="unclear">Mơ hồ</button>
-                </div>
-              </div>
-
-              <div class="fields">
-                <div class="field">
-                  <label for="eventName">Tên sự kiện</label>
-                  <input
-                    id="eventName"
-                    name="eventName"
-                    type="text"
-                    maxlength="120"
-                    autocomplete="off"
-                    placeholder="Ví dụ: Workshop Git &amp; GitHub cơ bản"
-                  />
-                </div>
-                <div class="field">
-                  <label for="eventSource">Nơi bạn thấy tin</label>
-                  <select id="eventSource" name="eventSource">
-                    <option value="Kênh chính thức của trường/khoa/CLB">Kênh chính thức của trường/khoa/CLB</option>
-                    <option value="Fanpage hoặc nhóm của CLB">Fanpage hoặc nhóm của CLB</option>
-                    <option value="Email">Email</option>
-                    <option value="Bạn bè/chuyển tiếp">Bạn bè/chuyển tiếp</option>
-                    <option value="Không rõ">Không rõ</option>
-                  </select>
-                </div>
-                <div class="field field-wide">
-                  <label for="eventLink">Link bài đăng hoặc form đăng ký <span>(nếu có)</span></label>
-                  <input
-                    id="eventLink"
-                    name="eventLink"
-                    type="url"
-                    inputmode="url"
-                    autocomplete="off"
-                    placeholder="https://..."
-                  />
-                  <p class="field-hint">Không bắt buộc. Link chỉ được dùng để ghi vào phiếu trên máy bạn.</p>
-                </div>
-              </div>
-
-              <div class="form-divider" role="presentation"></div>
-
-              <p class="form-error" id="formError" role="alert" tabindex="-1" hidden>
-                Còn câu chưa trả lời. Hoàn thành đủ 8 câu để tạo phiếu.
-              </p>
-
-              <div class="form-head form-head-tabs">
-                <div>
-                  <p class="form-kicker">Bước 2 · Trả lời 8 câu hỏi</p>
-                  <h3>Bạn đã kiểm tra được gì?</h3>
-                </div>
-              </div>
-
-              <div class="tabs" role="tablist" aria-label="Nhóm câu hỏi kiểm chứng">
-                <button
-                  class="tab is-active"
-                  id="tab-source"
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  aria-controls="panel-source"
-                >
-                  <span>01</span> Nguồn gốc
-                </button>
-                <button
-                  class="tab"
-                  id="tab-content"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="panel-content"
-                  tabindex="-1"
-                >
-                  <span>02</span> Nội dung
-                </button>
-                <button
-                  class="tab"
-                  id="tab-proof"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="panel-proof"
-                  tabindex="-1"
-                >
-                  <span>03</span> Bằng chứng
-                </button>
-              </div>
-
-              <div class="tab-panels">
-                <div
-                  class="tab-panel"
-                  id="panel-source"
-                  role="tabpanel"
-                  aria-labelledby="tab-source"
-                >
-                  <fieldset class="question" data-question="q1" data-weight="18" data-advice="Mở website hoặc fanpage chính thức của trường, khoa, CLB để tìm bài đăng gốc.">
-                    <legend><span class="q-num">01</span> Tin được đăng trên kênh chính thức của trường, khoa hoặc câu lạc bộ?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q1" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q1" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q1" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="question" data-question="q2" data-weight="10" data-advice="Tìm tên đơn vị tổ chức, người phụ trách và một cách liên hệ cụ thể (email, hotline).">
-                    <legend><span class="q-num">02</span> Bài đăng ghi rõ đơn vị tổ chức và cách liên hệ?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q2" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q2" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q2" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="question" data-question="q3" data-weight="11" data-advice="Đối chiếu ngày, giờ và địa điểm với thông báo gốc; kiểm tra xem địa điểm có thật sự được đơn vị đó sử dụng.">
-                    <legend><span class="q-num">03</span> Có đủ ngày, giờ và địa điểm cụ thể?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q3" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q3" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q3" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-                </div>
-
-                <div
-                  class="tab-panel"
-                  id="panel-content"
-                  role="tabpanel"
-                  aria-labelledby="tab-content"
-                  hidden
-                >
-                  <fieldset class="question" data-question="q4" data-weight="13" data-advice="Không bấm vào link rút gọn hoặc tên miền lạ. Mở form từ bài đăng chính thức của đơn vị tổ chức.">
-                    <legend><span class="q-num">04</span> Link đăng ký mở đúng tên miền hoặc form chính thức, không phải link rút gọn lạ?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q4" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q4" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q4" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="question" data-question="q5" data-weight="14" data-advice="Không chuyển khoản hoặc đặt cọc cho đến khi gọi/email xác nhận trực tiếp với ban tổ chức. Sự kiện miễn phí thì chọn Có.">
-                    <legend><span class="q-num">05</span> Nếu có thu phí/chuyển khoản, bạn đã xác minh trực tiếp với ban tổ chức?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q5" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q5" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q5" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="question" data-question="q6" data-weight="9" data-advice="So sánh logo, màu sắc và cách trình bày với các bài đăng trước đó trên kênh chính thức.">
-                    <legend><span class="q-num">06</span> Hình ảnh/ấn phẩm có logo và thiết kế nhất quán với kênh chính thức?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q6" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q6" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q6" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-                </div>
-
-                <div
-                  class="tab-panel"
-                  id="panel-proof"
-                  role="tabpanel"
-                  aria-labelledby="tab-proof"
-                  hidden
-                >
-                  <fieldset class="question" data-question="q7" data-weight="15" data-advice="Tìm một nguồn độc lập thứ hai: website trường/khoa, email chính thức, hoặc thông báo từ người phụ trách.">
-                    <legend><span class="q-num">07</span> Bạn tìm được ít nhất một nguồn độc lập thứ hai đăng cùng thông tin?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q7" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q7" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q7" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="question" data-question="q8" data-weight="10" data-advice="Gọi hoặc email trực tiếp cho ban tổ chức. Một câu trả lời từ người thật có giá trị hơn một bài đăng được chuyển tiếp.">
-                    <legend><span class="q-num">08</span> Bạn có thể gọi/email trực tiếp cho ban tổ chức để xác nhận?</legend>
-                    <div class="segmented">
-                      <label><input type="radio" name="q8" value="1" /><span>Có</span></label>
-                      <label><input type="radio" name="q8" value="0.4" /><span>Chưa rõ</span></label>
-                      <label><input type="radio" name="q8" value="0" /><span>Không</span></label>
-                    </div>
-                  </fieldset>
-                </div>
-              </div>
-              <div class="form-actions">
-                <button class="btn btn-primary" type="submit">Tạo phiếu kiểm chứng</button>
-                <button class="btn btn-quiet" type="reset">Xóa câu trả lời</button>
-              </div>
-              <p class="privacy-line">
-                <span aria-hidden="true">▣</span> Nội dung chỉ được lưu trên trình duyệt của bạn.
-                Không gửi lên server, không cần tài khoản.
-              </p>
-            </form>
-
-            <aside class="check-aside" aria-label="Hướng dẫn trước khi kiểm chứng">
-              <div class="aside-card">
-                <p class="aside-kicker">Chuẩn bị</p>
-                <h3>Ba thứ nên có trước khi bắt đầu</h3>
-                <ul class="checklist">
-                  <li>Link bài đăng gốc hoặc ảnh chụp có ngày đăng</li>
-                  <li>Tên đơn vị tổ chức và một cách liên hệ</li>
-                  <li>Link đăng ký để kiểm tra tên miền</li>
-                </ul>
-              </div>
-              <div class="aside-card aside-card-dark">
-                <p class="aside-kicker">Nguyên tắc</p>
-                <p class="aside-quote">“Chậm một phút để kiểm tra tốt hơn mất một buổi vì tin nhầm.”</p>
-                <p class="aside-small">NTU-Event không thay bạn đưa ra quyết định cuối cùng.</p>
-              </div>
-              <div class="aside-card aside-card-note">
-                <p class="aside-kicker">Dữ liệu</p>
-                <p class="aside-small">
-                  Phiếu kiểm chứng được lưu bằng <code>localStorage</code> trên máy bạn. Xóa lịch sử
-                  bất cứ lúc nào ở cuối trang.
-                </p>
-              </div>
-            </aside>
+          <div class="demo-banner" id="demoBanner" role="status" tabindex="-1" hidden>
+            <span class="demo-banner-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong id="demoBannerTitle">Đã mô phỏng điểm danh</strong>
+              <p id="demoBannerText"></p>
+            </div>
+            <button class="demo-banner-close" id="demoBannerClose" type="button" aria-label="Đóng thông báo">×</button>
           </div>
 
-          <section class="result-card" id="result" hidden aria-live="polite" aria-labelledby="resultTitle">
-            <div class="result-head">
-              <div>
-                <p class="section-label">Phiếu kiểm chứng</p>
-                <h2 id="resultTitle" tabindex="-1">Kết quả</h2>
-                <p class="result-meta" id="resultMeta"></p>
-              </div>
-              <div class="result-score" id="resultScore">
-                <span id="resultScoreValue">0</span><small>/100</small>
-              </div>
+          <div class="demo-toolbar">
+            <label class="search-field" for="eventSearch">
+              <span>Tìm sự kiện</span>
+              <input
+                id="eventSearch"
+                type="search"
+                placeholder="Tên, địa điểm, đơn vị..."
+                autocomplete="off"
+              />
+            </label>
+            <div class="filter-chips" role="group" aria-label="Lọc sự kiện mẫu">
+              <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+              <button class="chip" type="button" data-filter="skills" aria-pressed="false">Kỹ năng</button>
+              <button class="chip" type="button" data-filter="club" aria-pressed="false">CLB</button>
+              <button class="chip" type="button" data-filter="community" aria-pressed="false">Cộng đồng</button>
+              <button class="chip" type="button" data-filter="academic" aria-pressed="false">Học thuật</button>
+              <button class="chip" type="button" data-filter="past" aria-pressed="false">Đã kết thúc</button>
             </div>
-            <div class="result-body">
-              <div class="verdict" id="resultVerdict">
-                <span class="verdict-icon" aria-hidden="true">•</span>
-                <div>
-                  <strong id="resultLevel">Chưa có kết quả</strong>
-                  <p id="resultSummary"></p>
-                </div>
-              </div>
-              <div class="result-columns">
-                <div>
-                  <h3>Còn thiếu</h3>
-                  <ul class="weak-list" id="resultWeak"></ul>
-                </div>
-                <div>
-                  <h3>Làm gì tiếp</h3>
-                  <ol class="action-list" id="resultActions"></ol>
-                </div>
-              </div>
-              <div class="result-actions">
-                <button class="btn btn-primary" type="button" id="copyResult">Sao chép phiếu</button>
-                <button class="btn btn-quiet" type="button" id="downloadResult">Tải .txt</button>
-                <span class="copy-status" id="copyStatus" role="status"></span>
-              </div>
-            </div>
-          </section>
+            <p class="feed-count" id="eventCount" role="status" aria-live="polite">Hiển thị 6/6 sự kiện mẫu</p>
+          </div>
 
-          <section class="history" id="history" hidden aria-labelledby="historyTitle">
-            <div class="history-head">
-              <h2 id="historyTitle">Phiếu gần đây</h2>
-              <button class="text-btn" type="button" id="clearHistory">Xóa lịch sử</button>
-            </div>
-            <ul class="history-list" id="historyList"></ul>
-          </section>
+          <div class="event-grid" id="eventGrid">
+            <article
+              class="event-card"
+              data-code="DEMO-GIT"
+              data-category="skills"
+              data-category-label="Kỹ năng"
+              data-status="upcoming"
+              data-title="Workshop Git &amp; GitHub cơ bản"
+              data-date="18:00 · 12/12/2026"
+              data-location="Phòng A2.201"
+              data-unit="CLB Công nghệ thông tin"
+            >
+              <div class="event-top">
+                <span class="event-category">Kỹ năng</span>
+                <span class="event-status is-upcoming">Sắp diễn ra</span>
+              </div>
+              <h3>Workshop Git &amp; GitHub cơ bản</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 18:00 · 12/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Phòng A2.201</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-GIT">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-GIT" hidden>
+                <p><strong>Đơn vị:</strong> CLB Công nghệ thông tin</p>
+                <p><strong>Nội dung:</strong> Làm quen Git, quy trình branch/commit và cách làm việc nhóm trên GitHub.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-GIT</code></p>
+              </div>
+            </article>
+
+            <article
+              class="event-card"
+              data-code="DEMO-CLB"
+              data-category="club"
+              data-category-label="CLB"
+              data-status="upcoming"
+              data-title="Ngày hội Câu lạc bộ"
+              data-date="08:00 · 15/12/2026"
+              data-location="Sân trường"
+              data-unit="Đoàn Thanh niên"
+            >
+              <div class="event-top">
+                <span class="event-category">CLB</span>
+                <span class="event-status is-upcoming">Sắp diễn ra</span>
+              </div>
+              <h3>Ngày hội Câu lạc bộ</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 08:00 · 15/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Sân trường</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-CLB">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-CLB" hidden>
+                <p><strong>Đơn vị:</strong> Đoàn Thanh niên</p>
+                <p><strong>Nội dung:</strong> Gian hàng giới thiệu các câu lạc bộ, hoạt động trải nghiệm và tư vấn tham gia.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-CLB</code></p>
+              </div>
+            </article>
+
+            <article
+              class="event-card"
+              data-code="DEMO-TALK"
+              data-category="skills"
+              data-category-label="Kỹ năng"
+              data-status="upcoming"
+              data-title="Talkshow Kỹ năng thuyết trình"
+              data-date="19:00 · 18/12/2026"
+              data-location="Hội trường B"
+              data-unit="Khoa Kinh tế"
+            >
+              <div class="event-top">
+                <span class="event-category">Kỹ năng</span>
+                <span class="event-status is-upcoming">Sắp diễn ra</span>
+              </div>
+              <h3>Talkshow Kỹ năng thuyết trình</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 19:00 · 18/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Hội trường B</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-TALK">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-TALK" hidden>
+                <p><strong>Đơn vị:</strong> Khoa Kinh tế</p>
+                <p><strong>Nội dung:</strong> Cấu trúc bài nói, kiểm soát sự hồi hộp và cách nhận phản hồi từ khán giả.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-TALK</code></p>
+              </div>
+            </article>
+
+            <article
+              class="event-card"
+              data-code="DEMO-BLOOD"
+              data-category="community"
+              data-category-label="Cộng đồng"
+              data-status="upcoming"
+              data-title="Hiến máu nhân đạo đợt 2"
+              data-date="07:30 · 20/12/2026"
+              data-location="Nhà thi đấu"
+              data-unit="Hội Chữ thập đỏ"
+            >
+              <div class="event-top">
+                <span class="event-category">Cộng đồng</span>
+                <span class="event-status is-upcoming">Sắp diễn ra</span>
+              </div>
+              <h3>Hiến máu nhân đạo đợt 2</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 07:30 · 20/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Nhà thi đấu</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-BLOOD">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-BLOOD" hidden>
+                <p><strong>Đơn vị:</strong> Hội Chữ thập đỏ</p>
+                <p><strong>Nội dung:</strong> Đăng ký hiến máu, kiểm tra sức khỏe trước hiến và nhận hướng dẫn chăm sóc sau hiến.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-BLOOD</code></p>
+              </div>
+            </article>
+
+            <article
+              class="event-card"
+              data-code="DEMO-IDEA"
+              data-category="academic"
+              data-category-label="Học thuật"
+              data-status="upcoming"
+              data-title="Cuộc thi Ý tưởng sáng tạo 2026"
+              data-date="13:30 · 22/12/2026"
+              data-location="Phòng C1.301"
+              data-unit="Khoa Công nghệ thông tin"
+            >
+              <div class="event-top">
+                <span class="event-category">Học thuật</span>
+                <span class="event-status is-upcoming">Sắp diễn ra</span>
+              </div>
+              <h3>Cuộc thi Ý tưởng sáng tạo 2026</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 13:30 · 22/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Phòng C1.301</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-IDEA">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-IDEA" hidden>
+                <p><strong>Đơn vị:</strong> Khoa Công nghệ thông tin</p>
+                <p><strong>Nội dung:</strong> Trình bày ý tưởng sản phẩm hoặc giải pháp cho một vấn đề học đường.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-IDEA</code></p>
+              </div>
+            </article>
+
+            <article
+              class="event-card"
+              data-code="DEMO-ENGLISH"
+              data-category="club"
+              data-category-label="CLB"
+              data-status="past"
+              data-title="CLB Tiếng Anh: English Night"
+              data-date="18:00 · 05/12/2026"
+              data-location="Phòng G3"
+              data-unit="CLB Tiếng Anh"
+            >
+              <div class="event-top">
+                <span class="event-category">CLB</span>
+                <span class="event-status is-past">Đã kết thúc</span>
+              </div>
+              <h3>CLB Tiếng Anh: English Night</h3>
+              <p class="event-meta"><span aria-hidden="true">◷</span> 18:00 · 05/12/2026</p>
+              <p class="event-meta"><span aria-hidden="true">⌖</span> Phòng G3</p>
+              <p class="event-source">Nguồn: bài đăng công khai trên NTU Connections · Dữ liệu mẫu</p>
+              <div class="event-actions">
+                <button class="event-action" type="button" data-detail aria-expanded="false" aria-controls="detail-DEMO-ENGLISH">Chi tiết</button>
+                <button class="event-action event-action-qr" type="button" data-qr aria-haspopup="dialog">Mã QR</button>
+              </div>
+              <div class="event-detail" id="detail-DEMO-ENGLISH" hidden>
+                <p><strong>Đơn vị:</strong> CLB Tiếng Anh</p>
+                <p><strong>Nội dung:</strong> Buổi giao lưu tiếng Anh theo nhóm chủ đề; sự kiện mẫu đã kết thúc.</p>
+                <p><strong>Mã sự kiện:</strong> <code>DEMO-ENGLISH</code></p>
+              </div>
+            </article>
+          </div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <strong>Không tìm thấy sự kiện phù hợp.</strong>
+            <p>Thử từ khóa khác hoặc xóa bộ lọc.</p>
+            <button class="btn btn-quiet" id="clearFilters" type="button">Xóa bộ lọc</button>
+          </div>
         </div>
       </section>
 
@@ -512,11 +474,11 @@
           <div class="section-heading split">
             <div>
               <p class="section-label">Tính năng</p>
-              <h2 id="features-title">Một điểm bắt đầu, nhiều lớp kiểm tra.</h2>
+              <h2 id="features-title">Một điểm bắt đầu, nhiều thao tác nhanh.</h2>
             </div>
             <p class="heading-note">
-              Website này là phần giới thiệu và prototype kiểm chứng. Sản phẩm NTU-Event đang chạy
-              cung cấp feed sự kiện và điểm danh QR.
+              Website này là phần giới thiệu và bản demo tương tác. Sản phẩm NTU-Event đang chạy
+              cung cấp feed sự kiện và QR check-in/check-out.
             </p>
           </div>
 
@@ -529,8 +491,8 @@
                 </svg>
               </div>
               <div>
-                <h3>Feed sự kiện tự cập nhật</h3>
-                <p>Dữ liệu hoạt động ngoại khóa được làm mới định kỳ, lọc sự kiện đã hết hạn để bạn không đăng ký nhầm.</p>
+                <h3>Bảng tin từ nguồn công khai</h3>
+                <p>Tổng hợp các bài đăng công khai trên NTU Connections, bỏ bài trùng và sự kiện đã hết hạn.</p>
               </div>
               <span class="tag tag-live">Đang chạy</span>
             </article>
@@ -543,8 +505,8 @@
                 </svg>
               </div>
               <div>
-                <h3>Kiểm chứng trước khi tin</h3>
-                <p>8 tiêu chí về nguồn gốc, nội dung và bằng chứng; kết quả giải thích được, không chỉ là một màu cảnh báo.</p>
+                <h3>Tìm và lọc nhanh</h3>
+                <p>Tìm theo tên, địa điểm hoặc đơn vị; lọc theo nhóm hoạt động và trạng thái.</p>
               </div>
               <span class="tag tag-new">Prototype</span>
             </article>
@@ -560,7 +522,7 @@
               </div>
               <div>
                 <h3>QR check-in / check-out</h3>
-                <p>Điểm danh nhanh tại sự kiện bằng mã QR, không cần nhập tay danh sách.</p>
+                <p>Mỗi sự kiện có mã riêng; quét để mở đúng sự kiện thay vì tìm lại trong danh sách.</p>
               </div>
               <span class="tag tag-live">Đang chạy</span>
             </article>
@@ -574,7 +536,7 @@
               </div>
               <div>
                 <h3>Dùng được trên điện thoại</h3>
-                <p>Form một cột, nút chạm lớn, không tràn ngang. Kiểm thử ở 390px và 1440px.</p>
+                <p>Bảng tin một cột, nút chạm lớn, mã QR mở trong hộp thoại vừa màn hình.</p>
               </div>
               <span class="tag tag-new">Prototype</span>
             </article>
@@ -588,13 +550,13 @@
             <p class="section-label">Sản phẩm đang chạy</p>
             <h2 id="proof-title">Không chỉ là mockup.</h2>
             <p>
-              NTU-Event hiện có feed hoạt động ngoại khóa, tự làm mới mỗi giờ và hỗ trợ điểm danh QR.
-              Website này bổ sung lớp kiểm chứng nguồn tin — phần còn thiếu trước khi một sinh viên
-              bấm đăng ký.
+              NTU-Event hiện có feed hoạt động ngoại khóa, tự làm mới mỗi giờ và hỗ trợ điểm danh
+              QR. Website này là phần giới thiệu và bản demo tương tác; dữ liệu trên đây là mẫu,
+              còn sản phẩm thật lấy bài đăng công khai từ NTU Connections.
             </p>
             <ul class="proof-points">
-              <li><span aria-hidden="true">→</span> Feed công khai, cập nhật định kỳ</li>
-              <li><span aria-hidden="true">→</span> Lọc sự kiện hết hạn theo giờ Việt Nam</li>
+              <li><span aria-hidden="true">→</span> Chỉ tổng hợp bài đăng công khai</li>
+              <li><span aria-hidden="true">→</span> Mỗi sự kiện có mã QR check-in/check-out</li>
               <li><span aria-hidden="true">→</span> Giao diện desktop và mobile</li>
             </ul>
             <a class="btn btn-primary" href="https://ntu-checker-delta.vercel.app/" target="_blank" rel="noopener noreferrer">
@@ -629,7 +591,7 @@
           <div class="section-heading split">
             <div>
               <p class="section-label">Nhóm &amp; liên hệ</p>
-              <h2 id="team-title">Bốn vai trò, một mục tiêu: tin đúng trước khi hành động.</h2>
+              <h2 id="team-title">Bốn vai trò, một mục tiêu: sự kiện đến đúng người.</h2>
             </div>
             <p class="heading-note">
               Thông tin thành viên, MSSV và phân công chi tiết được ghi trong
@@ -640,20 +602,20 @@
           <div class="team-grid">
             <article class="member">
               <span class="member-mark">01</span>
-              <h3>Nội dung &amp; kiểm chứng</h3>
-              <p>Xây bộ tiêu chí, viết nội dung, đối chiếu nguồn và kiểm tra kết quả.</p>
+              <h3>Nội dung &amp; dữ liệu</h3>
+              <p>Chọn tiêu chí bài đăng công khai, chuẩn hóa thông tin và kiểm tra dữ liệu mẫu.</p>
               <span class="member-role">Nhóm trưởng</span>
             </article>
             <article class="member">
               <span class="member-mark">02</span>
               <h3>Thiết kế &amp; frontend</h3>
-              <p>Hệ thống giao diện, HTML/CSS, responsive và kiểm tra hiển thị.</p>
+              <p>Hệ thống giao diện, HTML/CSS, responsive và bảng tin tương tác.</p>
               <span class="member-role">Thiết kế</span>
             </article>
             <article class="member">
               <span class="member-mark">03</span>
-              <h3>Kiểm thử &amp; dữ liệu</h3>
-              <p>Bộ ví dụ mẫu, kịch bản kiểm thử, ghi nhận lỗi và xác minh sau sửa.</p>
+              <h3>Kiểm thử &amp; QR</h3>
+              <p>Kịch bản kiểm thử, kiểm tra mã QR, bộ lọc và hiển thị trên điện thoại.</p>
               <span class="member-role">QA</span>
             </article>
             <article class="member">
@@ -682,7 +644,7 @@
         <div>
           <a class="brand footer-brand" href="#top">
             <img src="assets/img/ntu-logo-192.png" width="192" height="192" alt="" />
-            <span class="brand-copy"><strong>NTU-Event</strong><small>Kiểm chứng tin sự kiện</small></span>
+            <span class="brand-copy"><strong>NTU-Event</strong><small>Sự kiện công khai &amp; QR điểm danh</small></span>
           </a>
           <p class="footer-note">
             Sản phẩm học tập cho Đồ án Kỹ năng số. Không phải kênh thông tin chính thức của
@@ -701,7 +663,7 @@
         <div class="footer-links">
           <p class="footer-heading">Điều hướng</p>
           <a href="#van-de">Vấn đề</a>
-          <a href="#kiem-chung">Kiểm chứng</a>
+          <a href="#bang-tin">Bảng tin mẫu</a>
           <a href="#tinh-nang">Tính năng</a>
           <a href="#nhom">Nhóm</a>
         </div>
@@ -712,6 +674,38 @@
       </div>
     </footer>
 
+    <div class="qr-modal" id="qrModal" hidden>
+      <div class="qr-backdrop" data-close-qr></div>
+      <div
+        class="qr-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="qrTitle"
+        aria-describedby="qrHint"
+      >
+        <button class="qr-close" id="qrClose" type="button" aria-label="Đóng mã QR">×</button>
+        <p class="qr-eyebrow"><span id="qrKindLabel">Check-in</span> · Dữ liệu mẫu</p>
+        <h2 id="qrTitle">Mã QR sự kiện</h2>
+        <p class="qr-meta" id="qrMeta"></p>
+        <div class="qr-kind-switch" role="group" aria-label="Chọn loại điểm danh">
+          <button class="qr-kind is-active" type="button" data-kind="checkin" aria-pressed="true">Check-in</button>
+          <button class="qr-kind" type="button" data-kind="checkout" aria-pressed="false">Check-out</button>
+        </div>
+        <div class="qr-frame">
+          <img id="qrImage" width="240" height="240" alt="Mã QR mẫu" />
+        </div>
+        <p class="qr-hint" id="qrHint">
+          Mã mở lại trang này với thông báo mô phỏng. Không gửi dữ liệu điểm danh thật.
+        </p>
+        <div class="qr-actions">
+          <button class="btn btn-primary" id="qrSimulate" type="button">Mô phỏng quét</button>
+          <button class="btn btn-quiet" id="qrCancel" type="button">Đóng</button>
+        </div>
+        <p class="qr-demo-note">QR mẫu · Không phải mã điểm danh chính thức của NTU Connections.</p>
+      </div>
+    </div>
+
+    <script src="assets/qrcode-generator.js"></script>
     <script src="assets/app.js"></script>
   </body>
 </html>

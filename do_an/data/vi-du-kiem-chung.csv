@@ -1,4 +1,7 @@
-ten_su_kien,nguon,q1,q2,q3,q4,q5,q6,q7,q8,diem,muc_do,ghi_chu
-"Workshop Kỹ năng số cho tân sinh viên",Kênh chính thức của trường/khoa/CLB,1,1,1,1,1,1,1,1,100,Đủ tin cậy để cân nhắc,"Mẫu kiểm thử: thông báo có trên trang chính thức, có email và người phụ trách."
-"Nhận học bổng 100% chỉ cần chuyển khoản",Bạn bè/chuyển tiếp,0,0,0.4,0,0,0,0,0.4,8,Rủi ro cao,"Mẫu kiểm thử: không có nguồn gốc, không có kênh liên hệ, yêu cầu chuyển khoản."
-"Cuộc thi Ý tưởng sáng tạo 2026",Fanpage hoặc nhóm của CLB,0.4,0.4,1,0.4,1,0.4,0.4,0.4,55,Cần kiểm tra thêm,"Mẫu kiểm thử: có thông tin nhưng chưa đối chiếu được bài gốc và kênh liên hệ."
+﻿ma_su_kien,ten_su_kien,thoi_gian,dia_diem,don_vi_to_chuc,nhom,trang_thai,nguon_cong_khai,ma_checkin,ma_checkout,ghi_chu
+DEMO-GIT,"Workshop Git & GitHub cơ bản","18:00 · 12/12/2026","Phòng A2.201","CLB Công nghệ thông tin","Kỹ năng","Sắp diễn ra","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-GIT","#checkout-DEMO-GIT","Sự kiện mô phỏng; không dùng để điểm danh thật."
+DEMO-CLB,"Ngày hội Câu lạc bộ","08:00 · 15/12/2026","Sân trường","Đoàn Thanh niên","CLB","Sắp diễn ra","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-CLB","#checkout-DEMO-CLB","Sự kiện mô phỏng; không dùng để điểm danh thật."
+DEMO-TALK,"Talkshow Kỹ năng thuyết trình","19:00 · 18/12/2026","Hội trường B","Khoa Kinh tế","Kỹ năng","Sắp diễn ra","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-TALK","#checkout-DEMO-TALK","Sự kiện mô phỏng; không dùng để điểm danh thật."
+DEMO-BLOOD,"Hiến máu nhân đạo đợt 2","07:30 · 20/12/2026","Nhà thi đấu","Hội Chữ thập đỏ","Cộng đồng","Sắp diễn ra","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-BLOOD","#checkout-DEMO-BLOOD","Sự kiện mô phỏng; không dùng để điểm danh thật."
+DEMO-IDEA,"Cuộc thi Ý tưởng sáng tạo 2026","13:30 · 22/12/2026","Phòng C1.301","Khoa Công nghệ thông tin","Học thuật","Sắp diễn ra","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-IDEA","#checkout-DEMO-IDEA","Sự kiện mô phỏng; không dùng để điểm danh thật."
+DEMO-ENGLISH,"CLB Tiếng Anh: English Night","18:00 · 05/12/2026","Phòng G3","CLB Tiếng Anh","CLB","Đã kết thúc","Dữ liệu mẫu, không phải bài đăng thật","#checkin-DEMO-ENGLISH","#checkout-DEMO-ENGLISH","Sự kiện mô phỏng; không dùng để điểm danh thật."

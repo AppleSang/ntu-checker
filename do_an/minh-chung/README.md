@@ -1,51 +1,39 @@
-# Minh chứng kiểm thử
+# Minh chứng kiểm thử — NTU-Event
 
-Thư mục này chứa script và kết quả để tái lập kiểm thử của website NTU-Event.
+Thư mục này chứa mã kiểm thử và kết quả chạy thật cho website giới thiệu mới.
 
 ## Tệp
 
-| Tệp | Mục đích |
-|-----|----------|
-| `test-ui.mjs` | Kiểm thử Playwright: tải trang, font, ảnh, form, validation, focus, copy/download, lịch sử, mobile nav, tràn ngang, console. |
-| `ket-qua-kiem-tra.json` | Kết quả chạy thật ngày 10/12/2026. |
-| `capture.mjs` | Chụp lại ảnh website desktop/mobile/tool/result/proof. |
-| `build-pdf.mjs` | In `BAO_CAO.html` thành `BAO_CAO.pdf` (A4, có số trang). |
+- `test-ui.mjs`: test Playwright cho desktop 1440×900 và mobile 390×844.
+- `ket-qua-kiem-tra.json`: kết quả lần chạy gần nhất, ghi bằng UTF-8.
+- `capture.mjs`: chụp ảnh website (desktop, mobile, bảng tin, QR).
+- `build-pdf.mjs`: xuất `BAO_CAO.pdf` từ `BAO_CAO.html`.
 
 ## Cách chạy
 
-Tại thư mục gốc repo:
-
-```bash
+```powershell
 cd do_an/website
 node serve.mjs
 ```
 
-Terminal khác:
+Mở terminal khác:
 
-```bash
+```powershell
 node do_an/minh-chung/test-ui.mjs
 node do_an/minh-chung/capture.mjs
 node do_an/minh-chung/build-pdf.mjs
 ```
 
-Yêu cầu: Node.js 18+, Chrome, `playwright-core` trong `node_modules`. Nếu thiếu:
+## Kết quả hiện tại
 
-```bash
-npm install --no-save playwright-core
-```
+- `pass: true`, `failures: []`.
+- 8 section, 6 thẻ sự kiện mẫu.
+- Tìm kiếm “Git” còn 1 thẻ; lọc CLB còn 2; lọc Đã kết thúc còn 1.
+- Mở/đóng chi tiết, mở modal QR, đổi check-in/check-out, mô phỏng điểm danh, deep link `#checkin-DEMO-CLB`, đóng banner, Escape và khôi phục focus đều đạt.
+- Không tràn ngang desktop/mobile; `consoleErrors: []`; `failedRequests: []`.
 
-## Ảnh chụp
+## Giới hạn
 
-- `../screenshots/website-desktop.png` — hero desktop 1440×1000.
-- `../screenshots/website-mobile.png` — hero mobile 390×844.
-- `../screenshots/website-tool.png` — form và aside desktop.
-- `../screenshots/website-result.png` — phiếu 100/100 desktop.
-- `../screenshots/website-tool-mobile.png` — phiếu 55/100 mobile.
-- `../screenshots/website-proof.png` — phần sản phẩm đang chạy.
-- `../screenshots/desktop-app.png`, `mobile-app.png` — ảnh NTU-Event thật.
-
-## Lưu ý
-
-- Script chỉ chạy trên máy local; không gửi dữ liệu lên server.
-- Không có mật khẩu, OTP, API key hay dữ liệu cá nhân trong thư mục này.
-- Kết quả JSON là nguồn đối chiếu cho bảng trong `../KIEM_THU.md`; không sửa số liệu khi chưa chạy lại.
+- QR chỉ là mô phỏng trên trang tĩnh, không gọi API điểm danh thật.
+- Sự kiện là dữ liệu mẫu, không phải lịch thật của NTU.
+- Không thu thập dữ liệu người dùng, không có đăng nhập, không có API key.

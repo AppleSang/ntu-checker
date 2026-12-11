@@ -1,139 +1,120 @@
-# Thiết kế sản phẩm — NTU-Event
+# Thiết kế website NTU-Event
 
 ## 1. Mục tiêu
 
-Sinh viên năm nhất thường nhận thông tin sự kiện qua nhiều kênh: fanpage trường/khoa, nhóm chat, bạn bè chuyển tiếp, poster dán ở trường. Thông tin có thể bị cũ, thiếu nguồn, hoặc bị làm giả để lừa đăng ký, thu phí, hoặc chiếm tài khoản.
+Website giới thiệu một sản phẩm học tập có tên **NTU-Event**: nơi tổng hợp các hoạt động được công khai trên NTU Connections thành một bảng tin dễ đọc, kèm mã QR để thao tác điểm danh nhanh.
 
-**NTU-Event** là một website giới thiệu sản phẩm học tập kết hợp công cụ kiểm chứng thông tin sự kiện. Người dùng có thể:
+Bản trong `do_an/website/` là **bản giới thiệu tĩnh**. Sáu sự kiện trong bảng tin là dữ liệu mẫu, không phải lịch thật của NTU. Mã QR cũng chỉ mô phỏng luồng check-in/check-out, không gửi dữ liệu điểm danh.
 
-- Hiểu sản phẩm NTU-Event đang giải quyết vấn đề gì.
-- Tự kiểm tra một tin sự kiện trước khi đăng ký/chia sẻ.
-- Nhận điểm tin cậy, lý do và các bước cần làm tiếp.
-- Lưu phiếu kiểm chứng trên trình duyệt.
+## 2. Người dùng và tình huống sử dụng
 
-Đây là **prototype học tập**, không phải kênh thông tin chính thức của Trường Đại học Nha Trang.
+- Sinh viên muốn tìm hoạt động ngoại khóa, workshop, cuộc thi hoặc hoạt động cộng đồng.
+- Sinh viên đã đến sự kiện và cần mở nhanh mã QR điểm danh.
+- Người xem muốn hiểu sản phẩm làm gì, dữ liệu lấy từ đâu và giới hạn của bản demo.
 
-## 2. Người dùng và phạm vi
+## 3. Ý tưởng thiết kế
 
-- **Người dùng chính:** sinh viên năm 1–2, nhất là sinh viên CNTT.
-- **Tình huống dùng:** thấy một bài đăng sự kiện trên Facebook/Zalo/email; muốn biết có nên tin, có nên chuyển khoản, có nên đăng ký hay không.
-- **Phạm vi:** kiểm tra thông tin sự kiện dựa trên checklist; không xác minh tự động qua API, không thu thập dữ liệu cá nhân, không gửi nội dung lên server.
-- **Ngoài phạm vi:** đăng nhập, thanh toán, chat trực tiếp với ban tổ chức, xác thực danh tính, tự động crawl Facebook.
+Giao diện đi theo hướng **bảng tin học đường**: nền giấy sáng, chữ đậm, thẻ sự kiện có nhãn danh mục, trạng thái và một khối QR nổi bật. Cảm giác quen thuộc như đọc thông báo của trường nhưng gọn hơn, có tìm kiếm và lọc.
 
-## 3. Concept thiết kế
+Các nguyên tắc:
 
-**“Hồ sơ kiểm chứng”** — giao diện như một bàn kiểm tra hồ sơ học đường: giấy, tab hồ sơ, dấu đóng, bút highlight. Cảm giác tin cậy, có tổ chức, hơi “giấy tờ” nhưng vẫn hiện đại và thân thiện.
+1. **Một việc chính:** tìm sự kiện và mở QR.
+2. **Nói rõ dữ liệu mẫu:** mọi khu vực có sự kiện đều ghi “Dữ liệu mẫu”.
+3. **Không giả vờ là kênh chính thức:** đầu trang ghi rõ đây là đồ án học tập.
+4. **QR chỉ là công cụ:** không che mất thông tin thời gian, địa điểm, đơn vị tổ chức.
 
-Không dùng ảnh stock hay gradient trang trí. Điểm nhấn là **thẻ kiểm chứng** ở hero và **công cụ chấm điểm** ở giữa trang.
+## 4. Bố cục
 
-## 4. Token thiết kế
+| Phần | Nội dung |
+|---|---|
+| Hero | Tên sản phẩm, câu định vị, 3 thông tin nhanh, bảng tin mini và QR mẫu |
+| Nguyên tắc | Ba cam kết ngắn: nguồn công khai, một bảng tin, QR nhanh |
+| Vấn đề | Thông tin rải rác, deadline dễ bỏ lỡ, điểm danh thủ công |
+| Cách hoạt động | 4 bước: thu thập → chuẩn hóa → hiển thị → quét QR |
+| Bảng tin mẫu | Tìm kiếm, lọc danh mục, 6 thẻ sự kiện, chi tiết và nút mở QR |
+| Tính năng | Bảng tin, tìm kiếm/lọc, QR check-in/out, dùng trên điện thoại |
+| Minh chứng | Ảnh chụp sản phẩm thật và liên kết bản đang chạy |
+| Nhóm | Vai trò, cách liên hệ, ghi chú học tập |
+
+## 5. Hệ thống thị giác
 
 ### Màu
 
-| Token | Hex | Dùng cho |
-|---|---|---|
-| `--ink` | `#171A2E` | Chữ chính, viền đậm |
-| `--paper` | `#F4F6FB` | Nền chính (giấy lạnh, không phải kem) |
-| `--surface` | `#FFFFFF` | Mặt thẻ, form |
-| `--indigo` | `#3D46A6` | Màu thương hiệu NTU, nút chính |
-| `--sky` | `#57C7F2` | Điểm nhấn phụ, trạng thái “đang kiểm tra” |
-| `--signal` | `#D7263D` | Cảnh báo, dấu “chưa xác minh” |
-| `--verified` | `#117A55` | Trạng thái đủ tin cậy |
-| `--amber` | `#A15C00` | Trạng thái cần kiểm tra thêm |
-| `--muted` | `#5D6478` | Chữ phụ |
-| `--line` | `#C9CFDF` | Đường kẻ, viền |
+- `--ink: #171a2e` — chữ chính.
+- `--paper: #f4f6fb` — nền giấy.
+- `--surface: #ffffff` — thẻ, modal.
+- `--indigo: #3d46a6` — hành động chính, liên kết.
+- `--sky: #57c7f2` — điểm nhấn, focus trên nền tối.
+- `--green: #117a55` — trạng thái sắp diễn ra/check-in.
+- `--amber: #a15c00` — cảnh báo nhẹ, nhãn demo.
+- `--red: #d7263d` — lỗi hoặc trạng thái đã kết thúc.
+- `--muted: #5d6478` — chữ phụ.
 
-Màu không bao giờ là tín hiệu duy nhất: mỗi trạng thái luôn có nhãn chữ + biểu tượng.
+### Chữ
 
-### Kiểu chữ
+- **Be Vietnam Pro**, tự lưu 5 mức 400/500/600/700/800, có subset tiếng Việt.
+- Tiêu đề lớn, khoảng dòng chặt; nội dung 16px, line-height 1.6.
+- Không dùng quá ba cỡ chữ trong một thẻ sự kiện.
 
-- **Be Vietnam Pro** (self-host, subset Vietnamese + Latin) cho toàn bộ giao diện.
-- Display: 800, tracking âm nhẹ, line-height 0.95–1.05.
-- Body: 400/500, line-height 1.6–1.7, độ dài dòng dưới 75 ký tự.
-- Số liệu: `ui-monospace`, tabular nums.
-- Không dùng all-caps cho label; chỉ dùng cho dấu “CHƯA XÁC MINH” có chủ đích như con dấu.
+### Hình ảnh
 
-### Layout
+- Logo NTU lấy từ bộ nhận diện của trường, dùng cho mục đích học tập.
+- Minh họa hero do nhóm vẽ bằng SVG.
+- Ảnh sản phẩm do nhóm chụp từ NTU-Event thật.
+- Không dùng ảnh stock; không có ảnh do AI tạo trong bản này.
 
-```
-┌──────────────────────────────────────────────┐
-│ logo  NTU-Event        Vấn đề  Cách làm  ... │
-├──────────────────────────────────────────────┤
-│  HEADLINE LỚN                    ┌─────────┐ │
-│  Trước khi bấm đăng ký,          │ HỒ SƠ   │ │
-│  hãy kiểm chứng.                 │ 72/100  │ │
-│  [Kiểm chứng ngay] [Xem demo]    │ ✓ ...   │ │
-│                                  │ ! ...   │ │
-│                                  └─────────┘ │
-├──────────────────────────────────────────────┤
-│  3 nguyên tắc: nguồn gốc · đối chiếu · chậm │
-├──────────────────────────────────────────────┤
-│  VẤN ĐỀ: 3 mảnh giấy / 3 dấu hiệu           │
-├──────────────────────────────────────────────┤
-│  CÁCH HOẠT ĐỘNG: 01 → 02 → 03 → 04          │
-├──────────────────────────────────────────────┤
-│  CÔNG CỤ: form 3 tab  |  phiếu kết quả      │
-├──────────────────────────────────────────────┤
-│  TÍNH NĂNG: 4 hàng có đường kẻ              │
-├──────────────────────────────────────────────┤
-│  SẢN PHẨM ĐANG CHẠY: screenshot + link      │
-├──────────────────────────────────────────────┤
-│  NHÓM: 4 dòng hồ sơ                         │
-└──────────────────────────────────────────────┘
-```
+## 6. Thành phần chính
 
-- Nội dung canh trái; hero dùng grid 7/5.
-- Container tối đa 1180px; gutter 24px; section padding 88–112px desktop, 56–72px mobile.
-- Thẻ hồ sơ có góc cắt/đường kẻ, không dùng chung một `border-radius` cho mọi thứ.
-- Mobile: một cột, nav thu gọn, thẻ hero xuống dưới, form và kết quả xếp dọc.
+### Thẻ sự kiện
 
-## 5. Thành phần tương tác
+- Nhãn danh mục: Kỹ năng, CLB, Cộng đồng, Học thuật.
+- Trạng thái: “Sắp diễn ra” hoặc “Đã kết thúc”.
+- Tên sự kiện, thời gian, địa điểm, đơn vị tổ chức.
+- Nút “Chi tiết” mở phần mô tả ngắn.
+- Nút “Mở QR” mở hộp thoại QR.
 
-### Công cụ kiểm chứng
+### Bộ lọc
 
-- 3 tab: **Nguồn gốc**, **Nội dung**, **Bằng chứng**.
-- 8 câu hỏi, mỗi câu chọn: `Có` / `Chưa rõ` / `Không`.
-- Trọng số: 18, 10, 11, 13, 14, 9, 15, 10 = 100.
-- Điểm = tổng trọng số × hệ số (Có = 1, Chưa rõ = 0.4, Không = 0).
-- Mức:
-  - `>= 80`: **Đủ tin cậy để cân nhắc** (xanh).
-  - `50–79`: **Cần kiểm tra thêm** (hổ phách).
-  - `< 50`: **Rủi ro cao** (đỏ).
-- Kết quả gồm: điểm, mức, các mục còn yếu, 3 hành động cụ thể, thời gian, tên sự kiện/nguồn.
-- Lưu tối đa 5 phiếu gần nhất vào `localStorage`; có nút xóa.
-- Nút “Sao chép phiếu” và “Tải phiếu .txt”.
-- 3 ví dụ mẫu: tin chính thức, tin đáng ngờ, tin mơ hồ.
+- Ô tìm kiếm không phân biệt dấu tiếng Việt.
+- Chip lọc: Tất cả, Kỹ năng, CLB, Cộng đồng, Học thuật, Đã kết thúc.
+- Bộ đếm “Hiển thị N/6 sự kiện mẫu”.
+- Trạng thái rỗng có nút xóa bộ lọc.
 
-### Nội dung
+### Hộp thoại QR
 
-- Hero: “Trước khi bấm đăng ký, hãy kiểm chứng.”
-- Vấn đề: 3 dấu hiệu + 1 câu chuyện mẫu.
-- Cách hoạt động: 4 bước thực sự tuần tự.
-- Tính năng: feed tự cập nhật, kiểm chứng nguồn, QR check-in/out, dùng được trên điện thoại.
-- Sản phẩm đang chạy: link `https://ntu-checker-delta.vercel.app/` + screenshot.
-- Nhóm: 4 hồ sơ với vai trò; tên/MSSV là placeholder có ghi chú điền trước khi nộp.
+- Hai chế độ: Check-in và Check-out.
+- QR được tạo ngay trên trình duyệt, không gọi API.
+- Nội dung QR là URL hiện tại kèm `#checkin-<mã>` hoặc `#checkout-<mã>`.
+- Nút “Mô phỏng quét” đóng hộp thoại, hiện banner xác nhận và tô sáng thẻ.
+- Ghi rõ: “Mô phỏng, không phải điểm danh thật”.
 
-## 6. Nguyên tắc
+## 7. Tương tác và trạng thái
 
-1. **Một điểm nhấn:** thẻ kiểm chứng và con dấu. Các phần còn lại tiết chế.
-2. **Tin cậy bằng cấu trúc:** đường kẻ, tab hồ sơ, số thứ tự bước — chỉ dùng khi thông tin thật sự có thứ tự.
-3. **Không hù dọa:** cảnh báo nêu rõ “vì sao” và “làm gì tiếp”, không chỉ đổi màu đỏ.
-4. **Dữ liệu ở lại trình duyệt:** nói rõ ngay cạnh form.
-5. **Truy cập được:** focus rõ, label thật, kích thước chạm >= 44px, tôn trọng `prefers-reduced-motion`.
+- Menu mobile đóng/mở bằng nút, đóng khi chọn mục hoặc nhấn Escape.
+- Nút chi tiết đổi nhãn “Chi tiết”/“Thu gọn” và cập nhật `aria-expanded`.
+- Hộp thoại QR: khóa cuộn nền, focus vào nút đóng, trap Tab, trả focus về nút đã mở.
+- Banner mô phỏng dùng `role="status"`, được focus và cuộn tới.
+- Deep link `#checkin-DEMO-CLB` mở đúng thẻ và hiện banner.
 
-## 7. Phương án đã cân nhắc
+## 8. Responsive
 
-| Phương án | Ưu | Nhược | Quyết định |
-|---|---|---|---|
-| Landing page giới thiệu NTU-Event | Nhanh, sát sản phẩm thật | Ít tương tác, khó chứng minh kỹ năng | Không chọn làm toàn bộ |
-| Web app kiểm chứng nguồn tin | Có sản phẩm chạy được, đúng chủ đề kỹ năng số | Cần nội dung và logic chấm điểm | **Chọn làm lõi** |
-| Kết hợp landing page + công cụ | Có câu chuyện, có demo, có bằng chứng | Nhiều phần hơn | **Chọn** |
+- Desktop ≥ 981px: lưới 3 cột.
+- Tablet 681–980px: lưới 2 cột.
+- Mobile ≤ 680px: lưới 1 cột, nút chạm tối thiểu 44px, hộp thoại QR cao tối đa theo viewport.
+- Đã kiểm tra 1440×900 và 390×844; không tràn ngang.
 
-## 8. Tiêu chí hoàn thành
+## 9. Accessibility
 
-- Website chạy offline/local, không cần API key.
-- Có đủ 4 phần bắt buộc: vấn đề, giải pháp, chức năng, nhóm/liên hệ.
-- Form kiểm chứng hoạt động, cho kết quả khác nhau với 3 ví dụ mẫu.
-- Desktop 1440px và mobile 390px không tràn ngang, nav dùng được.
-- Có screenshot, test log, prompt log, AI statement, nguồn tham khảo.
-- Không có thông tin cá nhân thật, token, mật khẩu, API key trong sản phẩm.
+- Có skip link, landmark `header/main/footer`, tiêu đề theo thứ tự.
+- Ảnh có alt; ảnh trang trí dùng `aria-hidden`.
+- Nút có nhãn rõ; trạng thái không chỉ dựa vào màu.
+- Focus nhìn thấy rõ; tôn trọng `prefers-reduced-motion`.
+- Hộp thoại có `role="dialog"`, `aria-modal`, `aria-labelledby`.
+- Bộ lọc dùng `aria-pressed`; banner dùng `role="status"`.
+
+## 10. Giới hạn
+
+- Sự kiện là dữ liệu mẫu, không phải lịch thật.
+- QR là mô phỏng; không kết nối hệ thống điểm danh.
+- Không có đăng nhập, không thu thập dữ liệu cá nhân.
+- Bản giới thiệu không gọi API thật; sản phẩm thật nằm ở `https://ntu-checker-delta.vercel.app/`.

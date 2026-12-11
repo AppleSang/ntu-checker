@@ -1,524 +1,662 @@
 <!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Báo cáo đồ án Kỹ năng số — NTU-Event · Kiểm chứng trước khi tin</title>
-<style>
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 400;
-    src: url("website/assets/fonts/BeVietnamPro-400-vietnamese.woff2") format("woff2");
-    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 400;
-    src: url("website/assets/fonts/BeVietnamPro-400-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 600;
-    src: url("website/assets/fonts/BeVietnamPro-600-vietnamese.woff2") format("woff2");
-    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 600;
-    src: url("website/assets/fonts/BeVietnamPro-600-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 700;
-    src: url("website/assets/fonts/BeVietnamPro-700-vietnamese.woff2") format("woff2");
-    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 700;
-    src: url("website/assets/fonts/BeVietnamPro-700-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 800;
-    src: url("website/assets/fonts/BeVietnamPro-800-vietnamese.woff2") format("woff2");
-    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-  }
-  @font-face {
-    font-family: "Be Vietnam Pro";
-    font-style: normal;
-    font-weight: 800;
-    src: url("website/assets/fonts/BeVietnamPro-800-latin.woff2") format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Báo cáo đồ án NTU-Event — Một bảng tin, một mã QR</title>
+    <style>
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 400;
+        src: url("website/assets/fonts/BeVietnamPro-400-vietnamese.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 600;
+        src: url("website/assets/fonts/BeVietnamPro-600-vietnamese.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 700;
+        src: url("website/assets/fonts/BeVietnamPro-700-vietnamese.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 800;
+        src: url("website/assets/fonts/BeVietnamPro-800-vietnamese.woff2") format("woff2");
+      }
 
-  :root {
-    --ink: #171a2e;
-    --indigo: #3d46a6;
-    --sky: #57c7f2;
-    --red: #d7263d;
-    --green: #117a55;
-    --amber: #a15c00;
-    --muted: #5d6478;
-    --line: #c9cfdf;
-    --soft: #f4f6fb;
-  }
+      :root {
+        --ink: #171a2e;
+        --muted: #5d6478;
+        --line: #d5dae7;
+        --paper: #ffffff;
+        --soft: #f3f5fb;
+        --indigo: #3d46a6;
+        --sky: #57c7f2;
+        --green: #117a55;
+        --amber: #a15c00;
+        --red: #c0261c;
+      }
 
-  * { box-sizing: border-box; }
-  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body {
-    margin: 0 auto;
-    max-width: 820px;
-    padding: 32px 36px 48px;
-    background: #fff;
-    color: var(--ink);
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.58;
-  }
-  h1, h2, h3, h4 { line-height: 1.18; letter-spacing: -0.025em; }
-  h2 {
-    margin: 30px 0 10px;
-    padding-top: 12px;
-    border-top: 2px solid var(--ink);
-    font-size: 18pt;
-    page-break-after: avoid;
-  }
-  h3 { margin: 20px 0 7px; font-size: 12.5pt; page-break-after: avoid; }
-  h4 { margin: 14px 0 5px; font-size: 11pt; }
-  p { margin: 0 0 9px; }
-  ul, ol { margin: 6px 0 11px; padding-left: 19px; }
-  li { margin: 3px 0; }
-  strong { font-weight: 700; }
-  em { font-style: italic; }
-  code {
-    padding: 1px 3px;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    font-family: Consolas, "SFMono-Regular", monospace;
-    font-size: 9pt;
-  }
-  blockquote {
-    margin: 12px 0;
-    padding: 8px 0 8px 14px;
-    border-left: 3px solid var(--sky);
-    color: var(--muted);
-    font-size: 11pt;
-  }
-  table {
-    width: 100%;
-    margin: 8px 0 13px;
-    border-collapse: collapse;
-    font-size: 9pt;
-    page-break-inside: avoid;
-  }
-  th, td { padding: 5px 7px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
-  th { background: var(--soft); font-weight: 700; }
-  tr:nth-child(even) td { background: #fbfcff; }
-  figure { margin: 12px 0 16px; page-break-inside: avoid; }
-  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-  figcaption { margin-top: 4px; color: var(--muted); font-size: 8.5pt; }
-  .figure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-  .figure-grid figure { margin: 0; }
-  .figure-mobile { max-width: 290px; margin-inline: auto; }
-  .cover {
-    min-height: 245mm;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    page-break-after: always;
-  }
-  .cover-top { display: flex; align-items: center; gap: 14px; }
-  .cover-logo { width: 58px; height: 58px; object-fit: contain; }
-  .cover-org { font-size: 9.5pt; font-weight: 700; line-height: 1.35; }
-  .cover-kicker { margin-top: 58px; color: var(--indigo); font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; }
-  .cover h1 { margin: 10px 0 12px; font-size: 31pt; line-height: 1.02; letter-spacing: -0.055em; }
-  .cover-sub { max-width: 33ch; color: var(--muted); font-size: 12pt; line-height: 1.55; }
-  .cover-rule { width: 74px; height: 5px; margin: 20px 0; background: var(--sky); }
-  .cover-meta { margin-top: 46px; font-size: 10pt; line-height: 1.8; }
-  .cover-meta span { color: var(--muted); }
-  .cover-foot { border-top: 1px solid var(--line); padding-top: 9px; color: var(--muted); font-size: 9pt; }
-  .toc { page-break-after: always; }
-  .toc h2 { border-top: 0; padding-top: 0; margin-top: 0; }
-  .toc ol { counter-reset: toc; list-style: none; padding-left: 0; }
-  .toc li { margin: 7px 0; padding-left: 26px; position: relative; }
-  .toc li::before { counter-increment: toc; content: counter(toc) "."; position: absolute; left: 0; color: var(--indigo); font-weight: 700; }
-  .toc a { color: var(--ink); text-decoration: none; }
-  .note { padding: 9px 12px; background: var(--soft); border-left: 3px solid var(--indigo); font-size: 9.5pt; }
-  .warning { padding: 9px 12px; background: #fff7f8; border-left: 3px solid var(--red); font-size: 9.5pt; }
-  .small { color: var(--muted); font-size: 9pt; }
-  .tag { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; border-radius: 2px; font-size: 8pt; font-weight: 700; }
-  .ok { color: var(--green); }
-  .warn { color: var(--amber); }
-  .bad { color: var(--red); }
-  .page-break { page-break-before: always; }
-  .refs li { margin-bottom: 7px; }
-  a { color: var(--indigo); }
+      * { box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.55;
+      }
+      @page { size: A4; margin: 17mm 15mm 18mm; }
+      a { color: var(--indigo); text-decoration: none; }
+      p { margin: 0 0 8pt; }
+      h1, h2, h3, h4 { margin: 0; line-height: 1.2; color: var(--ink); }
+      h1 { font-size: 28pt; letter-spacing: -0.03em; }
+      h2 { font-size: 17pt; margin: 0 0 9pt; letter-spacing: -0.02em; }
+      h3 { font-size: 12pt; margin: 0 0 5pt; }
+      h4 { font-size: 10.5pt; margin: 0 0 3pt; }
+      ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+      li { margin: 0 0 3pt; }
+      code {
+        font-family: "Cascadia Mono", Consolas, monospace;
+        font-size: 8.7pt;
+        background: var(--soft);
+        padding: 1pt 3pt;
+        border-radius: 2pt;
+      }
+      .page-break { break-before: page; }
+      .avoid { break-inside: avoid; }
 
-  @page { size: A4; margin: 16mm 15mm; }
-  @media print {
-    body { max-width: none; padding: 0; font-size: 10pt; }
-    .cover { min-height: 255mm; }
-    .figure-grid { grid-template-columns: 1fr 1fr; }
-    a { color: var(--ink); text-decoration: none; }
-  }
-</style>
-</head>
-<body>
+      .cover {
+        min-height: 255mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        break-after: page;
+      }
+      .cover-band {
+        background: var(--indigo);
+        color: #fff;
+        padding: 18mm 16mm 15mm;
+        margin: -17mm -15mm 0;
+      }
+      .cover-band .eyebrow {
+        margin: 0 0 9mm;
+        font-size: 8.5pt;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #dfe6ff;
+      }
+      .cover-band h1 { color: #fff; max-width: 145mm; }
+      .cover-band .subtitle {
+        margin: 7mm 0 0;
+        max-width: 142mm;
+        font-size: 12pt;
+        line-height: 1.45;
+        color: #e8ecff;
+      }
+      .cover-body { padding: 14mm 0 0; }
+      .cover-kicker {
+        font-size: 9pt;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--indigo);
+        margin-bottom: 4mm;
+      }
+      .cover-title { font-size: 25pt; max-width: 150mm; }
+      .cover-note {
+        margin-top: 5mm;
+        max-width: 138mm;
+        color: var(--muted);
+        font-size: 10pt;
+      }
+      .meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 11mm;
+        font-size: 9.5pt;
+      }
+      .meta-table th, .meta-table td {
+        text-align: left;
+        vertical-align: top;
+        padding: 5pt 8pt 5pt 0;
+        border-bottom: 0.6pt solid var(--line);
+      }
+      .meta-table th { width: 34mm; color: var(--muted); font-weight: 600; }
+      .cover-foot {
+        margin-top: 12mm;
+        padding-top: 5mm;
+        border-top: 1pt solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 8mm;
+        color: var(--muted);
+        font-size: 8.8pt;
+      }
 
-<header class="cover">
-  <div>
-    <div class="cover-top">
-      <img class="cover-logo" src="website/assets/img/ntu-logo-192.png" alt="Logo Trường Đại học Nha Trang" />
-      <div class="cover-org">TRƯỜNG ĐẠI HỌC NHA TRANG<br />ĐỒ ÁN KỸ NĂNG SỐ</div>
-    </div>
-    <p class="cover-kicker">BÁO CÁO SẢN PHẨM HỌC TẬP</p>
-    <h1>NTU-Event<br />Kiểm chứng trước khi tin</h1>
-    <div class="cover-rule"></div>
-    <p class="cover-sub">Website và prototype giúp sinh viên kiểm tra nguồn tin sự kiện trước khi đăng ký, chuyển khoản hoặc chia sẻ.</p>
-    <div class="cover-meta">
-      <div><span>Nhóm thực hiện:</span> <strong>[Tên nhóm]</strong></div>
-      <div><span>Thành viên:</span> [Họ tên — MSSV — Phân công]</div>
-      <div><span>Giảng viên hướng dẫn:</span> [Tên giảng viên]</div>
-      <div><span>Học phần:</span> [Mã học phần] — Kỹ năng số</div>
-      <div><span>Năm học:</span> 2026–2027</div>
-    </div>
-  </div>
-  <div class="cover-foot">
-    Nha Trang, tháng 12 năm 2026 · Sản phẩm học tập, không phải kênh chính thức của Trường Đại học Nha Trang.
-  </div>
-</header>
+      .toc { padding-top: 3mm; }
+      .toc ol { list-style: none; padding: 0; margin: 8mm 0 0; counter-reset: toc; }
+      .toc li {
+        counter-increment: toc;
+        display: flex;
+        align-items: baseline;
+        gap: 8pt;
+        padding: 5pt 0;
+        border-bottom: 0.6pt solid var(--line);
+      }
+      .toc li::before {
+        content: counter(toc, decimal-leading-zero);
+        color: var(--indigo);
+        font-weight: 800;
+        font-size: 9pt;
+        min-width: 18pt;
+      }
+      .toc li strong { font-weight: 700; }
+      .toc li span { color: var(--muted); margin-left: auto; font-size: 9pt; }
 
-<section class="toc">
-  <h2>Mục lục</h2>
-  <ol>
-    <li><a href="#mo-dau">Mở đầu: vì sao cần kiểm chứng?</a></li>
-    <li><a href="#giai-phap">Giải pháp: một hồ sơ kiểm chứng nhỏ</a></li>
-    <li><a href="#san-pham">Sản phẩm: website và công cụ</a></li>
-    <li><a href="#qua-trinh">Quá trình thực hiện và vai trò của AI</a></li>
-    <li><a href="#kiem-thu">Kiểm thử, lỗi đã sửa và hạn chế</a></li>
-    <li><a href="#ket-luan">Kết luận và hướng phát triển</a></li>
-    <li><a href="#tai-lieu">Tài liệu tham khảo</a></li>
-    <li><a href="#phu-luc">Phụ lục: hồ sơ nộp bài</a></li>
-  </ol>
-  <p class="small">Báo cáo có bản HTML để đọc trên trình duyệt và bản PDF để nộp. Mã nguồn, Prompt Log, AI Use Statement, dữ liệu mẫu và ảnh minh chứng nằm trong cùng thư mục <code>do_an/</code>.</p>
-</section>
+      .section { margin: 0 0 8mm; }
+      .section > h2 {
+        padding-top: 2mm;
+        border-top: 2.5pt solid var(--indigo);
+      }
+      .lead { font-size: 11.5pt; line-height: 1.55; color: #30364f; }
+      .muted { color: var(--muted); }
+      .small { font-size: 9pt; }
+      .tag {
+        display: inline-block;
+        padding: 2pt 7pt;
+        border-radius: 999px;
+        background: #e8ebff;
+        color: var(--indigo);
+        font-size: 8pt;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .tag-green { background: #e4f5ee; color: var(--green); }
+      .tag-amber { background: #fff1dc; color: var(--amber); }
 
-<main>
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+      .card {
+        border: 0.8pt solid var(--line);
+        border-radius: 3pt;
+        padding: 5mm;
+        background: #fff;
+        break-inside: avoid;
+      }
+      .card h3 { margin-bottom: 3pt; }
+      .card p:last-child { margin-bottom: 0; }
+      .card-soft { background: var(--soft); border-color: transparent; }
+      .callout {
+        border-left: 4pt solid var(--indigo);
+        background: var(--soft);
+        padding: 4mm 5mm;
+        margin: 4mm 0;
+        break-inside: avoid;
+      }
+      .callout p:last-child { margin-bottom: 0; }
+      .callout-warn { border-left-color: var(--amber); background: #fff7ec; }
 
-<h2 id="mo-dau">1. Mở đầu: vì sao cần kiểm chứng?</h2>
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 5mm 0; }
+      .stat {
+        border: 0.8pt solid var(--line);
+        border-radius: 3pt;
+        padding: 4mm;
+        background: #fff;
+      }
+      .stat strong { display: block; font-size: 18pt; line-height: 1; color: var(--indigo); }
+      .stat span { display: block; margin-top: 2pt; color: var(--muted); font-size: 8.5pt; }
 
-<h3>1.1. Bối cảnh</h3>
-<p>Sinh viên nhận thông tin sự kiện từ nhiều nguồn: fanpage của trường, khoa, câu lạc bộ, nhóm chat lớp, email, bạn bè chuyển tiếp và cả những tài khoản không rõ danh tính. Một bài đăng có thể được chia sẻ rất nhanh, nhưng thông tin về người tổ chức, thời hạn, địa điểm và kênh thanh toán thường bị rút gọn hoặc thất lạc. Khi một sự kiện yêu cầu đăng ký, chuyển khoản hoặc cung cấp thông tin cá nhân, một quyết định vội vàng có thể dẫn tới mất tiền, lộ dữ liệu hoặc bỏ lỡ cơ hội thật.</p>
-<p>Sự phát triển của công cụ AI tạo văn bản và hình ảnh làm cho việc tạo một poster hoặc bài đăng “giống thật” trở nên dễ hơn. Nghiên cứu về AI hỗ trợ lập trình cho thấy AI có thể tăng năng suất, nhưng cũng nhấn mạnh vai trò của người kiểm chứng kết quả [6]. Trong bối cảnh thông tin sự kiện, công cụ tốt không phải là công cụ cam kết “đúng hoàn toàn”, mà là công cụ giúp người đọc biết mình đang thiếu bằng chứng ở đâu.</p>
+      table.data {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 3mm 0 5mm;
+        font-size: 8.8pt;
+      }
+      table.data th, table.data td {
+        border: 0.6pt solid var(--line);
+        padding: 4pt 5pt;
+        vertical-align: top;
+        text-align: left;
+      }
+      table.data th { background: #eef1f9; font-weight: 700; }
+      table.data tr:nth-child(even) td { background: #fafbfe; }
+      table.data td.num { text-align: center; white-space: nowrap; }
 
-<h3>1.2. Vấn đề</h3>
-<p>Qua quá trình quan sát cách sinh viên đọc tin và trao đổi trong nhóm, nhóm xác định ba kiểu thất bại lặp lại:</p>
-<ul>
-  <li><strong>Nguồn bị trôi:</strong> ảnh chụp màn hình, bài đăng lại và tin nhắn chuyển tiếp không còn link gốc; người đọc không biết ai chịu trách nhiệm.</li>
-  <li><strong>Dấu hiệu bị làm giả:</strong> logo mờ, tên miền lạ, form đăng ký không ghi đơn vị, hoặc yêu cầu chuyển khoản trước khi có thông tin rõ ràng.</li>
-  <li><strong>Chi phí của sự chậm trễ:</strong> bỏ lỡ deadline, đăng ký nhầm chỗ, mất phí hoặc cung cấp thông tin cho bên không có thẩm quyền.</li>
-</ul>
-<p>Các hướng dẫn an toàn thông tin thường khuyên “kiểm tra nguồn”, nhưng lời khuyên đó khó thực hiện nếu người đọc không có một quy trình cụ thể. Đây là khoảng trống mà sản phẩm muốn lấp: biến lời khuyên thành một chuỗi câu hỏi ngắn, có thứ tự và có kết quả rõ ràng.</p>
+      .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
+      .step {
+        border-top: 3pt solid var(--sky);
+        padding-top: 3mm;
+        break-inside: avoid;
+      }
+      .step b { display: block; font-size: 8pt; color: var(--indigo); letter-spacing: 0.12em; }
+      .step h3 { margin: 2pt 0 3pt; }
+      .step p { font-size: 9pt; color: var(--muted); margin: 0; }
 
-<h3>1.3. Mục tiêu</h3>
-<ol>
-  <li>Xây dựng một website tĩnh giới thiệu sản phẩm NTU-Event và hướng dẫn kiểm chứng tin sự kiện.</li>
-  <li>Cung cấp công cụ 8 câu hỏi giúp người dùng tự đánh giá độ tin cậy, nhận điểm và việc cần làm tiếp theo.</li>
-  <li>Đảm bảo sản phẩm chạy được trên desktop và mobile, không cần tài khoản, không gửi dữ liệu lên server.</li>
-  <li>Ghi lại quá trình dùng AI, kiểm thử và các lỗi đã sửa để đáp ứng yêu cầu học thuật của đồ án.</li>
-</ol>
+      .shot {
+        margin: 3mm 0 5mm;
+        border: 0.8pt solid var(--line);
+        border-radius: 3pt;
+        overflow: hidden;
+        break-inside: avoid;
+        background: #fff;
+      }
+      .shot img { display: block; width: 100%; height: auto; }
+      .shot figcaption {
+        padding: 2.5mm 3mm;
+        border-top: 0.6pt solid var(--line);
+        color: var(--muted);
+        font-size: 8.5pt;
+      }
+      .shot-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4mm; align-items: start; }
 
-<h3>1.4. Người dùng và bối cảnh sử dụng</h3>
-<p>Người dùng chính là sinh viên năm nhất, năm hai và thành viên câu lạc bộ thường xuyên nhận tin qua điện thoại. Họ cần một công cụ nhanh, không bắt đăng nhập, không đòi quyền truy cập danh bạ hay mạng xã hội. Người dùng phụ là ban tổ chức muốn có một mẫu câu hỏi để nhắc sinh viên kiểm tra thông tin trước khi đăng ký. Sản phẩm được thiết kế để dùng trong khoảng một phút, ngay trên trình duyệt điện thoại.</p>
+      .refs { padding-left: 16pt; }
+      .refs li { margin-bottom: 4pt; font-size: 9.2pt; }
+      .refs a { overflow-wrap: anywhere; }
+      .footer-note {
+        margin-top: 8mm;
+        padding-top: 4mm;
+        border-top: 0.8pt solid var(--line);
+        color: var(--muted);
+        font-size: 8.5pt;
+      }
 
-<h3>1.5. Phạm vi và nguyên tắc</h3>
-<ul>
-  <li><strong>Trong phạm vi:</strong> website tĩnh, công cụ tự đánh giá, lưu lịch sử trên trình duyệt, tài liệu hướng dẫn và minh chứng kiểm thử.</li>
-  <li><strong>Ngoài phạm vi:</strong> không tự động crawl mạng xã hội, không xác thực danh tính, không kiểm tra link thay người dùng, không thu thập dữ liệu cá nhân, không dùng API key.</li>
-  <li><strong>Nguyên tắc:</strong> sản phẩm là công cụ hỗ trợ ra quyết định, không phải kết luận thay cơ quan chức năng hay ban tổ chức. Không có dữ liệu hay nguồn nào được bịa.</li>
-</ul>
+      @media print {
+        body { font-size: 10pt; }
+        .no-print { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="cover">
+        <div class="cover-band">
+          <p class="eyebrow">Đồ án Kỹ năng số · NTU-Event</p>
+          <h1>Một bảng tin,<br />một mã QR.</h1>
+          <p class="subtitle">
+            Giới thiệu sản phẩm tổng hợp các hoạt động được công khai trên NTU Connections
+            và thêm mã QR để thao tác điểm danh thuận tiện hơn.
+          </p>
+        </div>
 
-<h2 id="giai-phap">2. Giải pháp: một hồ sơ kiểm chứng nhỏ</h2>
+        <div class="cover-body">
+          <p class="cover-kicker">Báo cáo đồ án</p>
+          <h2 class="cover-title">NTU-Event — bảng tin hoạt động và QR check-in</h2>
+          <p class="cover-note">
+            Bản giới thiệu tĩnh dùng dữ liệu mẫu. Sự kiện trong báo cáo không phải lịch thật của NTU;
+            mã QR trong bản demo là mô phỏng, không ghi nhận điểm danh thật.
+          </p>
 
-<h3>2.1. Ý tưởng trung tâm</h3>
-<p>Thay vì thêm một feed tin tức nữa, nhóm chọn một lớp can thiệp nhỏ trước khi người dùng hành động: <strong>“Hồ sơ kiểm chứng”</strong>. Mỗi tin sự kiện được đặt vào một hồ sơ gồm bốn bước: dừng lại, đối chiếu nguồn, trả lời câu hỏi, và chọn hành động tiếp theo. Cách đặt tên này gợi đến hình ảnh một bộ hồ sơ giấy có tab, con dấu và phần ghi chú — vừa quen thuộc với sinh viên, vừa đủ khác với giao diện mạng xã hội.</p>
-<p>Bốn bước được thể hiện trong website:</p>
-<ol>
-  <li><strong>Dừng lại:</strong> nhận diện cảm giác “gấp gáp” hoặc yêu cầu chuyển khoản ngay.</li>
-  <li><strong>Đối chiếu:</strong> tìm bài gốc, kênh chính thức, người phụ trách và một nguồn thứ hai.</li>
-  <li><strong>Trả lời:</strong> 8 câu hỏi về nguồn, nội dung, bằng chứng và kênh liên hệ.</li>
-  <li><strong>Hành động:</strong> nhận điểm, xem tiêu chí yếu, chọn bước xác nhận tiếp theo.</li>
-</ol>
+          <table class="meta-table">
+            <tr><th>Nhóm thực hiện</th><td><strong>[Tên nhóm]</strong></td></tr>
+            <tr><th>Thành viên</th><td>[Họ tên — MSSV — Phân công]</td></tr>
+            <tr><th>Giảng viên hướng dẫn</th><td>[Tên giảng viên]</td></tr>
+            <tr><th>Học phần</th><td>[Mã học phần] — Kỹ năng số</td></tr>
+            <tr><th>Thời gian</th><td>Tháng 12/2026</td></tr>
+          </table>
 
-<h3>2.2. Tám tiêu chí và trọng số</h3>
-<p>Trọng số được chọn theo mức độ ảnh hưởng đến quyết định đăng ký/chuyển khoản. Nhóm ưu tiên nguồn chính thức và khả năng tìm được thông báo gốc, vì đây là hai tín hiệu khó làm giả nhất trong bối cảnh sinh viên.</p>
-<table>
-  <thead>
-    <tr><th>Mã</th><th>Tiêu chí</th><th>Vì sao quan trọng</th><th>Trọng số</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>q1</td><td>Người đăng là kênh chính thức của trường, khoa hoặc CLB</td><td>Xác định người chịu trách nhiệm, giảm nguy cơ giả mạo</td><td>18</td></tr>
-    <tr><td>q2</td><td>Ngày, giờ, địa điểm cụ thể và nhất quán</td><td>Thông tin mơ hồ thường là dấu hiệu thiếu kiểm chứng</td><td>10</td></tr>
-    <tr><td>q3</td><td>Có ít nhất hai nguồn độc lập</td><td>Một nguồn có thể sai hoặc bị chiếm tài khoản</td><td>11</td></tr>
-    <tr><td>q4</td><td>Link hoặc tệp trỏ đúng tên miền chính thức</td><td>Tránh form đăng ký giả và link rút gọn độc hại</td><td>13</td></tr>
-    <tr><td>q5</td><td>Có thông tin liên hệ rõ ràng</td><td>Cho phép xác nhận lại với người thật, việc thật</td><td>14</td></tr>
-    <tr><td>q6</td><td>Không tạo áp lực chuyển khoản hoặc deadline giả</td><td>Áp lực thời gian là chiêu quen thuộc của lừa đảo</td><td>9</td></tr>
-    <tr><td>q7</td><td>Tìm được thông báo gốc của ban tổ chức</td><td>Bài gốc là bằng chứng mạnh hơn ảnh chụp/forward</td><td>15</td></tr>
-    <tr><td>q8</td><td>Sẵn sàng xác nhận qua một kênh khác</td><td>Thể hiện thói quen kiểm tra chéo trước khi hành động</td><td>10</td></tr>
-  </tbody>
-</table>
-<p class="small">Tổng trọng số: 100. Đáp án: Có = 1; Chưa rõ = 0,4; Không = 0. Điểm được làm tròn đến số nguyên.</p>
+          <div class="cover-foot">
+            <span>Trường Đại học Nha Trang</span>
+            <span>Sản phẩm học tập, không phải kênh chính thức của NTU</span>
+          </div>
+        </div>
+      </section>
 
-<h3>2.3. Cách tính điểm và ba mức kết quả</h3>
-<table>
-  <thead><tr><th>Điểm</th><th>Mức</th><th>Thông điệp</th><th>Hành động gợi ý</th></tr></thead>
-  <tbody>
-    <tr><td>80–100</td><td class="ok">Đủ tin cậy để cân nhắc</td><td>Nguồn và bằng chứng tương đối rõ</td><td>Vẫn nên lưu lại bài gốc và kiểm tra điều kiện tham gia</td></tr>
-    <tr><td>50–79</td><td class="warn">Cần kiểm tra thêm</td><td>Có tín hiệu tích cực nhưng còn điểm chưa đối chiếu</td><td>Hỏi ban tổ chức hoặc tìm thêm một nguồn độc lập</td></tr>
-    <tr><td>0–49</td><td class="bad">Rủi ro cao</td><td>Thiếu nguồn gốc hoặc có dấu hiệu bất thường</td><td>Không chuyển khoản; xác nhận qua kênh chính thức trước</td></tr>
-  </tbody>
-</table>
-<p>Ba mức được kiểm thử bằng ba bộ đáp án mẫu trong <code>data/vi-du-kiem-chung.csv</code>:</p>
-<table>
-  <thead><tr><th>Mẫu</th><th>Điểm</th><th>Mức</th><th>Mục đích kiểm thử</th></tr></thead>
-  <tbody>
-    <tr><td>Workshop Kỹ năng số cho tân sinh viên (nguồn chính thức)</td><td>100</td><td class="ok">Đủ tin cậy</td><td>Kiểm tra trường hợp tốt nhất</td></tr>
-    <tr><td>Nhận học bổng 100% chỉ cần chuyển khoản</td><td>8</td><td class="bad">Rủi ro cao</td><td>Kiểm tra trường hợp có dấu hiệu lừa đảo</td></tr>
-    <tr><td>Cuộc thi Ý tưởng sáng tạo 2026 (nguồn CLB)</td><td>55</td><td class="warn">Cần kiểm tra thêm</td><td>Kiểm tra trường hợp thiếu bằng chứng nhưng chưa kết luận</td></tr>
-  </tbody>
-</table>
-<p class="small">Đây là dữ liệu kiểm thử mô phỏng, không phải khảo sát thật và không đại diện cho một sự kiện có thật.</p>
+      <section class="toc">
+        <span class="tag">Mục lục</span>
+        <h2 style="margin-top: 4mm">Nội dung báo cáo</h2>
+        <ol>
+          <li><strong>Vấn đề và mục tiêu</strong><span>Vì sao cần một bảng tin chung?</span></li>
+          <li><strong>Sản phẩm và phạm vi</strong><span>Website giới thiệu, feed mẫu, QR</span></li>
+          <li><strong>Thiết kế và kỹ thuật</strong><span>HTML/CSS/JS, responsive, accessibility</span></li>
+          <li><strong>Quy trình thực hiện và AI</strong><span>Hai giai đoạn, 8 prompt, kiểm chứng</span></li>
+          <li><strong>Kiểm thử và minh chứng</strong><span>30 test case, kết quả thật</span></li>
+          <li><strong>Đánh giá và hạn chế</strong><span>Điều làm được, điều chưa làm</span></li>
+          <li><strong>Kết luận</strong><span>Tóm tắt và hướng tiếp theo</span></li>
+          <li><strong>Tài liệu tham khảo</strong><span>8 nguồn đã kiểm tra</span></li>
+        </ol>
+        <div class="callout" style="margin-top: 8mm">
+          <p><strong>Cách đọc báo cáo.</strong> Các con số kiểm thử lấy từ lần chạy thật
+          <code>do_an/minh-chung/test-ui.mjs</code> và file
+          <code>ket-qua-kiem-tra.json</code>. Dữ liệu sự kiện là dữ liệu mẫu do nhóm tự tạo,
+          không phải dữ liệu cá nhân hay lịch thật của NTU.</p>
+        </div>
+      </section>
 
-<h3>2.4. Lựa chọn thiết kế</h3>
-<p>Ngôn ngữ thị giác lấy cảm hứng từ hồ sơ giấy: nền giấy lạnh, đường kẻ mảnh, tab hồ sơ, con dấu và bút highlight. Tuy nhiên, sản phẩm tránh phong cách “hoài cổ” bằng cách dùng bố cục hiện đại, nhiều khoảng thở và màu nhấn rõ ràng. Các quyết định chính:</p>
-<ul>
-  <li><strong>Màu:</strong> ink <code>#171A2E</code>, giấy <code>#F4F6FB</code>, indigo <code>#3D46A6</code>, sky <code>#57C7F2</code>, đỏ tín hiệu <code>#D7263D</code>, xanh xác minh <code>#117A55</code>.</li>
-  <li><strong>Chữ:</strong> Be Vietnam Pro, tự lưu font để hiển thị tiếng Việt ổn định và không phụ thuộc mạng [7].</li>
-  <li><strong>Bố cục:</strong> tối đa 1180px, hero hai cột, nội dung căn trái; các phần xen kẽ danh sách tín hiệu, bước đánh số, form hồ sơ và hàng tính năng — không dùng một lưới card đồng nhất.</li>
-  <li><strong>Mobile:</strong> một cột, menu thu gọn, form và kết quả xếp dọc; kiểm tra ở 390px.</li>
-  <li><strong>Accessibility:</strong> nhãn thật, focus nhìn thấy, vùng chạm tối thiểu 44px, trạng thái có cả chữ và màu, tôn trọng <code>prefers-reduced-motion</code> [3].</li>
-</ul>
-<p>Nhóm tham khảo hướng dẫn responsive của MDN [4] và tiêu chuẩn WCAG 2.2 [3]. Cách trình bày nội dung theo nhịp đọc F được tham khảo từ Nielsen Norman Group [5], nhưng không sao chép bố cục.</p>
+      <section class="section page-break">
+        <h2>01. Vấn đề và mục tiêu</h2>
+        <p class="lead">
+          Hoạt động ngoại khóa của NTU được đăng ở nhiều nơi: bảng tin NTU Connections,
+          fanpage của khoa, câu lạc bộ và các nhóm chat. Sinh viên phải mở nhiều trang,
+          tự ghi lại deadline và tự tìm lại mã điểm danh khi đến sự kiện.
+        </p>
 
-<h3>2.5. Vì sao chọn website tĩnh?</h3>
-<p>Website tĩnh là lựa chọn phù hợp với phạm vi đồ án: không cần server, không có API key, không lưu dữ liệu người dùng, dễ chạy cục bộ và dễ triển khai. Cách này cũng giảm rủi ro bảo mật và giúp người chấm mở sản phẩm mà không cần cấu hình cơ sở dữ liệu. Quy trình triển khai và cấu trúc README tham khảo tài liệu chính thức của Vercel [1] và GitHub [2].</p>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag tag-amber">01 · Phân tán</span>
+            <h3 style="margin-top: 3mm">Thông tin ở nhiều nơi</h3>
+            <p>Cùng một hoạt động có thể xuất hiện trên Connections, fanpage và email;
+            nội dung, giờ hoặc địa điểm có thể không khớp.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-amber">02 · Bỏ lỡ</span>
+            <h3 style="margin-top: 3mm">Khó theo dõi deadline</h3>
+            <p>Sinh viên phải tự đối chiếu lịch, dễ bỏ lỡ hoạt động phù hợp hoặc đến muộn
+            vì không rõ địa điểm.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-amber">03 · Điểm danh</span>
+            <h3 style="margin-top: 3mm">Thao tác tại chỗ</h3>
+            <p>Mỗi sự kiện có một mã QR check-in/check-out khác nhau; mở đúng mã trong
+            lúc đông người là bước dễ bị chậm.</p>
+          </article>
+        </div>
 
-<h2 id="san-pham">3. Sản phẩm: website và công cụ</h2>
+        <h3 style="margin-top: 6mm">Mục tiêu của đồ án</h3>
+        <ul>
+          <li>Tạo một website giới thiệu sản phẩm có ít nhất 4 phần: vấn đề, giải pháp, chức năng, nhóm/liên hệ.</li>
+          <li>Mô tả đúng sản phẩm: nơi tổng hợp hoạt động <strong>công khai</strong> trên NTU Connections và bổ sung QR check-in/check-out.</li>
+          <li>Demo được bảng tin, bộ lọc, chi tiết sự kiện và luồng mở QR — tất cả chạy tĩnh trên trình duyệt.</li>
+          <li>Kiểm tra desktop/mobile, sửa ít nhất 3 vấn đề giao diện/khả dụng và ghi lại minh chứng thật.</li>
+          <li>Không đưa API key, mật khẩu, dữ liệu cá nhân hoặc thông tin tài khoản thật vào website.</li>
+        </ul>
 
-<h3>3.1. Cấu trúc website</h3>
-<p>Website có sáu phần chính, đáp ứng yêu cầu tối thiểu bốn phần của đề bài và bổ sung phần demo sản phẩm thật:</p>
-<ol>
-  <li><strong>Vấn đề</strong> (<code>#van-de</code>): ba tín hiệu và một câu dẫn.</li>
-  <li><strong>Cách hoạt động</strong> (<code>#cach-lam</code>): bốn bước.</li>
-  <li><strong>Công cụ kiểm chứng</strong> (<code>#kiem-chung</code>): form, kết quả, lịch sử.</li>
-  <li><strong>Tính năng</strong> (<code>#tinh-nang</code>): feed, kiểm chứng, QR, mobile.</li>
-  <li><strong>Sản phẩm đang chạy</strong>: ảnh chụp và liên kết NTU-Event thật.</li>
-  <li><strong>Nhóm &amp; liên hệ</strong> (<code>#nhom</code>): vai trò và kênh liên hệ.</li>
-</ol>
+        <div class="callout callout-warn">
+          <p><strong>Phạm vi trung thực.</strong> Website trong <code>do_an/website</code> là bản
+          giới thiệu/demo tĩnh. Nó không tự crawl NTU Connections, không đăng nhập và không
+          ghi nhận điểm danh thật. Sản phẩm thật đang chạy tại
+          <a href="https://ntu-checker-delta.vercel.app/">ntu-checker-delta.vercel.app</a>.</p>
+        </div>
+      </section>
 
-<h3>3.2. Công cụ kiểm chứng</h3>
-<p>Form được chia thành ba tab để giảm cảm giác quá tải: <strong>Nguồn</strong> (3 câu), <strong>Nội dung</strong> (3 câu), <strong>Bằng chứng</strong> (2 câu). Người dùng có thể chuyển tab bằng chuột hoặc bàn phím (Arrow, Home, End). Ba nút ví dụ giúp người chấm thử nhanh mà không phải tự nghĩ đáp án.</p>
-<ul>
-  <li><strong>Kiểm tra đầu vào:</strong> bắt buộc tên sự kiện và đủ 8 câu; lỗi được thông báo bằng chữ, có <code>role="alert"</code>, focus vào câu thiếu đầu tiên.</li>
-  <li><strong>Kết quả:</strong> điểm, mức, tóm tắt, danh sách tiêu chí yếu và hành động tiếp theo.</li>
-  <li><strong>Lưu trữ:</strong> tối đa 5 phiếu trong <code>localStorage</code>; nút xóa lịch sử.</li>
-  <li><strong>Chia sẻ:</strong> sao chép phiếu dạng văn bản hoặc tải tệp <code>.txt</code> có tên theo ngày giờ.</li>
-  <li><strong>Riêng tư:</strong> không gửi form lên server, không cần tài khoản, không có cookie phân tích.</li>
-</ul>
+      <section class="section page-break">
+        <h2>02. Sản phẩm và phạm vi</h2>
+        <p class="lead">
+          NTU-Event gom các hoạt động công khai thành một bảng tin dễ đọc. Mỗi thẻ sự kiện
+          có thời gian, địa điểm, đơn vị tổ chức và nút mở QR. Trong bản demo, QR được tạo
+          ngay trên trình duyệt và nút “Mô phỏng quét” chỉ minh họa luồng check-in/check-out.
+        </p>
 
-<h3>3.3. Hình ảnh sản phẩm</h3>
-<div class="figure-grid">
-  <figure>
-    <img src="screenshots/website-desktop.png" alt="Giao diện website NTU-Event trên desktop" />
-    <figcaption><strong>Hình 1.</strong> Hero desktop 1440px với hồ sơ mẫu và điểm 72/100.</figcaption>
-  </figure>
-  <figure class="figure-mobile">
-    <img src="screenshots/website-mobile.png" alt="Giao diện website NTU-Event trên điện thoại" />
-    <figcaption><strong>Hình 2.</strong> Hero mobile 390px; menu thu gọn, không tràn ngang.</figcaption>
-  </figure>
-</div>
-<div class="figure-grid">
-  <figure>
-    <img src="screenshots/website-tool.png" alt="Form kiểm chứng với ba tab và tám câu hỏi" />
-    <figcaption><strong>Hình 3.</strong> Form kiểm chứng: ba tab, tám câu, ví dụ mẫu.</figcaption>
-  </figure>
-  <figure>
-    <img src="screenshots/website-result.png" alt="Phiếu kết quả với điểm 100/100" />
-    <figcaption><strong>Hình 4.</strong> Phiếu kết quả 100/100 và các hành động tiếp theo.</figcaption>
-  </figure>
-</div>
-<figure>
-  <img src="screenshots/website-proof.png" alt="Phần sản phẩm đang chạy với ảnh chụp NTU-Event desktop và mobile" />
-  <figcaption><strong>Hình 5.</strong> Phần “Sản phẩm đang chạy” dùng ảnh chụp NTU-Event thật, không dùng mockup giả.</figcaption>
-</figure>
-<p class="small">Ảnh chụp do nhóm thực hiện bằng Chrome/Playwright ngày 10/12/2026. Hình minh họa hero là SVG do nhóm vẽ, không phải ảnh AI hay ảnh stock.</p>
+        <div class="stats">
+          <div class="stat"><strong>8</strong><span>phần nội dung trên trang</span></div>
+          <div class="stat"><strong>6</strong><span>sự kiện mẫu</span></div>
+          <div class="stat"><strong>2</strong><span>loại QR: check-in / check-out</span></div>
+          <div class="stat"><strong>0</strong><span>API key hoặc dữ liệu cá nhân</span></div>
+        </div>
 
-<h3>3.4. Cách chạy và liên kết</h3>
-<p>Sản phẩm không cần bước build. Từ thư mục <code>do_an/website</code>, chạy:</p>
-<blockquote><code>node serve.mjs</code> → mở <code>http://127.0.0.1:8090/</code></blockquote>
-<p>Hoặc mở trực tiếp <code>index.html</code>. Sản phẩm NTU-Event đang chạy tại <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>; mã nguồn tại <a href="https://github.com/AppleSang/ntu-checker">github.com/AppleSang/ntu-checker</a>.</p>
+        <h3>Luồng chính</h3>
+        <div class="steps">
+          <div class="step"><b>BƯỚC 01</b><h3>Gom nguồn công khai</h3><p>Chỉ lấy bài đăng công khai trên NTU Connections; giữ link gốc và mã sự kiện.</p></div>
+          <div class="step"><b>BƯỚC 02</b><h3>Chuẩn hóa</h3><p>Hiển thị tên, thời gian, địa điểm, đơn vị và trạng thái sắp diễn ra/đã kết thúc.</p></div>
+          <div class="step"><b>BƯỚC 03</b><h3>Một bảng tin</h3><p>Tìm kiếm không dấu, lọc theo nhóm và mở chi tiết ngay trên trang.</p></div>
+          <div class="step"><b>BƯỚC 04</b><h3>QR tại chỗ</h3><p>Mở QR check-in/check-out; bản demo mô phỏng kết quả, không gửi dữ liệu đi.</p></div>
+        </div>
 
-<h2 id="qua-trinh">4. Quá trình thực hiện và vai trò của AI</h2>
+        <h3 style="margin-top: 6mm">Dữ liệu mẫu dùng trong demo</h3>
+        <table class="data">
+          <thead>
+            <tr><th>Mã</th><th>Tên sự kiện</th><th>Thời gian</th><th>Địa điểm</th><th>Nhóm</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DEMO-GIT</td><td>Workshop Git &amp; GitHub cơ bản</td><td>18:00 · 12/12/2026</td><td>Phòng A2.201</td><td>Kỹ năng</td></tr>
+            <tr><td>DEMO-CLB</td><td>Ngày hội Câu lạc bộ</td><td>08:00 · 15/12/2026</td><td>Sân trường</td><td>CLB</td></tr>
+            <tr><td>DEMO-TALK</td><td>Talkshow Kỹ năng thuyết trình</td><td>19:00 · 18/12/2026</td><td>Hội trường B</td><td>Kỹ năng</td></tr>
+            <tr><td>DEMO-BLOOD</td><td>Hiến máu nhân đạo đợt 2</td><td>07:30 · 20/12/2026</td><td>Nhà thi đấu</td><td>Cộng đồng</td></tr>
+            <tr><td>DEMO-IDEA</td><td>Cuộc thi Ý tưởng sáng tạo 2026</td><td>13:30 · 22/12/2026</td><td>Phòng C1.301</td><td>Học thuật</td></tr>
+            <tr><td>DEMO-ENGLISH</td><td>CLB Tiếng Anh: English Night</td><td>18:00 · 05/12/2026</td><td>Phòng G3</td><td>CLB · đã kết thúc</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted">Nguồn: nhóm tự tạo cho mục đích minh họa. Không phải bài đăng thật,
+        không chứa tên, số điện thoại hay email của người tổ chức.</p>
 
-<h3>4.1. Sáu giai đoạn</h3>
-<ol>
-  <li><strong>Khảo sát và chọn ý tưởng:</strong> xác định vấn đề, người dùng, phạm vi; chọn hướng kiểm chứng thay vì thêm feed.</li>
-  <li><strong>Thiết kế:</strong> chốt concept hồ sơ, palette, font, bố cục, tiêu chí accessibility.</li>
-  <li><strong>Dựng sản phẩm:</strong> viết HTML/CSS/JS, form 8 câu, kết quả, lịch sử, copy/download.</li>
-  <li><strong>Kiểm thử:</strong> chạy Playwright ở desktop/mobile, kiểm tra validation, bàn phím, ảnh, console.</li>
-  <li><strong>Sửa lỗi:</strong> xử lý menu mobile, ảnh proof 404, ảnh hero thiếu, định dạng ngày.</li>
-  <li><strong>Đóng gói:</strong> viết README, báo cáo, Prompt Log, AI Statement, nguồn, test log, dữ liệu mẫu.</li>
-</ol>
+        <div class="grid-2" style="margin-top: 5mm">
+          <div class="card card-soft">
+            <h3>QR trong bản demo</h3>
+            <p>Mã hóa URL hiện tại với hash <code>#checkin-DEMO-GIT</code> hoặc
+            <code>#checkout-DEMO-GIT</code>. Mở lại URL sẽ thấy banner mô phỏng và thẻ sự kiện
+            được đánh dấu.</p>
+          </div>
+          <div class="card card-soft">
+            <h3>Sản phẩm thật</h3>
+            <p>Bản thật dùng feed công khai và mã QR check-in/check-out của NTU Connections.
+            Website giới thiệu không gọi API, không lưu dữ liệu người xem.</p>
+          </div>
+        </div>
+      </section>
 
-<h3>4.2. Công cụ AI và mục đích</h3>
-<table>
-  <thead><tr><th>Công cụ</th><th>Giai đoạn</th><th>Mục đích</th><th>Đầu ra được dùng?</th></tr></thead>
-  <tbody>
-    <tr><td>AI coding agent (OpenCode, DeepSeek V4.1 Flash)</td><td>Ý tưởng, thiết kế, code, gỡ lỗi</td><td>Gợi ý hướng; design brief; scaffold; nội dung nháp; test case</td><td>Có, nhưng đã được nhóm đọc, sửa, chạy thử</td></tr>
-    <tr><td>AI review agent (subagent độc lập)</td><td>Sau khi sản phẩm chạy</td><td>Phản biện UX/accessibility/responsive</td><td>Có, dùng để phân loại và sửa lỗi</td></tr>
-    <tr><td>AI image generator</td><td>Thử minh họa hero</td><td>Tạo ảnh minh họa</td><td><strong>Không</strong> — ba lần thử thất bại; nhóm vẽ SVG</td></tr>
-  </tbody>
-</table>
-<p>Như vậy, đồ án dùng AI ở hai giai đoạn khác nhau: <strong>sáng tạo/dựng sản phẩm</strong> và <strong>kiểm thử/phản biện</strong>. Công cụ tạo ảnh được thử nhưng không có kết quả, nên không được tính là đầu ra của sản phẩm.</p>
+      <section class="section page-break">
+        <h2>03. Thiết kế và kỹ thuật</h2>
+        <p class="lead">
+          Trang được xây bằng HTML, CSS và JavaScript thuần, không framework, không build step.
+          Toàn bộ font, icon, ảnh và thư viện QR đều nằm trong thư mục website để chạy offline.
+        </p>
 
-<h3>4.3. Prompt Log</h3>
-<p><code>PROMPT_LOG.md</code> ghi 8 prompt quan trọng, vượt yêu cầu tối thiểu 6. Mỗi mục có công cụ, mục đích, prompt rút gọn, kết quả chính và phần nhóm đã kiểm chứng/chỉnh sửa. Các prompt tập trung vào: chọn ý tưởng, thiết kế, dựng form, gỡ menu mobile, đề xuất test, phản biện UX, dàn ý báo cáo và thử ảnh hero. Không có mật khẩu, OTP, API key hay dữ liệu cá nhân trong prompt.</p>
+        <div class="grid-2">
+          <div>
+            <h3>Hệ thống hình ảnh</h3>
+            <ul>
+              <li><strong>Màu:</strong> ink <code>#171a2e</code>, paper <code>#f4f6fb</code>, indigo <code>#3d46a6</code>, sky <code>#57c7f2</code>, green <code>#117a55</code>.</li>
+              <li><strong>Chữ:</strong> Be Vietnam Pro 400–800, tự lưu font tiếng Việt.</li>
+              <li><strong>Nhịp:</strong> thẻ sự kiện dạng bảng tin, đường kẻ mảnh, nhãn trạng thái rõ.</li>
+              <li><strong>Ảnh:</strong> hero SVG do nhóm vẽ; ảnh sản phẩm do nhóm chụp; không dùng stock.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Kỹ thuật chính</h3>
+            <ul>
+              <li><strong>Lọc:</strong> chuẩn hóa tiếng Việt không dấu, tìm theo tên/địa điểm/đơn vị.</li>
+              <li><strong>QR:</strong> thư viện <code>qrcode-generator</code> (MIT) tạo data URL ngay trên máy.</li>
+              <li><strong>Hash:</strong> <code>#checkin-&lt;mã&gt;</code> và <code>#checkout-&lt;mã&gt;</code> để mở lại đúng trạng thái demo.</li>
+              <li><strong>Không backend:</strong> không form gửi dữ liệu, không API key, không cookie theo dõi.</li>
+            </ul>
+          </div>
+        </div>
 
-<h3>4.4. Kiểm chứng và liêm chính</h3>
-<p>Nhóm không nộp nguyên văn đầu ra AI. Các phần AI hỗ trợ đều được viết lại, chạy thử và đối chiếu. Ba lần thử tạo ảnh đều thất bại do hạn mức/dịch vụ; nhóm đã chuyển sang vẽ SVG và sửa caption, thay vì gắn nhãn “do AI tạo” cho một hình không tồn tại. Tuyên bố đầy đủ nằm trong <code>AI_USE_STATEMENT.md</code>. Cách kiểm chứng gồm: <code>node --check</code>, Playwright/Chrome, kiểm tra ảnh và font, đo tràn ngang, đọc console, mở từng nguồn và rà soát không có secret.</p>
+        <h3 style="margin-top: 6mm">Responsive và accessibility</h3>
+        <table class="data">
+          <thead><tr><th>Hạng mục</th><th>Cách làm</th><th>Kiểm tra</th></tr></thead>
+          <tbody>
+            <tr><td>Bố cục</td><td>3 cột → 2 cột → 1 cột; ảnh và modal co theo chiều rộng</td><td>1440×900, 390×844; overflow ngang = 0</td></tr>
+            <tr><td>Bàn phím</td><td>Skip link, thứ tự focus, Escape đóng modal, focus quay lại nút mở</td><td>Playwright kiểm tra focus</td></tr>
+            <tr><td>Trạng thái</td><td><code>aria-expanded</code>, <code>aria-pressed</code>, dialog có nhãn</td><td>Kiểm tra thuộc tính DOM</td></tr>
+            <tr><td>Chuyển động</td><td>Tôn trọng <code>prefers-reduced-motion</code></td><td>CSS media query</td></tr>
+          </tbody>
+        </table>
 
-<h2 id="kiem-thu">5. Kiểm thử, lỗi đã sửa và hạn chế</h2>
+        <figure class="shot">
+          <img src="screenshots/website-desktop.png" alt="Trang giới thiệu NTU-Event trên desktop với bảng tin hoạt động" />
+          <figcaption>Ảnh chụp trang giới thiệu trên desktop 1440×900, do nhóm chụp từ bản chạy local.</figcaption>
+        </figure>
+      </section>
 
-<h3>5.1. Môi trường và cách kiểm thử</h3>
-<ul>
-  <li>Windows, Node.js 26, Chrome do Playwright điều khiển, chạy website qua <code>node serve.mjs</code> tại <code>http://127.0.0.1:8090/</code>.</li>
-  <li>Desktop 1440×1000; mobile 390×844; kiểm tra cả tải lại trang và thao tác form.</li>
-  <li>Script kiểm thử: <code>minh-chung/test-ui.mjs</code>; kết quả JSON: <code>minh-chung/ket-qua-kiem-tra.json</code>.</li>
-</ul>
+      <section class="section page-break">
+        <h2>04. Quy trình thực hiện và AI</h2>
+        <p class="lead">
+          Nhóm dùng AI ở hai giai đoạn: (1) coding agent hỗ trợ ý tưởng, cấu trúc, HTML/CSS/JS
+          và test; (2) review agent độc lập đọc lại giao diện, accessibility và nội dung.
+          Con người chọn hướng, sửa mã, chạy kiểm thử và chịu trách nhiệm cuối cùng.
+        </p>
 
-<h3>5.2. Kết quả chính</h3>
-<table>
-  <thead><tr><th>Hạng mục</th><th>Kết quả thực tế</th><th>Đánh giá</th></tr></thead>
-  <tbody>
-    <tr><td>Tiêu đề và H1</td><td>“NTU-Event · Kiểm chứng trước khi tin”; H1 đúng thông điệp</td><td class="ok">Đạt</td></tr>
-    <tr><td>Số section trong <code>main</code></td><td>10</td><td class="ok">Đạt</td></tr>
-    <tr><td>Ảnh minh họa hero SVG</td><td>800×600, tải xong</td><td class="ok">Đạt</td></tr>
-    <tr><td>Tràn ngang desktop</td><td>0px</td><td class="ok">Đạt</td></tr>
-    <tr><td>Font Be Vietnam Pro</td><td>10 file/5 weight 400–800 tải đúng</td><td class="ok">Đạt</td></tr>
-    <tr><td>Submit khi chưa có tên</td><td>Báo “Hãy điền tên sự kiện…”, focus đúng</td><td class="ok">Đạt</td></tr>
-    <tr><td>Submit khi có tên nhưng thiếu 8 câu</td><td>Báo “Còn 8 câu chưa trả lời…”, đánh dấu 8 câu</td><td class="ok">Đạt</td></tr>
-    <tr><td>Vị trí hộp lỗi và focus</td><td>Hộp lỗi nằm trên tab, nhận focus; mỗi câu thiếu có badge “Chưa trả lời”</td><td class="ok">Đạt</td></tr>
-    <tr><td>Focus sau khi tạo phiếu</td><td><code>#resultTitle</code> nhận focus, không kẹt ở nút submit</td><td class="ok">Đạt</td></tr>
-    <tr><td>Sửa câu trả lời sau khi có kết quả</td><td>Kết quả cũ ẩn ngay; không copy/tải bản cũ</td><td class="ok">Đạt</td></tr>
-    <tr><td>Ví dụ “Chính thức”</td><td>100/100 — Đủ tin cậy để cân nhắc</td><td class="ok">Đạt</td></tr>
-    <tr><td>Ví dụ “Đáng ngờ”</td><td>8/100 — Rủi ro cao</td><td class="ok">Đạt</td></tr>
-    <tr><td>Ví dụ “Mơ hồ”</td><td>55/100 — Cần kiểm tra thêm</td><td class="ok">Đạt</td></tr>
-    <tr><td>Sao chép phiếu</td><td>“Đã sao chép phiếu.”</td><td class="ok">Đạt</td></tr>
-    <tr><td>Tải tệp</td><td><code>phieu-kiem-chung-202612100111.txt</code></td><td class="ok">Đạt</td></tr>
-    <tr><td>Chuyển tab bằng ArrowRight</td><td>Sang tab “02 Nội dung”</td><td class="ok">Đạt</td></tr>
-    <tr><td>Giới hạn lịch sử</td><td>Sau 9 lần lưu còn 5 phiếu</td><td class="ok">Đạt</td></tr>
-    <tr><td>Tràn ngang mobile</td><td>0px</td><td class="ok">Đạt</td></tr>
-    <tr><td>Menu mobile</td><td><code>aria-expanded</code> true/false; menu hiện/ẩn đúng</td><td class="ok">Đạt</td></tr>
-    <tr><td>Nút ví dụ trên mobile</td><td>85×44px, đạt vùng chạm 44px; có xác nhận trước khi ghi đè</td><td class="ok">Đạt</td></tr>
-    <tr><td>Nhãn hồ sơ trong footer</td><td>4 nhãn đúng; 0 liên kết tới kho riêng; nút GitHub mở profile công khai</td><td class="ok">Đạt</td></tr>
-    <tr><td>Kết quả trên mobile</td><td>Không tràn ngang (0px)</td><td class="ok">Đạt</td></tr>
-    <tr><td>Console và request lỗi</td><td>0 lỗi console; 0 request thất bại</td><td class="ok">Đạt</td></tr>
-  </tbody>
-</table>
-<p class="small">Kết quả đầy đủ ở <code>minh-chung/ket-qua-kiem-tra.json</code>. Các giá trị điểm và thời gian là kết quả chạy thật ngày 10/12/2026, không phải số liệu mô phỏng.</p>
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">Giai đoạn 1 · Coding agent</span>
+            <h3 style="margin-top: 3mm">Từ ý tưởng đến prototype</h3>
+            <p>Gợi ý cấu trúc 8 phần, hệ thống màu/chữ, thẻ sự kiện, bộ lọc và modal QR.
+            Nhóm đọc lại từng đoạn, chỉnh nội dung và thay các chi tiết không đúng thực tế.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-green">Giai đoạn 2 · Review agent</span>
+            <h3 style="margin-top: 3mm">Đọc lại như người dùng</h3>
+            <p>Kiểm tra thứ tự tab, focus sau modal, tương phản, kích thước nút, câu chữ gây
+            hiểu nhầm và nguy cơ tuyên bố quá mức về QR/điểm danh.</p>
+          </div>
+        </div>
 
-<h3>5.3. Năm lỗi UI/usability đã sửa</h3>
-<h4>Lỗi 1 — Menu mobile không mở</h4>
-<p><strong>Hiện tượng:</strong> ở 390px, bấm nút ba gạch nhưng menu không hiện. <strong>Nguyên nhân:</strong> HTML dùng <code>id="site-nav"</code>, JavaScript lại query <code>#siteNav</code>. <strong>Cách sửa:</strong> đổi selector sang <code>#site-nav</code>, cập nhật <code>aria-expanded</code>. <strong>Kiểm chứng:</strong> Playwright bấm nút, menu hiện; bấm link, menu đóng; kết quả true/false đúng.</p>
+        <h3 style="margin-top: 6mm">8 prompt đã dùng</h3>
+        <table class="data">
+          <thead><tr><th>#</th><th>Mục tiêu</th><th>Kết quả dùng trong bài</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Chốt hướng sản phẩm</td><td>Bảng tin công khai + QR, bỏ hướng kiểm chứng tin</td></tr>
+            <tr><td class="num">2</td><td>Sắp xếp nội dung</td><td>8 phần, thứ tự vấn đề → giải pháp → demo → nhóm</td></tr>
+            <tr><td class="num">3</td><td>Thiết kế hình ảnh</td><td>Palette, font, thẻ sự kiện, nhãn trạng thái</td></tr>
+            <tr><td class="num">4</td><td>HTML/CSS</td><td>Hero, bảng tin, filter, modal QR, responsive</td></tr>
+            <tr><td class="num">5</td><td>JavaScript</td><td>Tìm kiếm không dấu, lọc, mở chi tiết, QR, hash</td></tr>
+            <tr><td class="num">6</td><td>Playwright</td><td>30 test case desktop/mobile, JSON minh chứng</td></tr>
+            <tr><td class="num">7</td><td>Review độc lập</td><td>6 lỗi UI/khả dụng được sửa</td></tr>
+            <tr><td class="num">8</td><td>Ảnh AI</td><td>Thử 3 lần, không dùng kết quả; thay bằng SVG nhóm vẽ</td></tr>
+          </tbody>
+        </table>
 
-<h4>Lỗi 2 — Ảnh proof bị 404</h4>
-<p><strong>Hiện tượng:</strong> hai ảnh trong phần “Sản phẩm đang chạy” không tải. <strong>Nguyên nhân:</strong> đường dẫn <code>../screenshots/...</code> nằm ngoài thư mục được server tĩnh phục vụ. <strong>Cách sửa:</strong> copy ảnh vào <code>website/assets/img/app-desktop.png</code> và <code>app-mobile.png</code>, đổi đường dẫn. <strong>Kiểm chứng:</strong> ảnh tải đúng kích thước 1440×1000 và 390×844; không còn request thất bại.</p>
+        <div class="callout">
+          <p><strong>Tuyên bố AI.</strong> AI hỗ trợ ý tưởng, mã và kiểm thử; không tạo dữ liệu
+          thật, không bịa kết quả test, không thay nhóm đưa ra quyết định. Prompt Log đầy đủ
+          nằm trong <code>do_an/PROMPT_LOG.md</code>; tuyên bố chi tiết trong
+          <code>do_an/AI_USE_STATEMENT.md</code>.</p>
+        </div>
+      </section>
 
-<h4>Lỗi 3 — Ảnh hero AI bị thiếu</h4>
-<p><strong>Hiện tượng:</strong> HTML trỏ tới <code>hero-ai.png</code> nhưng không có tệp; caption lại ghi “do AI tạo”. <strong>Nguyên nhân:</strong> ba lần thử tạo ảnh thất bại do hạn mức/dịch vụ. <strong>Cách sửa:</strong> vẽ <code>hero-illustration.svg</code> bằng SVG, đổi <code>src</code>, sửa alt và caption thành “do nhóm thiết kế bằng SVG”. <strong>Kiểm chứng:</strong> ảnh 800×600 tải xong; không còn tuyên bố AI sai sự thật.</p>
+      <section class="section page-break">
+        <h2>05. Kiểm thử và minh chứng</h2>
+        <p class="lead">
+          Bài kiểm thử dùng Chrome qua Playwright, chạy trên server tĩnh local. Kết quả được ghi
+          tự động vào JSON; báo cáo chỉ dùng số liệu từ lần chạy thật, không nhập tay.
+        </p>
 
-<h4>Lỗi 4 — Định dạng ngày khó đọc</h4>
-<p><strong>Hiện tượng:</strong> meta kết quả hiển thị “07:37 10/12/2026”, dễ nhầm giữa giờ và ngày. <strong>Cách sửa:</strong> dùng dấu phân cách “08:11 · 10/12/2026” trong <code>app.js</code>. <strong>Kiểm chứng:</strong> kết quả chạy thật hiển thị đúng định dạng, vẫn giữ giờ Việt Nam.</p>
+        <div class="stats">
+          <div class="stat"><strong>30</strong><span>test case</span></div>
+          <div class="stat"><strong>0</strong><span>failure</span></div>
+          <div class="stat"><strong>0</strong><span>console error</span></div>
+          <div class="stat"><strong>0</strong><span>request lỗi</span></div>
+        </div>
 
-<h4>Lỗi 5 — Liên kết hồ sơ trong footer bị 404</h4>
-<p><strong>Hiện tượng:</strong> bốn liên kết “README / Prompt Log / AI Use Statement / Tài liệu tham khảo” trong footer không mở được khi chạy bằng <code>serve.mjs</code>. <strong>Nguyên nhân:</strong> footer dùng đường dẫn <code>../README.md</code>, nhưng server tĩnh chỉ phục vụ thư mục <code>website/</code>; các tệp hồ sơ nằm ở thư mục cha. <strong>Cách sửa ban đầu:</strong> trỏ bốn liên kết tới GitHub <code>blob/main/do_an/...</code>. Khi kiểm tra công khai, kho đang private nên các URL đó vẫn trả 404 với người ngoài. <strong>Cách sửa cuối:</strong> bỏ liên kết tới kho riêng, giữ bốn nhãn hồ sơ dạng chữ; nút liên hệ trỏ tới profile GitHub công khai của nhóm. <strong>Kiểm chứng:</strong> Playwright ghi nhận 4 nhãn, 0 liên kết tài liệu tới kho riêng; profile GitHub trả HTTP 200.</p>
+        <table class="data">
+          <thead><tr><th>Nhóm kiểm tra</th><th>Nội dung</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            <tr><td>Cấu trúc</td><td>Tiêu đề, H1, 8 section, 6 thẻ mẫu, hero QR</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>Tìm kiếm/lọc</td><td>“Git” còn 1; CLB còn 2; đã kết thúc còn 1; xóa lọc về 6</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>Chi tiết</td><td>Mở/đóng, <code>aria-expanded</code>, đổi nhãn Thu gọn</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>QR</td><td>Mở modal, đổi check-in/check-out, ảnh QR 264×264, mô phỏng</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>Deep link</td><td><code>#checkin-DEMO-CLB</code> mở banner đúng sự kiện</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>Responsive</td><td>Desktop/mobile overflow 0; mobile 1 cột; modal vừa 390×844</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr><td>Accessibility</td><td>Focus modal, Escape trả focus, footer 4 nhãn, 0 link riêng tư</td><td><span class="tag tag-green">Pass</span></td></tr>
+          </tbody>
+        </table>
 
-<h3>5.4. Năm góp ý của reviewer độc lập</h3>
-<p>Sau khi sản phẩm chạy, một AI review agent đọc ba tệp HTML/CSS/JS và kiểm tra nhanh ở 390×844 và 390×667. Nhóm phân loại từng góp ý, chỉ sửa khi tái hiện được và không làm thay đổi phạm vi sản phẩm.</p>
-<table>
-  <thead><tr><th>Góp ý</th><th>Cách xử lý</th><th>Minh chứng</th></tr></thead>
-  <tbody>
-    <tr><td>Focus vẫn ở nút submit sau khi tạo phiếu; người dùng bàn phím không vào được kết quả</td><td>Thêm <code>tabindex="-1"</code> cho tiêu đề kết quả và focus sau khi render</td><td><code>resultFocus: "resultTitle"</code></td></tr>
-    <tr><td>Hộp lỗi nằm dưới form, ngoài viewport; chỉ đổi màu, không có nhãn</td><td>Chuyển hộp lỗi lên trên tab; focus khi lỗi; thêm <code>aria-invalid</code>, <code>aria-describedby</code> và badge “Chưa trả lời”</td><td><code>errorFocus: "formError"</code>, <code>errorAboveTabs: true</code></td></tr>
-    <tr><td>Kết quả cũ vẫn hiện và vẫn copy/tải được sau khi sửa câu trả lời</td><td>Ẩn kết quả và xóa <code>lastResult</code> khi tên/nguồn/link/câu trả lời thay đổi</td><td><code>staleResultHidden: true</code></td></tr>
-    <tr><td>Viền control và focus quá nhạt</td><td>Đổi viền control sang <code>#767F8F</code> (≈4,0:1 trên trắng); focus sang indigo; input có outline 2px</td><td>Kiểm tra thủ công; chưa chạy axe</td></tr>
-    <tr><td>Nút ví dụ nhỏ, dễ chạm nhầm và ghi đè dữ liệu</td><td>Tăng vùng chạm lên 44px; thêm xác nhận trước khi thay câu trả lời</td><td><code>exampleButtonSize: 85×44</code></td></tr>
-  </tbody>
-</table>
-<p>Reviewer cũng ghi nhận điểm mạnh: form dùng <code>&lt;fieldset&gt;&lt;legend&gt;</code> + radio thật; tabs có <code>role="tablist"</code>, roving <code>tabindex</code> và hỗ trợ Arrow/Home/End; có skip-link và <code>prefers-reduced-motion</code>. Nhóm giữ cấu trúc này.</p>
+        <h3>6 lỗi đã sửa</h3>
+        <table class="data">
+          <thead><tr><th>#</th><th>Lỗi</th><th>Cách sửa</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Bảng tin mobile bị tràn ngang</td><td>Giảm min-width, chuyển 1 cột ở ≤680px</td></tr>
+            <tr><td class="num">2</td><td>Modal QR cao hơn màn hình</td><td>Thêm <code>max-height</code>, cuộn trong dialog</td></tr>
+            <tr><td class="num">3</td><td>Đóng modal mất vị trí focus</td><td>Lưu nút mở và trả focus sau khi đóng</td></tr>
+            <tr><td class="num">4</td><td>Tìm “ngay hoi” không ra “Ngày hội”</td><td>Chuẩn hóa bỏ dấu trước khi so khớp</td></tr>
+            <tr><td class="num">5</td><td>Nút chi tiết không báo trạng thái</td><td>Thêm <code>aria-expanded</code> và đổi nhãn</td></tr>
+            <tr><td class="num">6</td><td>Banner mô phỏng khó nhận ra</td><td>Thêm <code>role=status</code>, focus, cuộn và highlight thẻ</td></tr>
+          </tbody>
+        </table>
 
-<h3>5.5. Hạn chế</h3>
-<ul>
-  <li>Đây là prototype tĩnh: không tự kiểm tra link, không crawl mạng xã hội, không xác thực danh tính người đăng.</li>
-  <li>Điểm số dựa trên tự đánh giá; người dùng có thể trả lời cảm tính. Công cụ chỉ giúp cấu trúc suy nghĩ, không thay thế xác minh của ban tổ chức.</li>
-  <li>Lịch sử lưu trên một trình duyệt, không đồng bộ giữa thiết bị; xóa dữ liệu trình duyệt sẽ mất lịch sử.</li>
-  <li>Ba ví dụ là dữ liệu kiểm thử mô phỏng, không phải khảo sát người dùng thật.</li>
-  <li>Chưa có đánh giá với người dùng ngoài nhóm; đây là bước nên làm nếu phát triển tiếp.</li>
-</ul>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/website-tool.png" alt="Bảng tin sự kiện mẫu với bộ lọc và các thẻ hoạt động" />
+            <figcaption>Bảng tin mẫu: tìm kiếm, lọc theo nhóm, trạng thái và nút mở QR.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/website-result.png" alt="Modal QR check-in của sự kiện mẫu" />
+            <figcaption>Modal QR check-in/check-out; nút mô phỏng chỉ minh họa luồng.</figcaption>
+          </figure>
+        </div>
+      </section>
 
-<h2 id="ket-luan">6. Kết luận và hướng phát triển</h2>
-<p>Đồ án đã hoàn thành một sản phẩm website chạy được, có công cụ kiểm chứng 8 câu, kết quả giải thích được, lịch sử cục bộ và giao diện desktop/mobile. Sản phẩm đáp ứng yêu cầu tối thiểu về bốn phần, dữ liệu mẫu, kiểm thử, Prompt Log, AI Use Statement và tài liệu tham khảo. Quan trọng hơn, quá trình làm cho thấy AI có thể tăng tốc việc dựng prototype nhưng không thay thế việc kiểm chứng: mọi nội dung, mã, ảnh và số liệu đều phải được nhóm đọc lại và chạy thử.</p>
-<p>Bài học lớn nhất là <strong>thiết kế để người dùng dừng lại</strong>, không phải để họ tin ngay. Một câu hỏi đúng vào đúng lúc có thể hữu ích hơn một danh sách dài các lời khuyên. Hướng phát triển tiếp theo:</p>
-<ul>
-  <li>Bổ sung danh sách nguồn chính thức của trường/khoa/CLB và liên kết kiểm tra tên miền.</li>
-  <li>Thêm chế độ “kiểm tra link” chỉ cảnh báo tên miền, không tự mở link lạ.</li>
-  <li>Cho phép ban tổ chức tạo mẫu phiếu riêng, vẫn không thu thập dữ liệu cá nhân.</li>
-  <li>Đánh giá với 5–10 sinh viên ngoài nhóm, ghi lại thời gian hoàn thành và chỗ bị kẹt.</li>
-  <li>Nếu mở rộng thành sản phẩm thật, cần backend nhẹ, chính sách dữ liệu và kiểm thử bảo mật rõ ràng.</li>
-</ul>
+      <section class="section page-break">
+        <h2>06. Đánh giá và hạn chế</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Điểm làm được</h3>
+            <ul>
+              <li>Nội dung sản phẩm rõ: bảng tin công khai + QR, không còn kể sai hướng kiểm chứng.</li>
+              <li>Demo chạy được, có tìm kiếm/lọc/chi tiết/QR và deep link.</li>
+              <li>Responsive desktop/mobile, không tràn ngang, modal vừa màn hình.</li>
+              <li>Có kiểm thử tự động, JSON minh chứng và 6 lỗi được ghi lại.</li>
+              <li>Không có API key, mật khẩu hay dữ liệu cá nhân trong website.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Hạn chế</h3>
+            <ul>
+              <li>Sự kiện là dữ liệu mẫu, không phải lịch thật của NTU.</li>
+              <li>QR chỉ mô phỏng; không kết nối hệ thống điểm danh thật.</li>
+              <li>Website tĩnh không tự crawl hay cập nhật feed.</li>
+              <li>Chưa có tài khoản, phân quyền hay lưu lịch sử cá nhân.</li>
+              <li>Ảnh AI đã thử nhưng không dùng; hero là SVG do nhóm vẽ.</li>
+            </ul>
+          </div>
+        </div>
 
-<h2 id="tai-lieu">7. Tài liệu tham khảo</h2>
-<ol class="refs">
-  <li>Vercel. <em>Getting started with Vercel.</em> https://vercel.com/docs/getting-started-with-vercel (truy cập 10/12/2026).</li>
-  <li>GitHub Docs. <em>About the repository README file.</em> https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes (truy cập 10/12/2026).</li>
-  <li>W3C. <em>Web Content Accessibility Guidelines (WCAG) 2.2.</em> https://www.w3.org/TR/WCAG22/ (truy cập 10/12/2026).</li>
-  <li>MDN Web Docs. <em>Responsive web design.</em> https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design (truy cập 10/12/2026).</li>
-  <li>Nielsen Norman Group. <em>F-Shaped Pattern of Reading: Misunderstood, But Still Relevant.</em> https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ (truy cập 10/12/2026).</li>
-  <li>Peng, S. và cộng sự. <em>The Impact of AI on Developer Productivity: Evidence from GitHub Copilot.</em> arXiv:2302.06590, 2023. https://arxiv.org/abs/2302.06590 (truy cập 10/12/2026).</li>
-  <li>Google Fonts. <em>Be Vietnam Pro.</em> https://fonts.google.com/specimen/Be+Vietnam+Pro (truy cập 10/12/2026).</li>
-  <li>OpenAI. <em>Prompt engineering.</em> https://platform.openai.com/docs/guides/prompt-engineering (truy cập 10/12/2026).</li>
-</ol>
+        <h3 style="margin-top: 6mm">Hướng tiếp theo</h3>
+        <ol>
+          <li>Nối bảng tin mẫu với feed công khai thật và giữ link gốc cho từng sự kiện.</li>
+          <li>Đọc mã QR thật, đối chiếu mã sự kiện và hiển thị trạng thái check-in/check-out.</li>
+          <li>Thêm bộ lọc theo khoa, khóa và thời gian; lưu sự kiện quan tâm ở trình duyệt.</li>
+          <li>Bổ sung kiểm thử với dữ liệu feed thật và các trường hợp mã QR sai/hết hạn.</li>
+        </ol>
 
-<h2 id="phu-luc">8. Phụ lục: hồ sơ nộp bài</h2>
-<table>
-  <thead><tr><th>Tệp / thư mục</th><th>Nội dung</th></tr></thead>
-  <tbody>
-    <tr><td><code>website/</code></td><td>Sản phẩm chính: HTML, CSS, JS, font, SVG, ảnh; chạy bằng <code>node serve.mjs</code>.</td></tr>
-    <tr><td><code>README.md</code></td><td>Trang đầu: đề tài, thành viên, phân công, cách chạy, đối chiếu yêu cầu.</td></tr>
-    <tr><td><code>BAO_CAO.html</code> / <code>.pdf</code></td><td>Báo cáo đầy đủ.</td></tr>
-    <tr><td><code>PROMPT_LOG.md</code></td><td>8 prompt quan trọng, có kiểm chứng.</td></tr>
-    <tr><td><code>AI_USE_STATEMENT.md</code></td><td>Công cụ, mục đích, phần AI hỗ trợ, phần nhóm tự làm, cách kiểm chứng.</td></tr>
-    <tr><td><code>TAI_LIEU_THAM_KHAO.md</code></td><td>8 nguồn, ngày truy cập, mục đích sử dụng.</td></tr>
-    <tr><td><code>KIEM_THU.md</code></td><td>Kịch bản, kết quả, 5 lỗi đã sửa, hạn chế.</td></tr>
-    <tr><td><code>data/</code></td><td>Tiêu chí và 3 mẫu kiểm thử (CSV).</td></tr>
-    <tr><td><code>screenshots/</code></td><td>Ảnh website desktop/mobile/tool/result/proof và app thật.</td></tr>
-    <tr><td><code>minh-chung/</code></td><td>Script test, kết quả JSON, chỉ mục minh chứng.</td></tr>
-  </tbody>
-</table>
-<p class="note"><strong>Trước khi nộp:</strong> thay các ô <code>[Tên nhóm]</code>, <code>[Họ tên — MSSV — Phân công]</code>, <code>[Tên giảng viên]</code>, <code>[Mã học phần]</code> bằng thông tin thật. Không thêm mật khẩu, OTP, API key hoặc dữ liệu cá nhân vào hồ sơ.</p>
+        <figure class="shot">
+          <img src="screenshots/website-mobile.png" alt="Trang giới thiệu NTU-Event trên mobile" />
+          <figcaption>Ảnh chụp mobile 390×844: bảng tin một cột, không tràn ngang.</figcaption>
+        </figure>
+      </section>
 
-</main>
-</body>
+      <section class="section page-break">
+        <h2>07. Kết luận</h2>
+        <p class="lead">
+          NTU-Event không cố thay sinh viên đánh giá độ tin cậy của mọi bài đăng. Sản phẩm tập trung
+          vào một việc cụ thể: gom các hoạt động <strong>công khai</strong> trên NTU Connections
+          thành một bảng tin dễ theo dõi, và đặt QR check-in/check-out ngay cạnh thông tin sự kiện.
+        </p>
+        <p>
+          Bản giới thiệu trong <code>do_an/website</code> đã thể hiện đúng hướng đó: có vấn đề,
+          giải pháp, demo bảng tin, QR, phần nhóm và minh chứng kiểm thử. Các phần chưa làm được
+          — crawl feed thật, điểm danh thật, tài khoản — được ghi rõ là hạn chế thay vì tuyên bố
+          quá mức.
+        </p>
+        <div class="callout">
+          <p><strong>Thông điệp của sản phẩm:</strong> một bảng tin chung để không bỏ lỡ hoạt động,
+          một mã QR để thao tác điểm danh nhanh hơn — phần còn lại vẫn do ban tổ chức và hệ thống
+          chính thức quyết định.</p>
+        </div>
+        <p class="small muted">
+          Sản phẩm thật: <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>.
+          Mã nguồn đồ án: kho GitHub riêng tư; giảng viên được cấp quyền khi nộp.
+        </p>
+      </section>
+
+      <section class="section page-break">
+        <h2>08. Tài liệu tham khảo</h2>
+        <ol class="refs">
+          <li>NTU Connections — bảng tin hoạt động ngoại khóa công khai. <a href="https://ntu.connections.vn/">https://ntu.connections.vn/</a> (truy cập 11/12/2026).</li>
+          <li>Trường Đại học Nha Trang — cổng thông tin. <a href="https://www.ntu.edu.vn/">https://www.ntu.edu.vn/</a> (truy cập 11/12/2026).</li>
+          <li>W3C — Web Content Accessibility Guidelines (WCAG) 2.2. <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>.</li>
+          <li>W3C WAI — ARIA Authoring Practices Guide, Dialog (Modal) Pattern. <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/</a>.</li>
+          <li>MDN — Responsive design. <a href="https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design">https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design</a>.</li>
+          <li>web.dev — Responsive web design basics. <a href="https://web.dev/articles/responsive-web-design-basics">https://web.dev/articles/responsive-web-design-basics</a>.</li>
+          <li>Peng, S. và cộng sự — The Impact of AI on Developer Productivity: Evidence from GitHub Copilot. arXiv:2302.06590. <a href="https://arxiv.org/abs/2302.06590">https://arxiv.org/abs/2302.06590</a>.</li>
+          <li>ISO/IEC 18004:2015 — QR Code bar code symbology specification. <a href="https://www.iso.org/standard/62021.html">https://www.iso.org/standard/62021.html</a>.</li>
+        </ol>
+        <p class="footer-note">
+          Ghi chú: dữ liệu sự kiện trong báo cáo là dữ liệu mẫu do nhóm tự tạo. Báo cáo không sử dụng
+          tên, số điện thoại, email hay thông tin cá nhân từ feed thật. Các kết quả kiểm thử lấy từ
+          file <code>do_an/minh-chung/ket-qua-kiem-tra.json</code>.
+        </p>
+      </section>
+    </main>
+  </body>
 </html>

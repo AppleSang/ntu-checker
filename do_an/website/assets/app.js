@@ -1,35 +1,58 @@
-const STORAGE_KEY = "ntu-event-verification-v1";
-const MAX_HISTORY = 5;
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const form = document.querySelector("#checkForm");
-const formError = document.querySelector("#formError");
-const eventName = document.querySelector("#eventName");
-const eventSource = document.querySelector("#eventSource");
-const eventLink = document.querySelector("#eventLink");
-const questions = Array.from(document.querySelectorAll(".question"));
-const tabs = Array.from(document.querySelectorAll(".tab"));
-const panels = Array.from(document.querySelectorAll(".tab-panel"));
-const result = document.querySelector("#result");
-const resultTitle = document.querySelector("#resultTitle");
-const resultMeta = document.querySelector("#resultMeta");
-const resultScoreValue = document.querySelector("#resultScoreValue");
-const resultLevel = document.querySelector("#resultLevel");
-const resultSummary = document.querySelector("#resultSummary");
-const resultWeak = document.querySelector("#resultWeak");
-const resultActions = document.querySelector("#resultActions");
-const resultVerdict = document.querySelector("#resultVerdict");
-const copyResult = document.querySelector("#copyResult");
-const downloadResult = document.querySelector("#downloadResult");
-const copyStatus = document.querySelector("#copyStatus");
-const history = document.querySelector("#history");
-const historyList = document.querySelector("#historyList");
-const clearHistory = document.querySelector("#clearHistory");
 const navToggle = document.querySelector(".nav-toggle");
 const siteNav = document.querySelector("#site-nav");
+const searchInput = document.querySelector("#eventSearch");
+const chips = Array.from(document.querySelectorAll(".chip"));
+const eventCards = Array.from(document.querySelectorAll(".event-card"));
+const eventGrid = document.querySelector("#eventGrid");
+const eventCount = document.querySelector("#eventCount");
+const emptyState = document.querySelector("#emptyState");
+const clearFilters = document.querySelector("#clearFilters");
 
-let lastResult = null;
-let currentTab = 0;
+const demoBanner = document.querySelector("#demoBanner");
+const demoBannerTitle = document.querySelector("#demoBannerTitle");
+const demoBannerText = document.querySelector("#demoBannerText");
+const demoBannerClose = document.querySelector("#demoBannerClose");
+
+const qrModal = document.querySelector("#qrModal");
+const qrDialog = document.querySelector(".qr-dialog");
+const qrClose = document.querySelector("#qrClose");
+const qrCancel = document.querySelector("#qrCancel");
+const qrTitle = document.querySelector("#qrTitle");
+const qrMeta = document.querySelector("#qrMeta");
+const qrKindLabel = document.querySelector("#qrKindLabel");
+const qrImage = document.querySelector("#qrImage");
+const qrSimulate = document.querySelector("#qrSimulate");
+const qrKindButtons = Array.from(document.querySelectorAll(".qr-kind"));
+const heroQr = document.querySelector("#heroQr");
+const heroQrFallback = document.querySelector("#heroQrFallback");
+
+const state = {
+  filter: "all",
+  query: "",
+};
+
+let lastQrTrigger = null;
+let activeCard = null;
+let activeKind = "checkin";
+
+function normalize(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+function scrollToElement(element) {
+  element.scrollIntoView({
+    behavior: REDUCED_MOTION.matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
 
 /* Mobile navigation */
 if (navToggle && siteNav) {
@@ -55,522 +78,274 @@ if (navToggle && siteNav) {
   });
 }
 
-/* Tabs */
-function activateTab(index, focus = false) {
-  currentTab = Math.max(0, Math.min(index, tabs.length - 1));
-  tabs.forEach((tab, i) => {
-    const selected = i === currentTab;
-    tab.classList.toggle("is-active", selected);
-    tab.setAttribute("aria-selected", String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    panels[i].hidden = !selected;
-  });
-  if (focus) tabs[currentTab].focus();
+/* Event filters */
+function matchesFilter(card) {
+  if (state.filter === "all") return true;
+  if (state.filter === "past") return card.dataset.status === "past";
+  return card.dataset.category === state.filter;
 }
 
-tabs.forEach((tab, index) => {
-  tab.addEventListener("click", () => activateTab(index));
-  tab.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      activateTab((currentTab + 1) % tabs.length, true);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      activateTab((currentTab - 1 + tabs.length) % tabs.length, true);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      activateTab(0, true);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      activateTab(tabs.length - 1, true);
-    }
+function applyFilters() {
+  const query = normalize(state.query);
+  let visible = 0;
+
+  eventCards.forEach((card) => {
+    const haystack = normalize(
+      [
+        card.dataset.title,
+        card.dataset.location,
+        card.dataset.unit,
+        card.dataset.categoryLabel,
+        card.dataset.date,
+      ].join(" "),
+    );
+    const show = matchesFilter(card) && (!query || haystack.includes(query));
+    card.hidden = !show;
+    if (show) visible += 1;
   });
+
+  if (eventCount) {
+    eventCount.textContent =
+      visible === eventCards.length
+        ? `Hiển thị ${visible}/${eventCards.length} sự kiện mẫu`
+        : `Hiển thị ${visible}/${eventCards.length} sự kiện mẫu`;
+  }
+  if (emptyState) emptyState.hidden = visible !== 0;
+  if (eventGrid) eventGrid.classList.toggle("is-empty", visible === 0);
+}
+
+function setFilter(filter) {
+  state.filter = filter;
+  chips.forEach((chip) => {
+    const active = chip.dataset.filter === filter;
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-pressed", String(active));
+  });
+  applyFilters();
+}
+
+chips.forEach((chip) => {
+  chip.addEventListener("click", () => setFilter(chip.dataset.filter));
 });
 
-/* Helpers */
-function cleanLegend(fieldset) {
-  const legend = fieldset.querySelector("legend");
-  const clone = legend.cloneNode(true);
-  clone.querySelector(".q-num")?.remove();
-  return clone.textContent.replace(/\s+/g, " ").trim();
-}
-
-function checkedValue(fieldset) {
-  const checked = fieldset.querySelector("input[type='radio']:checked");
-  return checked ? Number(checked.value) : null;
-}
-
-function setQuestionValue(fieldset, value) {
-  const input = fieldset.querySelector(`input[type="radio"][value="${value}"]`);
-  if (input) input.checked = true;
-}
-
-function setQuestionError(question) {
-  question.classList.add("is-missing");
-  question.setAttribute("aria-invalid", "true");
-  question.setAttribute("aria-describedby", "formError");
-  const legend = question.querySelector("legend");
-  if (legend && !legend.querySelector(".q-missing")) {
-    const badge = document.createElement("span");
-    badge.className = "q-missing";
-    badge.textContent = "Chưa trả lời";
-    legend.append(badge);
-  }
-}
-
-function clearQuestionError(question) {
-  question.classList.remove("is-missing");
-  question.removeAttribute("aria-invalid");
-  question.removeAttribute("aria-describedby");
-  question.querySelector("legend .q-missing")?.remove();
-}
-
-function invalidateResult() {
-  if (!result.hidden) {
-    result.hidden = true;
-    lastResult = null;
-    copyStatus.textContent = "";
-  }
-}
-
-function formHasAnswers() {
-  return questions.some((question) => checkedValue(question) !== null);
-}
-
-function clearErrors() {
-  formError.hidden = true;
-  formError.textContent = "";
-  questions.forEach(clearQuestionError);
-  eventName.removeAttribute("aria-invalid");
-  eventName.removeAttribute("aria-describedby");
-}
-
-function timePart(value) {
-  return new Intl.DateTimeFormat("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(value));
-}
-
-function formatDate(value) {
-  try {
-    const date = new Intl.DateTimeFormat("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(new Date(value));
-    return `${timePart(value)} · ${date}`;
-  } catch {
-    return "";
-  }
-}
-
-function shortDate(value) {
-  try {
-    const date = new Intl.DateTimeFormat("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-    }).format(new Date(value));
-    return `${timePart(value)} · ${date}`;
-  } catch {
-    return "";
-  }
-}
-
-function scrollToElement(element) {
-  element.scrollIntoView({
-    behavior: REDUCED_MOTION.matches ? "auto" : "smooth",
-    block: "start",
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value;
+    applyFilters();
   });
 }
 
-/* Scoring */
-function evaluate() {
-  let score = 0;
-  let answered = 0;
-  const weak = [];
-
-  questions.forEach((question) => {
-    const value = checkedValue(question);
-    const weight = Number(question.dataset.weight) || 0;
-    if (value !== null) {
-      answered += 1;
-      score += weight * value;
-      if (value < 1) {
-        weak.push({
-          question,
-          value,
-          title: cleanLegend(question),
-          advice: question.dataset.advice || "",
-        });
-      }
-    }
-  });
-
-  return { score: Math.round(score), answered, weak };
-}
-
-function verdictFor(score) {
-  if (score >= 80) {
-    return {
-      level: "Đủ tin cậy để cân nhắc",
-      color: "#117a55",
-      icon: "✓",
-      summary:
-        "Thông tin có nhiều dấu hiệu tích cực. Vẫn nên xác nhận với ban tổ chức trước khi đăng ký hoặc chuyển khoản.",
-    };
-  }
-  if (score >= 50) {
-    return {
-      level: "Cần kiểm tra thêm",
-      color: "#a15c00",
-      icon: "!",
-      summary:
-        "Một số điểm chưa rõ. Hãy hoàn tất các mục còn thiếu trước khi tin, đăng ký hoặc chia sẻ thông tin cá nhân.",
-    };
-  }
-  return {
-    level: "Rủi ro cao",
-    color: "#d7263d",
-    icon: "×",
-    summary:
-      "Nhiều dấu hiệu đáng ngờ. Không nên đăng ký, chuyển khoản hoặc chia sẻ thông tin cá nhân cho đến khi xác minh.",
-  };
-}
-
-function buildActions(weak) {
-  const actions = [];
-  const seen = new Set();
-
-  weak.forEach((item) => {
-    if (item.advice && !seen.has(item.advice)) {
-      seen.add(item.advice);
-      actions.push(item.advice);
-    }
-  });
-
-  const generic = [
-    "Mở lại bài đăng gốc và đối chiếu ngày, giờ, địa điểm với kênh chính thức.",
-    "Lưu ảnh chụp màn hình và link gốc để đối chiếu nếu thông tin thay đổi.",
-    "Chỉ đăng ký hoặc chuyển khoản sau khi ban tổ chức xác nhận trực tiếp.",
-  ];
-
-  generic.forEach((action) => {
-    if (actions.length < 5 && !seen.has(action)) {
-      seen.add(action);
-      actions.push(action);
-    }
-  });
-
-  return actions.slice(0, 5);
-}
-
-function renderResult(data, weak, actions) {
-  const verdict = verdictFor(data.score);
-  result.style.setProperty("--verdict-color", verdict.color);
-  resultScoreValue.textContent = String(data.score);
-  resultTitle.textContent = data.name || "Tin chưa đặt tên";
-  resultMeta.textContent = `${formatDate(data.createdAt)} · ${data.source} · ${data.answered}/8 câu đã trả lời`;
-  resultLevel.textContent = verdict.level;
-  resultSummary.textContent = verdict.summary;
-  resultVerdict.querySelector(".verdict-icon").textContent = verdict.icon;
-
-  resultWeak.replaceChildren();
-  if (weak.length === 0) {
-    const item = document.createElement("li");
-    item.className = "is-ok";
-    item.textContent = "Đã trả lời đủ 8 mục. Không có mục nào bị đánh dấu là thiếu.";
-    resultWeak.append(item);
-  } else {
-    weak.forEach((entry) => {
-      const item = document.createElement("li");
-      const label = document.createElement("strong");
-      label.textContent = entry.value === 0 ? "Thiếu" : "Chưa rõ";
-      item.append(label, document.createTextNode(entry.title));
-      resultWeak.append(item);
-    });
-  }
-
-  resultActions.replaceChildren();
-  actions.forEach((action) => {
-    const item = document.createElement("li");
-    item.textContent = action;
-    resultActions.append(item);
-  });
-
-  copyStatus.textContent = "";
-  result.hidden = false;
-}
-
-/* Storage */
-function readHistory() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeHistory(items) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
-  } catch {
-    /* localStorage may be unavailable; the tool still works in-memory. */
-  }
-}
-
-function renderHistory() {
-  const items = readHistory();
-  if (items.length === 0) {
-    history.hidden = true;
-    historyList.replaceChildren();
-    return;
-  }
-
-  history.hidden = false;
-  historyList.replaceChildren();
-  items.forEach((item) => {
-    const row = document.createElement("li");
-    const main = document.createElement("div");
-    main.className = "history-main";
-    const name = document.createElement("span");
-    name.className = "history-name";
-    name.textContent = item.name || "Tin chưa đặt tên";
-    const meta = document.createElement("span");
-    meta.className = "history-meta";
-    meta.textContent = `${shortDate(item.createdAt)} · ${item.level}`;
-    main.append(name, meta);
-
-    const score = document.createElement("span");
-    score.className = "history-score";
-    score.textContent = `${item.score}/100`;
-    score.style.setProperty("--verdict-color", verdictFor(item.score).color);
-    row.append(main, score);
-    historyList.append(row);
+if (clearFilters) {
+  clearFilters.addEventListener("click", () => {
+    state.query = "";
+    if (searchInput) searchInput.value = "";
+    setFilter("all");
+    searchInput?.focus();
   });
 }
 
-function saveHistory(data) {
-  const items = readHistory();
-  items.unshift({
-    name: data.name,
-    score: data.score,
-    level: verdictFor(data.score).level,
-    createdAt: data.createdAt,
-  });
-  writeHistory(items);
-  renderHistory();
-}
-
-/* Form */
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearErrors();
-
-  const name = eventName.value.trim();
-  if (!name) {
-    formError.textContent = "Hãy điền tên sự kiện để phiếu có thể nhận diện.";
-    formError.hidden = false;
-    eventName.setAttribute("aria-invalid", "true");
-    eventName.setAttribute("aria-describedby", "formError");
-    eventName.focus();
-    return;
-  }
-
-  const missing = questions.filter((question) => checkedValue(question) === null);
-  if (missing.length > 0) {
-    missing.forEach(setQuestionError);
-    formError.textContent = `Còn ${missing.length} câu chưa trả lời. Hoàn thành đủ 8 câu để tạo phiếu.`;
-    formError.hidden = false;
-
-    const first = missing[0];
-    const panel = first.closest(".tab-panel");
-    const index = panels.indexOf(panel);
-    if (index >= 0) activateTab(index);
-    formError.focus({ preventScroll: true });
-    scrollToElement(formError);
-    return;
-  }
-
-  const evaluation = evaluate();
-  const data = {
-    name,
-    source: eventSource.value,
-    link: eventLink.value.trim(),
-    score: evaluation.score,
-    answered: evaluation.answered,
-    createdAt: new Date().toISOString(),
-  };
-  const actions = buildActions(evaluation.weak);
-
-  renderResult(data, evaluation.weak, actions);
-  saveHistory(data);
-  lastResult = { data, weak: evaluation.weak, actions };
-  resultTitle.focus({ preventScroll: true });
-  scrollToElement(result);
-});
-
-form.addEventListener("reset", () => {
-  window.setTimeout(() => {
-    clearErrors();
-    result.hidden = true;
-    lastResult = null;
-    copyStatus.textContent = "";
-    activateTab(0);
-    eventName.focus();
-  }, 0);
-});
-
-[eventName, eventLink, eventSource].forEach((control) => {
-  ["input", "change"].forEach((type) => {
-    control.addEventListener(type, () => {
-      eventName.removeAttribute("aria-invalid");
-      eventName.removeAttribute("aria-describedby");
-      if (!formError.hidden) clearErrors();
-      invalidateResult();
-    });
-  });
-});
-
-questions.forEach((question) => {
-  question.addEventListener("change", () => {
-    clearQuestionError(question);
-    invalidateResult();
-    const remaining = questions.filter((item) => item.classList.contains("is-missing")).length;
-    if (remaining > 0) {
-      formError.textContent = `Còn ${remaining} câu chưa trả lời. Hoàn thành đủ 8 câu để tạo phiếu.`;
-    } else if (!eventName.getAttribute("aria-invalid")) {
-      formError.hidden = true;
-    }
-  });
-});
-
-/* Examples */
-const EXAMPLES = {
-  official: {
-    name: "Workshop Git & GitHub cơ bản",
-    source: "Kênh chính thức của trường/khoa/CLB",
-    link: "https://fit.ntu.edu.vn/workshop-git",
-    answers: { q1: "1", q2: "1", q3: "1", q4: "1", q5: "1", q6: "1", q7: "1", q8: "1" },
-  },
-  suspicious: {
-    name: "Nhận học bổng 5 triệu cho sinh viên CNTT",
-    source: "Bạn bè/chuyển tiếp",
-    link: "https://bit.ly/vi-du-link-la",
-    answers: { q1: "0", q2: "0", q3: "0.4", q4: "0", q5: "0", q6: "0", q7: "0", q8: "0.4" },
-  },
-  unclear: {
-    name: "Cuộc thi ý tưởng sáng tạo 2026",
-    source: "Fanpage hoặc nhóm của CLB",
-    link: "",
-    answers: { q1: "0.4", q2: "0.4", q3: "1", q4: "0.4", q5: "1", q6: "0.4", q7: "0.4", q8: "0.4" },
-  },
-};
-
-document.querySelectorAll("[data-example]").forEach((button) => {
+/* Event details */
+document.querySelectorAll("[data-detail]").forEach((button) => {
   button.addEventListener("click", () => {
-    const example = EXAMPLES[button.dataset.example];
-    if (!example) return;
-    if (formHasAnswers() && !window.confirm("Thay thế câu trả lời hiện tại bằng ví dụ mẫu?")) {
-      return;
-    }
-
-    clearErrors();
-    result.hidden = true;
-    lastResult = null;
-    eventName.value = example.name;
-    eventSource.value = example.source;
-    eventLink.value = example.link;
-
-    Object.entries(example.answers).forEach(([name, value]) => {
-      const fieldset = document.querySelector(`[data-question="${name}"]`);
-      if (fieldset) setQuestionValue(fieldset, value);
-    });
-
-    activateTab(0);
-    eventName.focus({ preventScroll: true });
-    formError.hidden = true;
+    const card = button.closest(".event-card");
+    const detail = card?.querySelector(".event-detail");
+    if (!card || !detail) return;
+    const open = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!open));
+    button.textContent = open ? "Chi tiết" : "Thu gọn";
+    detail.hidden = open;
   });
 });
 
-/* Copy / download */
-function resultAsText() {
-  if (!lastResult) return "";
-  const { data, weak, actions } = lastResult;
-  const verdict = verdictFor(data.score);
-  const lines = [
-    "PHIẾU KIỂM CHỨNG THÔNG TIN SỰ KIỆN — NTU-EVENT",
-    "=".repeat(52),
-    `Sự kiện: ${data.name}`,
-    `Nơi thấy tin: ${data.source}`,
-    data.link ? `Link: ${data.link}` : "Link: (không có)",
-    `Thời điểm tạo: ${formatDate(data.createdAt)}`,
-    `Điểm tin cậy: ${data.score}/100 — ${verdict.level}`,
-    "",
-    "CÒN THIẾU",
-    weak.length
-      ? weak.map((item) => `- [${item.value === 0 ? "Thiếu" : "Chưa rõ"}] ${item.title}`).join("\n")
-      : "- Không có mục nào bị đánh dấu là thiếu.",
-    "",
-    "LÀM GÌ TIẾP",
-    actions.map((action, index) => `${index + 1}. ${action}`).join("\n"),
-    "",
-    "Lưu ý: Phiếu này là công cụ hỗ trợ tư duy, không phải kết luận chính thức.",
-  ];
-  return lines.join("\n");
+/* Demo banner */
+function showBanner(title, text, code) {
+  if (!demoBanner) return;
+  if (demoBannerTitle) demoBannerTitle.textContent = title;
+  if (demoBannerText) demoBannerText.textContent = text;
+  demoBanner.hidden = false;
+  demoBanner.classList.remove("is-visible");
+  requestAnimationFrame(() => demoBanner.classList.add("is-visible"));
+  if (code) {
+    const card = eventCards.find((item) => item.dataset.code === code);
+    eventCards.forEach((item) => item.classList.remove("is-highlighted"));
+    card?.classList.add("is-highlighted");
+  }
+  scrollToElement(demoBanner);
+  demoBanner.focus({ preventScroll: true });
 }
 
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
+function clearBannerHash() {
+  if (location.hash) {
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
   }
 }
 
-copyResult.addEventListener("click", async () => {
-  if (!lastResult) return;
-  const ok = await copyText(resultAsText());
-  copyStatus.textContent = ok ? "Đã sao chép phiếu." : "Không sao chép được. Hãy tải file .txt.";
-  if (ok) window.setTimeout(() => (copyStatus.textContent = ""), 2500);
+if (demoBannerClose) {
+  demoBannerClose.addEventListener("click", () => {
+    demoBanner.hidden = true;
+    eventCards.forEach((item) => item.classList.remove("is-highlighted"));
+    clearBannerHash();
+  });
+}
+
+/* QR modal */
+function demoUrl(code, kind) {
+  const url = new URL(window.location.href);
+  url.hash = `${kind}-${code}`;
+  return url.href;
+}
+
+function setKind(kind) {
+  activeKind = kind;
+  qrKindButtons.forEach((button) => {
+    const active = button.dataset.kind === kind;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  if (qrKindLabel) qrKindLabel.textContent = kind === "checkin" ? "Check-in" : "Check-out";
+}
+
+function renderQr() {
+  if (!activeCard) return;
+  const code = activeCard.dataset.code;
+  const title = activeCard.dataset.title;
+  const kindLabel = activeKind === "checkin" ? "Check-in" : "Check-out";
+  if (qrTitle) qrTitle.textContent = title;
+  if (qrMeta) {
+    qrMeta.textContent = `${kindLabel} · ${activeCard.dataset.date} · ${activeCard.dataset.location}`;
+  }
+
+  if (!qrImage) return;
+  try {
+    if (typeof qrcode !== "function") throw new Error("QR library unavailable");
+    const qr = qrcode(0, "M");
+    qr.addData(demoUrl(code, activeKind));
+    qr.make();
+    qrImage.src = qr.createDataURL(8, 16);
+    qrImage.alt = `Mã QR mẫu ${kindLabel.toLowerCase()} cho ${title}`;
+    qrImage.hidden = false;
+  } catch {
+    qrImage.removeAttribute("src");
+    qrImage.hidden = true;
+  }
+}
+
+function getFocusable() {
+  return Array.from(
+    qrDialog.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => element.offsetParent !== null);
+}
+
+function openQr(card, trigger, kind = "checkin") {
+  if (!qrModal || !card) return;
+  activeCard = card;
+  lastQrTrigger = trigger || null;
+  qrModal.hidden = false;
+  document.body.classList.add("modal-open");
+  setKind(kind);
+  renderQr();
+  requestAnimationFrame(() => qrClose?.focus());
+}
+
+function closeQr({ restoreFocus = true } = {}) {
+  if (!qrModal || qrModal.hidden) return;
+  qrModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  activeCard = null;
+  if (restoreFocus && lastQrTrigger) {
+    lastQrTrigger.focus();
+  }
+  lastQrTrigger = null;
+}
+
+document.querySelectorAll("[data-qr]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const card = button.closest(".event-card");
+    openQr(card, button, "checkin");
+  });
 });
 
-downloadResult.addEventListener("click", () => {
-  if (!lastResult) return;
-  const text = resultAsText();
-  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-  link.href = url;
-  link.download = `phieu-kiem-chung-${stamp}.txt`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  copyStatus.textContent = "Đã tải phiếu .txt.";
-  window.setTimeout(() => (copyStatus.textContent = ""), 2500);
+qrKindButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setKind(button.dataset.kind);
+    renderQr();
+  });
 });
 
-clearHistory.addEventListener("click", () => {
-  if (!window.confirm("Xóa toàn bộ lịch sử phiếu trên trình duyệt?")) return;
-  writeHistory([]);
-  renderHistory();
+qrClose?.addEventListener("click", () => closeQr());
+qrCancel?.addEventListener("click", () => closeQr());
+qrModal?.querySelectorAll("[data-close-qr]").forEach((element) => {
+  element.addEventListener("click", () => closeQr());
 });
 
-/* Init */
-activateTab(0);
-renderHistory();
+qrModal?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeQr();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const focusable = getFocusable();
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+qrSimulate?.addEventListener("click", () => {
+  if (!activeCard) return;
+  const card = activeCard;
+  const kindLabel = activeKind === "checkin" ? "check-in" : "check-out";
+  const title = card.dataset.title;
+  const text = `${card.dataset.date} · ${card.dataset.location}. Đây là thao tác mẫu, không gửi dữ liệu điểm danh thật.`;
+  history.replaceState(null, "", `#${activeKind}-${card.dataset.code}`);
+  closeQr({ restoreFocus: false });
+  showBanner(`Đã mô phỏng ${kindLabel}`, text, card.dataset.code);
+});
+
+/* Hero QR */
+function renderHeroQr() {
+  if (!heroQr) return;
+  try {
+    if (typeof qrcode !== "function") throw new Error("QR library unavailable");
+    const qr = qrcode(0, "M");
+    qr.addData(demoUrl("DEMO-GIT", "checkin"));
+    qr.make();
+    heroQr.src = qr.createDataURL(6, 12);
+    heroQr.hidden = false;
+    if (heroQrFallback) heroQrFallback.hidden = true;
+  } catch {
+    heroQr.hidden = true;
+    if (heroQrFallback) heroQrFallback.hidden = false;
+  }
+}
+
+/* QR deep link: #checkin-DEMO-CLB or #checkout-DEMO-CLB */
+function handleHash() {
+  const match = location.hash.match(/^#(checkin|checkout)-(.+)$/);
+  if (!match) return;
+  const kind = match[1];
+  const code = decodeURIComponent(match[2]);
+  const card = eventCards.find((item) => item.dataset.code === code);
+  if (!card) return;
+  const kindLabel = kind === "checkin" ? "check-in" : "check-out";
+  showBanner(
+    `QR mẫu: ${kindLabel}`,
+    `${card.dataset.title} · ${card.dataset.date} · ${card.dataset.location}. Đây là mô phỏng, không phải điểm danh thật.`,
+    code,
+  );
+}
+
+window.addEventListener("hashchange", handleHash);
+
+applyFilters();
+renderHeroQr();
+handleHash();
