@@ -9,9 +9,11 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
   process.loadEnvFile(envPath);
 }
 
+const tgcFile = path.resolve(root, process.env.TGC_FILE || '.tgc');
+
 function readTgcFile() {
   try {
-    return fs.readFileSync(path.join(root, '.tgc'), 'utf8').trim();
+    return fs.readFileSync(tgcFile, 'utf8').trim();
   } catch {
     return '';
   }
@@ -30,7 +32,12 @@ export const config = {
     process.env.LIST_URL ||
     'https://ntu.connections.vn/t/390/Bang-quan-tri-thong-tin-HDNK?tab=khonggian',
   casBase: process.env.CAS_BASE || 'https://sso.ntu.edu.vn',
+  username: String(process.env.NTU_USERNAME || '').trim(),
+  password: String(process.env.NTU_PASSWORD || ''),
   tgc: String(process.env.NTU_TGC || process.env.TGC || readTgcFile()).trim(),
+  tgcFile,
+  loginTimeoutMs: Number(process.env.LOGIN_TIMEOUT_MS || 10 * 60 * 1000),
+  loginHeadless: bool(process.env.LOGIN_HEADLESS, bool(process.env.HEADLESS, false)),
   allowedOrigins: String(process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((value) => value.trim())

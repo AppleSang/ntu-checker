@@ -15,7 +15,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -39,13 +39,34 @@ jobs:
       - name: Install Chromium
         run: npx -y playwright@1.65.2 install --with-deps chromium
 
+      # Cache chỉ chứa cookie phiên TGC, không chứa mật khẩu. Cache được GitHub
+      # mã hoá và chỉ workflow trong repo này đọc được. Mỗi run lưu một key mới,
+      # restore-keys lấy bản mới nhất để tái sử dụng phiên còn hạn.
+      - name: Restore TGC cache
+        uses: actions/cache@v4
+        with:
+          path: .tgc
+          key: ntu-tgc-${{ github.run_id }}
+          restore-keys: |
+            ntu-tgc-
+
       - name: Refresh feed
         env:
           NTU_TGC: ${{ secrets.NTU_TGC }}
+          NTU_USERNAME: ${{ secrets.NTU_USERNAME }}
+          NTU_PASSWORD: ${{ secrets.NTU_PASSWORD }}
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           HEADLESS: 'true'
+          LOGIN_HEADLESS: 'true'
           CHROME_CHANNEL: chromium
           PROFILE_DIR: .profile-ci
           NAV_TIMEOUT_MS: '60000'
-        run: npm run refresh
+          LOGIN_TIMEOUT_MS: '180000'
+        run: |
+          if [ -s .tgc ]; then
+            TGC_VALUE="$(cat .tgc)"
+            echo "::add-mask::$TGC_VALUE"
+            export NTU_TGC="$TGC_VALUE"
+          fi
+          npm run refresh

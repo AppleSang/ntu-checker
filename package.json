@@ -7,6 +7,7 @@
   "scripts": {
     "login": "node backend/scripts/login.js",
     "refresh": "node backend/scripts/refresh-feed.js",
+    "test:login": "node backend/scripts/test-login-auto.js",
     "prestart": "npm run login",
     "start": "node backend/server.js",
     "start:api": "node backend/server.js",

@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core';
 import { config } from './config.js';
+import { casLoginUrl } from './cas.js';
 import {
   initAudienceLabels,
   mapAudienceIds,
@@ -105,18 +106,6 @@ async function isLoggedIn(page) {
       }
     })
     .catch(() => false);
-}
-
-function casServiceUrl() {
-  const url = new URL(config.listUrl);
-  url.search = '';
-  url.hash = '';
-  return url.href;
-}
-
-function casLoginUrl() {
-  const base = String(config.casBase || 'https://sso.ntu.edu.vn').replace(/\/+$/, '');
-  return `${base}/cas/login?service=${encodeURIComponent(casServiceUrl())}`;
 }
 
 async function injectTgc(context) {
@@ -1152,11 +1141,11 @@ export function warmUpFeed() {
   return getFeed();
 }
 
-export async function getFeed({ force = false } = {}) {
+export async function getFeed({ force = false, ignoreThrottle = false } = {}) {
   const now = Date.now();
 
   if (force) {
-    if (now - _lastForceAt < FORCE_THROTTLE_MS) {
+    if (!ignoreThrottle && now - _lastForceAt < FORCE_THROTTLE_MS) {
       throw new FeedError(
         'RATE_LIMIT',
         'Vui lòng đợi vài giây trước khi làm mới lại.',

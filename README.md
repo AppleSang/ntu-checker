@@ -55,12 +55,23 @@ research/debug/         Script probe/debug (không cần cho chạy thật)
 
 ```powershell
 npm install
-npm run login        # mở Chrome, đăng nhập SSO một lần
+# Tự điền form CAS nếu .env có NTU_USERNAME/NTU_PASSWORD;
+# nếu không, lệnh mở Chrome để đăng nhập thủ công.
+npm run login
 npm start            # API + warm-up tại http://127.0.0.1:12345
 npm run frontend     # static frontend tại http://127.0.0.1:8080
 ```
 
-`npm run login` mở Chrome để đăng nhập, rồi ghi cookie TGC vào `.tgc` (đã gitignore) trước khi đóng trình duyệt. Không thể dựa vào `.profile/` sau khi đóng Chrome vì TGC và sID là session cookie và bị xoá. Backend tự đọc `.tgc` nếu chưa có `NTU_TGC`. Khi phiên hết hạn, chạy lại `npm run login`.
+`npm run login` ghi cookie TGC vào `.tgc` (đã gitignore) rồi đóng trình duyệt. Không thể dựa vào `.profile/` sau khi đóng Chrome vì TGC và sID là session cookie và bị xoá. Backend tự đọc `.tgc` nếu chưa có `NTU_TGC`. Khi phiên hết hạn, chạy lại `npm run login`.
+
+Để tự động đăng nhập, thêm vào `.env` (không commit):
+
+```dotenv
+NTU_USERNAME=...
+NTU_PASSWORD=...
+```
+
+Nếu tài khoản có OTP/2FA, script sẽ dừng ở bước nhập mã và chờ bạn nhập trong cửa sổ Chrome. Headless không thể nhập OTP; khi đó dùng đăng nhập thủ công rồi cập nhật `NTU_TGC`.
 
 Có thể đặt thẳng TGC vào `.env` nếu muốn:
 
@@ -73,7 +84,9 @@ Nếu đã điền `NTU_TGC` trong `.env`, mỗi lần đăng nhập lại nhớ
 
 `npm run login` chỉ in đường dẫn và độ dài, không in giá trị cookie. Dừng `npm start` trước khi chạy để tránh khoá profile. `npm run login` là bước `prestart` của `npm start`; dùng `npm run start:api` nếu muốn bỏ qua đăng nhập tự động.
 
-Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `NTU_TGC`, `QUEUE_TOKEN`, `QUEUE_ID`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
+Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `LOGIN_HEADLESS`, `LOGIN_TIMEOUT_MS`, `NTU_TGC`, `NTU_USERNAME`, `NTU_PASSWORD`, `QUEUE_TOKEN`, `QUEUE_ID`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
+
+> **Bảo mật:** không dán mật khẩu, TGC, cookie hoặc token vào chat, issue, commit hay log. `.env`, `.tgc` và `.profile*` đã nằm trong `.gitignore`.
 
 Frontend đọc API từ `frontend/site/assets/config.js`:
 
@@ -153,18 +166,35 @@ Workflow `.github/workflows/refresh-feed.yml` chạy mỗi 1 giờ và có nút 
 - Mở chính trang Vercel: frontend gọi `/api/feed` cùng origin và nhận danh sách hoạt động. Gọi `/api/feed` trực tiếp bằng trình duyệt/curl không có Origin/Referer hợp lệ sẽ bị chuyển hướng sang YouTube theo thiết kế.
 - Nếu chưa có dữ liệu, `/api/feed` trả `202 { loading: true }` và frontend tự thử lại.
 
-GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy, chỉ dựa vào `NTU_TGC`, nên không cần upload `.profile/`.
+GitHub Actions dùng profile mới `.profile-ci` mỗi lần chạy. Workflow cache file `.tgc` giữa các lần chạy và chỉ đăng nhập lại khi phiên hết hạn.
 
-### 5. Khi TGC hết hạn
+### 5. Tự động đăng nhập trên GitHub Actions
 
-TGC là session cookie của CAS. Cron 1 giờ vẫn giữ phiên ấm tương đối, nhưng TGT phía server vẫn có thể hết hạn. Khi đó:
+Thêm hai **Actions secrets** (Settings → Secrets and variables → Actions):
 
-- `/api/status` có `refresh.needsLogin: true`.
-- Log workflow báo `NO_FEED`.
+- `NTU_USERNAME`
+- `NTU_PASSWORD`
 
-Cách xử lý: chạy lại `npm run login` → cập nhật secret `NTU_TGC` từ file `.tgc`. Không cần đổi code.
+Secret `NTU_TGC` vẫn dùng được như phương án dự phòng khi cache chưa có `.tgc`. Workflow sẽ:
 
-Chưa xác định được TTL chính xác của TGT phía CAS (payload TGC bị mã hoá). TGC đã từng còn hiệu lực sau hơn 25 phút và hết sau khoảng 2 ngày; cron 1 giờ giúp giữ phiên ấm nhưng không đảm bảo tuyệt đối. Nếu workflow báo `needsLogin`, chỉ cần làm lại bước trên.
+1. Restore `.tgc` từ Actions cache (nếu có).
+2. Chạy refresh bằng TGC đó; nếu chưa có thì dùng secret `NTU_TGC`.
+3. Nếu TGC hết hạn (`NO_FEED`), tự đăng nhập CAS bằng `NTU_USERNAME`/`NTU_PASSWORD`, lưu TGC mới rồi thử lại.
+4. Lưu `.tgc` mới vào cache cho lần chạy sau.
+
+Cache chỉ chứa cookie phiên TGC (không chứa mật khẩu), được GitHub mã hoá và giới hạn trong repo. Không dán mật khẩu/TGC vào log, issue hay chat. Nếu nghi ngờ lộ, đổi mật khẩu và cập nhật lại secret.
+
+Trạng thái refresh có thêm `autoLogin` (`not-needed` / `ok` / `failed` / `skipped`), `autoLoginError` và `autoLoginFailedAt`. Sau một lần tự đăng nhập lỗi, workflow tạm nghỉ 6 giờ trước khi thử lại để tránh khoá tài khoản.
+
+Nếu tài khoản bắt buộc OTP/2FA, headless không thể nhập mã. Khi đó:
+
+- Chạy `npm run login` trên máy có cửa sổ Chrome, nhập OTP.
+- Cập nhật secret `NTU_TGC` từ file `.tgc`, hoặc để workflow dùng cache mới.
+- Có thể xoá `NTU_USERNAME`/`NTU_PASSWORD` để tắt tự đăng nhập.
+
+TGC là session cookie của CAS. Cron 1 giờ vẫn giữ phiên ấm tương đối, nhưng TGT phía server vẫn có thể hết hạn. Khi đó `/api/status` có `refresh.needsLogin: true` và log workflow báo `NO_FEED`/mã lỗi đăng nhập.
+
+Chưa xác định được TTL chính xác của TGT phía CAS (payload TGC bị mã hoá). TGC đã từng còn hiệu lực sau hơn 25 phút và hết sau khoảng 2 ngày; cron 1 giờ giúp giữ phiên ấm nhưng không đảm bảo tuyệt đối.
 
 Lưu ý: GitHub Actions có thể trễ vài phút, và workflow schedule có thể bị tạm dừng nếu repo không hoạt động lâu. Có thể bấm **Run workflow** thủ công bất cứ lúc nào.
 
