@@ -19,10 +19,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Cache Playwright Chromium
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.65.2-${{ runner.os }}
@@ -43,7 +43,7 @@ jobs:
       # mã hoá và chỉ workflow trong repo này đọc được. Mỗi run lưu một key mới,
       # restore-keys lấy bản mới nhất để tái sử dụng phiên còn hạn.
       - name: Restore TGC cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .tgc
           key: ntu-tgc-${{ github.run_id }}
