@@ -86,6 +86,7 @@ async function main() {
       if (!isAuthFailure(error)) throw error;
 
       if (!hasCredentials()) {
+        console.log('[refresh] auto-login skipped: NTU_USERNAME/NTU_PASSWORD chưa được cấu hình');
         autoLogin = 'skipped';
         throw error;
       }
@@ -145,8 +146,11 @@ async function main() {
       console.error(`[refresh] status write failed: ${writeError.message}`);
     });
     console.error(
-      `[refresh] failed code=${status.code} duration=${status.durationMs}ms: ${status.message}`,
+      `[refresh] failed code=${status.code} duration=${status.durationMs}ms autoLogin=${status.autoLogin}: ${status.message}`,
     );
+    if (status.autoLoginError) {
+      console.error(`[refresh] auto-login error: ${status.autoLoginError}`);
+    }
     process.exitCode = 1;
   } finally {
     await closeBrowser();

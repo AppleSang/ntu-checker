@@ -50,6 +50,19 @@ jobs:
           restore-keys: |
             ntu-tgc-
 
+      # Chỉ in trạng thái có/không, không in giá trị secret.
+      - name: Check secrets and commit
+        env:
+          NTU_USERNAME: ${{ secrets.NTU_USERNAME }}
+          NTU_PASSWORD: ${{ secrets.NTU_PASSWORD }}
+          NTU_TGC: ${{ secrets.NTU_TGC }}
+        run: |
+          echo "commit=$(git rev-parse --short HEAD)"
+          if [ -n "$NTU_USERNAME" ]; then echo "NTU_USERNAME=SET"; else echo "NTU_USERNAME=UNSET"; fi
+          if [ -n "$NTU_PASSWORD" ]; then echo "NTU_PASSWORD=SET"; else echo "NTU_PASSWORD=UNSET"; fi
+          if [ -n "$NTU_TGC" ]; then echo "NTU_TGC=SET"; else echo "NTU_TGC=UNSET"; fi
+          if [ -s .tgc ]; then echo "tgc_cache=PRESENT ($(wc -c < .tgc) bytes)"; else echo "tgc_cache=MISSING"; fi
+
       - name: Refresh feed
         env:
           NTU_TGC: ${{ secrets.NTU_TGC }}
