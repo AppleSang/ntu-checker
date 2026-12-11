@@ -58,7 +58,9 @@ async function readState(page) {
       const otpText = /(mã\s*otp|\botp\b|xác thực hai yếu tố|two[- ]factor|\b2fa\b)/i.test(text);
       const otp = otpField || (otpText && !password);
 
-      const strongError = ['.errors', '.alert-danger', '#msg', '.cas-error']
+      const errorPattern =
+        /(sai|không đúng|không hợp lệ|invalid|incorrect|failed|thất bại|bị khóa|locked|không tồn tại)/i;
+      const strongError = ['.errors', '.alert-danger', '.cas-error']
         .map((selector) => {
           const node = document.querySelector(selector);
           return node ? node.innerText : '';
@@ -66,16 +68,17 @@ async function readState(page) {
         .join(' ')
         .replace(/\s+/g, ' ')
         .trim();
+      const messageText = (() => {
+        const node = document.querySelector('#msg');
+        return node ? node.innerText.replace(/\s+/g, ' ').trim() : '';
+      })();
+      const messageError = errorPattern.test(messageText) ? messageText : '';
       const statusText = (() => {
         const node = document.querySelector('.status');
         return node ? node.innerText.replace(/\s+/g, ' ').trim() : '';
       })();
-      const statusError = /(sai|không đúng|không hợp lệ|invalid|incorrect|failed|thất bại|bị khóa|locked|không tồn tại)/i.test(
-        statusText,
-      )
-        ? statusText
-        : '';
-      const errorText = strongError || statusError;
+      const statusError = errorPattern.test(statusText) ? statusText : '';
+      const errorText = strongError || messageError || statusError;
 
       return {
         loggedIn,
