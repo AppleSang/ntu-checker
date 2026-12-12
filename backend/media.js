@@ -5,6 +5,11 @@ import crypto from 'node:crypto';
 const THUMB_MAX_BYTES = 12 * 1024 * 1024;
 const THUMB_TIMEOUT_MS = 15000;
 const THUMB_REFERER = 'https://ntu.connections.vn/';
+const THUMB_CACHE_CONTROL =
+  'public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable';
+const THUMB_FALLBACK_CACHE_CONTROL =
+  'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
+const THUMB_REDIRECT_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 
 export function sniffImageType(buffer) {
   if (
@@ -109,14 +114,14 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
           res.writeHead(200, {
             'content-type': 'image/webp',
             'content-length': data.length,
-            'cache-control': 'private, max-age=3600',
+            'cache-control': THUMB_FALLBACK_CACHE_CONTROL,
           });
           res.end(data);
           return;
         } catch {}
       }
       if (fallbackUrl) {
-        res.writeHead(302, { location: fallbackUrl, 'cache-control': 'private, max-age=300' });
+        res.writeHead(302, { location: fallbackUrl, 'cache-control': THUMB_REDIRECT_CACHE_CONTROL });
         res.end();
         return;
       }
@@ -137,7 +142,7 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
         res.writeHead(200, {
           'content-type': sniffImageType(cached) || 'image/webp',
           'content-length': cached.length,
-          'cache-control': 'private, max-age=31536000, immutable',
+          'cache-control': THUMB_CACHE_CONTROL,
         });
         res.end(cached);
         return;
@@ -160,7 +165,7 @@ export function createThumbServer({ cacheDir = null, fallbackFile = null, fallba
     res.writeHead(200, {
       'content-type': fetched.type,
       'content-length': fetched.buffer.length,
-      'cache-control': 'private, max-age=31536000, immutable',
+      'cache-control': THUMB_CACHE_CONTROL,
     });
     res.end(fetched.buffer);
   };

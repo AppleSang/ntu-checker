@@ -1352,6 +1352,18 @@ async function refreshQueue() {
 
 const isActivities = Boolean(grid);
 
+function syncFeedCardSize() {
+  if (!feed || !isActivities) return;
+  if (!window.matchMedia('(max-width: 640px)').matches) {
+    feed.style.removeProperty('--feed-card-min');
+    return;
+  }
+  const styles = getComputedStyle(feed);
+  const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+  const available = Math.max(0, feed.clientHeight - padding);
+  if (available > 0) feed.style.setProperty('--feed-card-min', Math.round(available) + 'px');
+}
+
 if (grid) {
   grid.addEventListener('click', (event) => {
     const tile = event.target.closest('[data-qr-link]');
@@ -1450,6 +1462,11 @@ if (uiWarningConfirm) {
 
 initNavIndicator();
 loadContent();
+syncFeedCardSize();
+window.addEventListener('resize', syncFeedCardSize);
+if (isActivities && feed && window.ResizeObserver) {
+  new ResizeObserver(syncFeedCardSize).observe(feed);
+}
 if (isActivities) {
   stopLoadingTips = initLoadingTips();
   renderSkeleton();

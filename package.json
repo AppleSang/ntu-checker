@@ -10,13 +10,13 @@
     "build:botid": "node backend/scripts/build-botid-client.js",
     "test:login": "node backend/scripts/test-login-auto.js",
     "test:botid": "node backend/scripts/test-botid-guard.js",
+    "test:thumb": "node backend/scripts/test-thumb-cache.js",
     "prestart": "npm run login",
     "start": "node backend/server.js",
     "start:api": "node backend/server.js",
     "frontend": "node backend/scripts/serve-frontend.js"
   },
   "dependencies": {
-    "@vercel/speed-insights": "^2.1.1",
     "botid": "^1.5.15",
     "playwright-core": "^1.65.2"
   },
