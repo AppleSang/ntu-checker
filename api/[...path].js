@@ -5,8 +5,8 @@ import { findEventByCode, normalizeEventCode } from '../backend/event-code.js';
 import { createThumbServer, withThumbProxy } from '../backend/media.js';
 import { checkBotId } from 'botid/server';
 
-const YOUTUBE_URL = 'https://www.youtube.com/watch?v=mE22IOUbBCc';
 const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
+const YOUTUBE_URL = API_NOT_FOUND_URL;
 const KNOWN_API_ROUTES = new Set([
   '/api/feed',
   '/api/event',

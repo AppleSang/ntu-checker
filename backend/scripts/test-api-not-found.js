@@ -52,4 +52,23 @@ for (const path of ['/api', '/api/', '/api/khong-ton-tai']) {
   assert.equal(res.headers['cache-control'], 'no-store');
 }
 
-console.log('PASS: API không tồn tại redirect về YouTube, kể cả khi mở trực tiếp trên trình duyệt.');
+for (const path of [
+  '/api/status',
+  '/api/health',
+  '/api/feed',
+  '/api/event?code=bad',
+  '/api/queue',
+]) {
+  const res = await run(path);
+  assert.equal(res.statusCode, 302, `${path} mở trực tiếp phải redirect 302`);
+  assert.equal(
+    res.headers.location,
+    NOT_FOUND_URL,
+    `${path} mở trực tiếp phải redirect cùng video`,
+  );
+  assert.equal(res.headers['cache-control'], 'no-store');
+}
+
+console.log(
+  'PASS: API không tồn tại và API mở trực tiếp đều redirect về cùng video; gọi từ web vẫn trả JSON.',
+);
