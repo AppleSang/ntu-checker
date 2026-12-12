@@ -235,7 +235,8 @@ Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, b
 ## Trang 404
 
 - Request tới đường dẫn tĩnh không tồn tại sẽ nhận `404.html`; trang này tự chuyển về `/` bằng meta refresh và JavaScript.
-- API không tồn tại vẫn trả JSON `404` với mã `NOT_FOUND`, không redirect, để client xử lý đúng.
+- Request GET tới `/api`, `/api/` hoặc một API path không tồn tại sẽ redirect `302` về `https://youtube.com/watch?v=cE0wfjsybIQ`.
+- Các API hợp lệ như `/api/event` vẫn trả JSON `404` khi mã sự kiện không tồn tại, để client xử lý đúng.
 - `backend/scripts/serve-frontend.js` cũng trả `404.html` khi chạy local để hành vi giống Vercel.
 
 ## BotID

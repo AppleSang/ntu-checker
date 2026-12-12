@@ -19,6 +19,15 @@ import { findEventByCode, normalizeEventCode } from './event-code.js';
 import { createThumbServer, withThumbProxy } from './media.js';
 
 const YOUTUBE_URL = 'https://www.youtube.com/watch?v=mE22IOUbBCc';
+const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
+const KNOWN_API_ROUTES = new Set([
+  '/api/feed',
+  '/api/event',
+  '/api/queue',
+  '/api/status',
+  '/api/health',
+  '/api/thumb',
+]);
 const ALLOWED_API_ORIGINS = new Set(
   [
     'https://applesang.github.io',
@@ -89,7 +98,7 @@ function isAllowedRequest(req, host) {
 }
 
 function isApiRequest(pathname) {
-  return pathname.startsWith('/api/');
+  return pathname === '/api' || pathname.startsWith('/api/');
 }
 
 function applyCors(req, res) {
@@ -185,6 +194,15 @@ const server = http.createServer(async (req, res) => {
       `[http] ${req.method} ${url.pathname} ${res.statusCode} ${Date.now() - startedAt}ms origin=${origin}`,
     );
   });
+
+  if (
+    isApiRequest(url.pathname) &&
+    req.method === 'GET' &&
+    !KNOWN_API_ROUTES.has(url.pathname)
+  ) {
+    sendRedirect(res, API_NOT_FOUND_URL);
+    return;
+  }
 
   if (isApiRequest(url.pathname) && !isAllowedRequest(req, req.headers.host)) {
     sendRedirect(res, YOUTUBE_URL);
@@ -291,7 +309,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    sendJson(res, 404, { error: 'Not found', code: 'NOT_FOUND' });
+    sendRedirect(res, API_NOT_FOUND_URL);
   } catch (error) {
     if (error instanceof FeedError) {
       sendJson(res, error.status, { error: error.message, code: error.code });

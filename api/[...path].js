@@ -6,6 +6,15 @@ import { createThumbServer, withThumbProxy } from '../backend/media.js';
 import { checkBotId } from 'botid/server';
 
 const YOUTUBE_URL = 'https://www.youtube.com/watch?v=mE22IOUbBCc';
+const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
+const KNOWN_API_ROUTES = new Set([
+  '/api/feed',
+  '/api/event',
+  '/api/queue',
+  '/api/status',
+  '/api/health',
+  '/api/thumb',
+]);
 const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue']);
 const ALLOWED_API_ORIGINS = new Set(
   [
@@ -76,7 +85,7 @@ function isAllowedRequest(req, host) {
 }
 
 function isApiRequest(pathname) {
-  return pathname.startsWith('/api/');
+  return pathname === '/api' || pathname.startsWith('/api/');
 }
 
 function applyCors(req, res) {
@@ -140,6 +149,15 @@ export default async function handler(req, res) {
       `[api] ${req.method} ${url.pathname} ${res.statusCode} ${Date.now() - startedAt}ms origin=${origin}`,
     );
   });
+
+  if (
+    isApiRequest(url.pathname) &&
+    req.method === 'GET' &&
+    !KNOWN_API_ROUTES.has(url.pathname)
+  ) {
+    sendRedirect(res, API_NOT_FOUND_URL);
+    return;
+  }
 
   if (isApiRequest(url.pathname) && !isAllowedRequest(req, host)) {
     sendRedirect(res, YOUTUBE_URL);
@@ -249,7 +267,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    sendJson(res, 404, { error: 'Not found', code: 'NOT_FOUND' });
+    sendRedirect(res, API_NOT_FOUND_URL);
   } catch (error) {
     console.error(error);
     sendJson(res, 500, { error: 'Lỗi máy chủ', code: 'INTERNAL' });
