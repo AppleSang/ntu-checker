@@ -16,6 +16,7 @@
     "frontend": "node backend/scripts/serve-frontend.js"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "botid": "^1.5.15",
     "playwright-core": "^1.65.2"
   },
