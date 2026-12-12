@@ -34,8 +34,18 @@ async function serve(res, urlPath) {
     });
     res.end(data);
   } catch {
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('Not found');
+    try {
+      const fallback = await fs.readFile(path.join(root, '404.html'));
+      res.writeHead(404, {
+        'content-type': 'text/html; charset=utf-8',
+        'content-length': fallback.length,
+        'cache-control': 'no-cache',
+      });
+      res.end(fallback);
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+    }
   }
 }
 

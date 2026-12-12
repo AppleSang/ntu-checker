@@ -225,12 +225,18 @@ Các API `/api/*` chỉ cho phép các origin sau:
 
 Request từ origin khác, hoặc mở trực tiếp API trên thanh địa chỉ, sẽ nhận `302` chuyển sang `https://www.youtube.com/watch?v=mE22IOUbBCc`. Web UI vẫn giữ nguyên và chỉ hiện lỗi nếu API không cho phép, không bị chuyển hướng.
 
-Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
+Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy. Log join/leave thành công ở mức `warning`; lỗi join/leave hoặc poll ở mức `error`.
 
 ## Cache ảnh
 
 - `GET /api/thumb` cache ảnh đã tải trên đĩa (nếu có) và trả `Cache-Control: public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable` để Vercel CDN cache. Ảnh fallback dùng cache ngắn hơn để không giữ ảnh lỗi quá lâu.
 - Vercel Web Analytics và Speed Insights đã được bỏ khỏi HTML để không còn request `/_vercel/*` dưới Attack Mode. Nếu bật lại, checker/curl có thể nhận `429` challenge; trình duyệt thật vẫn qua được.
+
+## Trang 404
+
+- Request tới đường dẫn tĩnh không tồn tại sẽ nhận `404.html`; trang này tự chuyển về `/` bằng meta refresh và JavaScript.
+- API không tồn tại vẫn trả JSON `404` với mã `NOT_FOUND`, không redirect, để client xử lý đúng.
+- `backend/scripts/serve-frontend.js` cũng trả `404.html` khi chạy local để hành vi giống Vercel.
 
 ## BotID
 

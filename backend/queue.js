@@ -13,7 +13,11 @@ let _inflight = null;
 let _pendingQid = null;
 let _disabledLogged = false;
 
-function debug(...args) {
+function warn(...args) {
+  console.warn('[queue]', ...args);
+}
+
+function error(...args) {
   console.error('[queue]', ...args);
 }
 
@@ -74,7 +78,7 @@ export async function refreshQueue() {
   if (!isConfigured()) {
     if (!_disabledLogged) {
       _disabledLogged = true;
-      debug('disabled (thiếu QUEUE_TOKEN hoặc QUEUE_ID)');
+      warn('disabled (thiếu QUEUE_TOKEN hoặc QUEUE_ID)');
     }
     return _status;
   }
@@ -88,11 +92,11 @@ export async function refreshQueue() {
           const queue = await leaveQueue(_pendingQid);
           _pendingQid = null;
           _status = { ok: true, hidden: false, queue, updatedAt: Date.now() };
-          debug(`leave-retry ${Date.now() - startedAt}ms queue=${queue}`);
+          warn(`leave-retry ${Date.now() - startedAt}ms queue=${queue}`);
           return _status;
         } catch (error) {
           _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
-          debug(`leave-retry failed: ${error.message}`);
+          error(`leave-retry failed: ${error.message}`);
           return _status;
         }
       }
@@ -104,21 +108,21 @@ export async function refreshQueue() {
       const qid = joined.qID;
       if (!qid) throw new Error('join không trả qID');
       _pendingQid = qid;
-      debug(`join ${Date.now() - startedAt}ms qID=${qid} queue=${joined.queue || '?'}`);
+      warn(`join ${Date.now() - startedAt}ms qID=${qid} queue=${joined.queue || '?'}`);
 
       try {
         const queue = await leaveQueue(qid);
         _pendingQid = null;
         _status = { ok: true, hidden: false, queue, updatedAt: Date.now() };
-        debug(`leave ${Date.now() - startedAt}ms queue=${queue}`);
+        warn(`leave ${Date.now() - startedAt}ms queue=${queue}`);
       } catch (error) {
         _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
-        debug(`leave failed: ${error.message} (sẽ thử lại)`);
+        error(`leave failed: ${error.message} (sẽ thử lại)`);
       }
       return _status;
     } catch (error) {
       _status = { ok: false, hidden: true, queue: null, updatedAt: Date.now() };
-      debug(`poll failed ${Date.now() - startedAt}ms: ${error.message}`);
+      error(`poll failed ${Date.now() - startedAt}ms: ${error.message}`);
       return _status;
     } finally {
       _inflight = null;
@@ -141,7 +145,7 @@ export async function stopQueue() {
       await leaveQueue(_pendingQid);
       _pendingQid = null;
     } catch (error) {
-      debug(`shutdown leave failed: ${error.message}`);
+      error(`shutdown leave failed: ${error.message}`);
     }
   }
 }
