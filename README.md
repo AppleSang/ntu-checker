@@ -209,9 +209,9 @@ Cloudflare chỉ làm DNS; website vẫn chạy trên Vercel.
 
 ## API
 
-- `GET /api/feed` — feed đã scrape; `202` nếu chưa có.
+- `GET /api/feed` — feed đã scrape; `202` nếu chưa có. Được bảo vệ bởi BotID.
 - `GET /api/event?code=...` — tên sự kiện từ code QR.
-- `GET /api/queue` — join/leave hàng chờ một lượt.
+- `GET /api/queue` — join/leave hàng chờ một lượt. Được bảo vệ bởi BotID.
 - `GET /api/status`, `GET /api/health` — trạng thái feed/store/queue.
 - `GET /api/thumb?src=...` — proxy ảnh connections.vn.
 
@@ -226,6 +226,38 @@ Các API `/api/*` chỉ cho phép các origin sau:
 Request từ origin khác, hoặc mở trực tiếp API trên thanh địa chỉ, sẽ nhận `302` chuyển sang `https://www.youtube.com/watch?v=mE22IOUbBCc`. Web UI vẫn giữ nguyên và chỉ hiện lỗi nếu API không cho phép, không bị chuyển hướng.
 
 Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
+
+## BotID
+
+Hai route đọc dữ liệu quan trọng được bảo vệ bằng **Vercel BotID**:
+
+- `GET /api/feed`
+- `GET /api/queue`
+
+Cách hoạt động:
+
+- Client: `frontend/site/assets/botid-client.js` là bản bundle của `botid/client/core`; `frontend/site/assets/botid-init.js` khởi tạo trước `app.js` và đăng ký hai route trên.
+- Server: `api/[...path].js` gọi `checkBotId()` trước khi xử lý hai route này. Bot bị trả `403` với mã `BOT_DETECTED`; nếu không xác minh được, API trả `503` với mã `BOTID_UNAVAILABLE`.
+- Local: `botid-init.js` bỏ qua vì API chạy khác origin; server tự bypass bằng `developmentOptions` để không cần OIDC khi phát triển.
+- GitHub Pages: BotID chỉ gắn header cho request cùng origin, nên bản GitHub Pages gọi API cross-origin sẽ không có header. Footer hàng chờ có thể bị ẩn; bản chính trên Vercel vẫn được bảo vệ.
+- Vercel cấp `VERCEL_OIDC_TOKEN` cho Functions. Không cần thêm token này vào `.env` hay GitHub Secrets. Nếu project tắt OIDC, bật lại trong Project Settings.
+- Không cần rewrite BotID trong `vercel.json`; Vercel tự định tuyến challenge.
+- Nếu dùng **Deep Analysis** (Pro/Enterprise), bật trong Vercel → Project → Firewall → Rules, sau đó thêm `advancedOptions: { checkLevel: 'deepAnalysis' }` cho cả client và server.
+
+Cập nhật client bundle sau khi nâng cấp package:
+
+```bash
+npm run build:botid
+```
+
+Kiểm tra guard mà không cần gọi Vercel:
+
+```bash
+npm run test:botid
+# PASS: BotID chặn bot, cho người thật qua và bỏ qua khi chạy local.
+```
+
+Nếu `/api/feed` trả `503 BOTID_UNAVAILABLE`, kiểm tra OIDC của project và log `[botid] verification failed` trong Vercel Functions.
 
 ## Màn hình tải
 

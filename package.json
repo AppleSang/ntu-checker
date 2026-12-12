@@ -7,13 +7,16 @@
   "scripts": {
     "login": "node backend/scripts/login.js",
     "refresh": "node backend/scripts/refresh-feed.js",
+    "build:botid": "node backend/scripts/build-botid-client.js",
     "test:login": "node backend/scripts/test-login-auto.js",
+    "test:botid": "node backend/scripts/test-botid-guard.js",
     "prestart": "npm run login",
     "start": "node backend/server.js",
     "start:api": "node backend/server.js",
     "frontend": "node backend/scripts/serve-frontend.js"
   },
   "dependencies": {
+    "botid": "^1.5.15",
     "playwright-core": "^1.65.2"
   },
   "engines": {

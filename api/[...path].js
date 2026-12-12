@@ -3,8 +3,10 @@ import { isStoreConfigured, readFeed, readStatus } from '../backend/store.js';
 import { getQueueStatus, refreshQueue } from '../backend/queue.js';
 import { findEventByCode, normalizeEventCode } from '../backend/event-code.js';
 import { createThumbServer, withThumbProxy } from '../backend/media.js';
+import { checkBotId } from 'botid/server';
 
 const YOUTUBE_URL = 'https://www.youtube.com/watch?v=mE22IOUbBCc';
+const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue']);
 const ALLOWED_API_ORIGINS = new Set(
   [
     'https://applesang.github.io',
@@ -109,6 +111,24 @@ function sendRedirect(res, location) {
   res.end();
 }
 
+async function verifyBotId(req) {
+  try {
+    const result = await checkBotId({
+      developmentOptions: {
+        bypass: 'HUMAN',
+        isDevelopment: !process.env.VERCEL,
+      },
+      advancedOptions: {
+        headers: req.headers,
+      },
+    });
+    return { ok: true, ...result };
+  } catch (error) {
+    console.error('[botid] verification failed:', error.message);
+    return { ok: false };
+  }
+}
+
 export default async function handler(req, res) {
   const startedAt = Date.now();
   const host = hostOf(req);
@@ -131,6 +151,26 @@ export default async function handler(req, res) {
     res.writeHead(204);
     res.end();
     return;
+  }
+
+  if (BOTID_PROTECTED_ROUTES.has(url.pathname) && req.method === 'GET') {
+    const verification = await verifyBotId(req);
+    if (!verification.ok) {
+      sendJson(res, 503, {
+        ok: false,
+        error: 'Không xác minh được BotID',
+        code: 'BOTID_UNAVAILABLE',
+      });
+      return;
+    }
+    if (verification.isBot) {
+      sendJson(res, 403, {
+        ok: false,
+        error: 'Truy cập bị từ chối',
+        code: 'BOT_DETECTED',
+      });
+      return;
+    }
   }
 
   try {
