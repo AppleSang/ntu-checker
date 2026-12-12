@@ -227,11 +227,10 @@ Request từ origin khác, hoặc mở trực tiếp API trên thanh địa ch�
 
 Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, backend mới join rồi leave đúng một lượt; nhiều request trùng lúc sẽ dùng chung một lượt đang chạy.
 
-## Cache ảnh và analytics
+## Cache ảnh
 
 - `GET /api/thumb` cache ảnh đã tải trên đĩa (nếu có) và trả `Cache-Control: public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable` để Vercel CDN cache. Ảnh fallback dùng cache ngắn hơn để không giữ ảnh lỗi quá lâu.
-- Web Analytics và Speed Insights dùng script first-party `/_vercel/insights/script.js` và `/_vercel/speed-insights/script.js`; bản HTML không cần cài package `@vercel/analytics` hoặc `@vercel/speed-insights`.
-- Nếu `curl`/checker thấy `429` kèm `X-Vercel-Mitigated: challenge` ở các script này, đó là Vercel Firewall/Attack Challenge Mode, không phải lỗi trang. Trình duyệt thật tự giải challenge; có thể tắt Attack Mode hoặc thêm WAF bypass cho `/_vercel/*` trong dashboard nếu cần checker/curl đọc được.
+- Vercel Web Analytics và Speed Insights đã được bỏ khỏi HTML để không còn request `/_vercel/*` dưới Attack Mode. Nếu bật lại, checker/curl có thể nhận `429` challenge; trình duyệt thật vẫn qua được.
 
 ## BotID
 

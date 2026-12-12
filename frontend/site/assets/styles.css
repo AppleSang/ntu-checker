@@ -490,7 +490,7 @@
   }
   .footer-updated[hidden] { display: none; }
   .footer .fish { font-size: 13px; line-height: 1; vertical-align: -1px; }
-  @media (max-width: 640px) {
+  @media (max-width: 980px) {
     .footer-updated { display: none; }
   }
 
@@ -1577,6 +1577,22 @@
     .topbar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 9px; }
     .brand { grid-column: 1; grid-row: 1; }
     .actions { grid-column: 2; grid-row: 1; justify-self: end; }
+    .refresh { display: none; }
+    .feed {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scrollbar-gutter: auto;
+    }
+    .feed::-webkit-scrollbar { display: none; }
+    .qr-dialog,
+    .detail-dialog,
+    .participant-list {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .qr-dialog::-webkit-scrollbar,
+    .detail-dialog::-webkit-scrollbar,
+    .participant-list::-webkit-scrollbar { display: none; }
     .topnav {
       display: grid;
       grid-column: 1 / -1;
@@ -1602,7 +1618,6 @@
     .nav-link { min-height: 32px; padding: 0 4px; font-size: 11.5px; }
     .actions { grid-column: 2; grid-row: 1; flex-wrap: nowrap; justify-content: flex-end; gap: 0; padding-left: 0; }
     .ui-toggle { min-height: 34px; padding: 0 9px 0 7px; gap: 6px; font-size: 11px; }
-    .refresh { display: none; }
     .feed { padding: 2px 2px 30px; }
     body[data-page="activities"] .feed { scroll-snap-type: y mandatory; }
     body[data-page="activities"] .card {
