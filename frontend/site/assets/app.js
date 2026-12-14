@@ -46,6 +46,8 @@ const qrModalLink = document.getElementById('qrModalLink');
 const qrModalTitle = document.getElementById('qrModalTitle');
 const qrModalKind = document.getElementById('qrModalKind');
 const qrModalDot = document.getElementById('qrModalDot');
+const qrFrame = document.getElementById('qrFrame');
+const qrHint = document.getElementById('qrHint');
 const qrClose = document.getElementById('qrClose');
 const detailModal = document.getElementById('detailModal');
 const detailDialog = document.querySelector('#detailModal .detail-dialog');
@@ -73,11 +75,16 @@ const STATUS_LABEL = { live: 'Đang diễn ra', upcoming: 'Sắp diễn ra', end
 const QR_LABEL = { checkin: 'Check-in', checkout: 'Check-out' };
 const QR_COLORS = { checkin: '#15803d', checkout: '#c0261c', donate: '#1d1d1f' };
 const QR_QUIET_MODULES = 4;
+const QR_REDIRECT_HOLD_MS = 5000;
+const QR_HINT_DIRECT = 'Quét mã bằng Zalo hoặc Camera. Nhấn giữ mã 5 giây để dùng mã chuyển tiếp.';
+const QR_HINT_REDIRECT = 'Đang dùng mã chuyển tiếp. Đóng và mở lại để quay về mã trực tiếp.';
 const DONATE_QR = '00020101021138560010A0000007270126000697040301120501608008250208QRIBFTTA5303704540105802VN62260822Ung ho du an NTU_Event6304BC06';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const recentToasts = new Map();
 let lastFocus = null;
 let modalTimer = null;
+let qrHoldTimer = null;
+let qrHoldPointerId = null;
 let leaderboardRequest = 0;
 let leaderboardDonors = [];
 let leaderboardLoading = false;
@@ -144,6 +151,12 @@ function redirectUrlFor(code) {
   const url = new URL('redirect.html', location.href);
   url.searchParams.set('code', code);
   return url.href;
+}
+
+function qrLinksFor(value) {
+  const redirect = redirectUrlFor(redirectCodeFor(value));
+  const direct = safeUrl(value) || redirect;
+  return { direct, redirect };
 }
 
 function initNavIndicator() {
@@ -980,10 +993,10 @@ function renderDetail(item) {
     actions.push('<a class="detail-action primary" href="' + esc(url) + '" target="_blank" rel="noopener">Xem trên cổng trường' + icon('external') + '</a>');
   }
   [['checkin', 'Mã QR Check-in', detail.checkinUrl], ['checkout', 'Mã QR Check-out', detail.checkoutUrl]].forEach(([kind, label, rawLink]) => {
-    const link = redirectUrlFor(redirectCodeFor(rawLink));
-    if (!link) return;
+    const links = qrLinksFor(rawLink);
+    if (!links.direct) return;
     actions.push(
-      '<button class="detail-action" type="button" data-detail-qr="' + esc(link) + '" data-detail-qr-kind="' + kind + '">' +
+      '<button class="detail-action" type="button" data-detail-qr="' + esc(links.direct) + '" data-detail-qr-redirect="' + esc(links.redirect) + '" data-detail-qr-kind="' + kind + '">' +
         icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut', 'qr-action-icon') + label +
       '</button>'
     );
@@ -1084,11 +1097,11 @@ function cardHtml(item, index) {
 
   const qrTiles = [];
   [['checkin', detail.checkinUrl], ['checkout', detail.checkoutUrl]].forEach(([kind, rawLink]) => {
-    const link = redirectUrlFor(redirectCodeFor(rawLink));
-    if (!link) return;
+    const links = qrLinksFor(rawLink);
+    if (!links.direct) return;
     qrTiles.push(
-      '<button class="qr-tile" type="button" style="--q:' + qrTiles.length + '" data-kind="' + kind + '" data-qr-link="' + esc(link) + '" data-qr-kind="' + kind + '" data-qr-title="' + esc(item.title || '') + '" aria-label="Mở mã QR ' + QR_LABEL[kind] + '">' +
-        '<img data-qr-src="' + esc(link) + '" data-qr-kind="' + kind + '" width="208" height="208" alt="" />' +
+      '<button class="qr-tile" type="button" style="--q:' + qrTiles.length + '" data-kind="' + kind + '" data-qr-link="' + esc(links.direct) + '" data-qr-redirect="' + esc(links.redirect) + '" data-qr-kind="' + kind + '" data-qr-title="' + esc(item.title || '') + '" aria-label="Mở mã QR ' + QR_LABEL[kind] + '">' +
+        '<img data-qr-src="' + esc(links.direct) + '" data-qr-kind="' + kind + '" width="208" height="208" alt="" />' +
         '<span class="qr-copy"><strong><span class="qr-icon">' + icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut') + '</span>' + QR_LABEL[kind] + '</strong><span>Nhấn để phóng to</span></span>' +
       '</button>'
     );
@@ -1182,35 +1195,106 @@ function generateQRs() {
   });
 }
 
-function openQr(link, kind, title) {
-  if (!link) return;
+function clearQrHold(pointerId) {
+  clearTimeout(qrHoldTimer);
+  qrHoldTimer = null;
+  if (qrFrame) {
+    qrFrame.classList.remove('is-charging');
+    if (pointerId != null && qrFrame.hasPointerCapture && qrFrame.hasPointerCapture(pointerId)) {
+      qrFrame.releasePointerCapture(pointerId);
+    }
+  }
+  qrHoldPointerId = null;
+}
+
+function activateQrRedirect() {
+  if (!qrModal || !qrFrame || qrModal.hidden || qrModal.dataset.mode === 'redirect') return;
+  const redirect = qrModal.dataset.redirectLink || '';
+  if (!redirect) {
+    clearQrHold();
+    return;
+  }
+  const kind = qrModal.dataset.kind || 'checkin';
+  try {
+    qrModalImg.src = qrDataUrl(redirect, kind, 12, QR_QUIET_MODULES);
+  } catch {
+    toast('Không tạo được mã QR chuyển tiếp.', 'error');
+    clearQrHold();
+    return;
+  }
+  qrModal.dataset.mode = 'redirect';
+  qrModalLink.href = redirect;
+  qrFrame.setAttribute('aria-pressed', 'true');
+  qrHint.textContent = QR_HINT_REDIRECT;
+  clearQrHold();
+}
+
+function startQrHold(event) {
+  if (!qrFrame || !qrModal || qrModal.hidden || qrModal.dataset.mode === 'redirect') return;
+  if (event && event.type === 'pointerdown') {
+    if (event.button !== 0 || event.isPrimary === false) return;
+    event.preventDefault();
+    qrHoldPointerId = event.pointerId;
+    try {
+      qrFrame.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is not available in every browser.
+    }
+  }
+  if (qrHoldTimer) return;
+  qrFrame.classList.remove('is-charging');
+  void qrFrame.offsetWidth;
+  qrFrame.classList.add('is-charging');
+  qrHoldTimer = setTimeout(() => {
+    qrHoldTimer = null;
+    activateQrRedirect();
+  }, QR_REDIRECT_HOLD_MS);
+}
+
+function endQrHold(event) {
+  if (event && qrHoldPointerId != null && event.pointerId !== qrHoldPointerId) return;
+  clearQrHold(event && event.pointerId);
+}
+
+function openQr(link, kind, title, redirectLink) {
+  if (!link || !qrModal || !qrFrame) return;
+  const redirect = redirectLink || redirectUrlFor(redirectCodeFor(link));
+  const direct = safeUrl(link) || redirect;
+  if (!direct) return;
   const label = QR_LABEL[kind] || 'QR';
   let dataUrl;
   try {
-    dataUrl = qrDataUrl(link, kind, 12, QR_QUIET_MODULES);
+    dataUrl = qrDataUrl(direct, kind, 12, QR_QUIET_MODULES);
   } catch {
     toast('Không tạo được mã QR cho hoạt động này.', 'error');
     return;
   }
 
+  clearQrHold();
   const wasOpen = !qrModal.hidden;
   clearTimeout(modalTimer);
   modalTimer = null;
   qrModal.classList.remove('is-closing');
   if (!wasOpen) lastFocus = document.activeElement;
   qrModal.dataset.kind = kind || '';
+  qrModal.dataset.mode = 'direct';
+  qrModal.dataset.directLink = direct;
+  qrModal.dataset.redirectLink = redirect;
+  qrFrame.setAttribute('aria-pressed', 'false');
+  qrHint.textContent = QR_HINT_DIRECT;
   qrModalImg.src = dataUrl;
   qrModalImg.alt = 'Mã QR ' + label;
   qrModalTitle.textContent = title || ('Mã ' + label);
   qrModalKind.textContent = label;
   qrModalDot.className = 'dot';
-  qrModalLink.href = link;
+  qrModalLink.href = direct;
   qrModal.hidden = false;
   requestAnimationFrame(() => qrClose.focus());
 }
 
 function closeQr() {
   if (qrModal.hidden || qrModal.classList.contains('is-closing')) return;
+  clearQrHold();
   qrModal.classList.add('is-closing');
   clearTimeout(modalTimer);
   modalTimer = setTimeout(() => {
@@ -1218,9 +1302,13 @@ function closeQr() {
     qrModal.classList.remove('is-closing');
     qrModalImg.removeAttribute('src');
     delete qrModal.dataset.kind;
-    modalTimer = null;
+    delete qrModal.dataset.mode;
+    delete qrModal.dataset.directLink;
+    delete qrModal.dataset.redirectLink;
+    qrHint.textContent = QR_HINT_DIRECT;
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
     lastFocus = null;
+    modalTimer = null;
   }, reducedMotion.matches ? 0 : 180);
 }
 
@@ -1368,7 +1456,7 @@ if (grid) {
   grid.addEventListener('click', (event) => {
     const tile = event.target.closest('[data-qr-link]');
     if (tile) {
-      openQr(tile.getAttribute('data-qr-link'), tile.getAttribute('data-qr-kind'), tile.getAttribute('data-qr-title'));
+      openQr(tile.getAttribute('data-qr-link'), tile.getAttribute('data-qr-kind'), tile.getAttribute('data-qr-title'), tile.getAttribute('data-qr-redirect'));
       return;
     }
     const toggle = event.target.closest('.participant-toggle');
@@ -1415,7 +1503,7 @@ if (detailModal) {
       return;
     }
     const qr = event.target.closest('[data-detail-qr]');
-    if (qr) openQr(qr.getAttribute('data-detail-qr'), qr.getAttribute('data-detail-qr-kind'), detailItem ? detailItem.title : '');
+    if (qr) openQr(qr.getAttribute('data-detail-qr'), qr.getAttribute('data-detail-qr-kind'), detailItem ? detailItem.title : '', qr.getAttribute('data-detail-qr-redirect'));
   });
 }
 
@@ -1431,6 +1519,23 @@ if (qrClose && qrModal) {
   qrModal.addEventListener('click', (event) => {
     if (event.target.hasAttribute('data-close-modal')) closeQr();
   });
+}
+if (qrFrame && qrModal) {
+  qrFrame.addEventListener('pointerdown', startQrHold);
+  qrFrame.addEventListener('pointerup', endQrHold);
+  qrFrame.addEventListener('pointercancel', endQrHold);
+  qrFrame.addEventListener('lostpointercapture', endQrHold);
+  qrFrame.addEventListener('keydown', (event) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (!event.repeat) startQrHold();
+  });
+  qrFrame.addEventListener('keyup', (event) => {
+    if (event.key === ' ' || event.key === 'Enter') endQrHold();
+  });
+  qrFrame.addEventListener('blur', () => endQrHold());
+  qrFrame.addEventListener('contextmenu', (event) => event.preventDefault());
+  qrFrame.addEventListener('dragstart', (event) => event.preventDefault());
 }
 if (detailClose) detailClose.addEventListener('click', closeDetail);
 if (qrModal || detailModal) {

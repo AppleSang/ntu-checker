@@ -85,14 +85,17 @@ try {
     </button>
     <div class="qr-eyebrow"><span class="dot" id="qrModalDot"></span><span id="qrModalKind">Check-in</span></div>
     <h2 id="qrModalTitle">Mã QR</h2>
-    <div class="qr-frame"><img id="qrModalImg" alt="Mã QR" /></div>
+    <div class="qr-frame" id="qrFrame" role="button" tabindex="0" aria-label="Mã QR. Nhấn giữ 5 giây để dùng mã chuyển tiếp." aria-describedby="qrHint" aria-pressed="false">
+      <span class="qr-aura" aria-hidden="true"></span>
+      <img id="qrModalImg" alt="Mã QR" />
+    </div>
     <div class="qr-actions">
       <a class="qr-open-link" id="qrModalLink" href="#" target="_blank" rel="noopener">
         Mở liên kết
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
       </a>
     </div>
-    <p class="qr-hint">Quét mã bằng Zalo hoặc Camera có sẵn tính năng đọc QR.</p>
+    <p class="qr-hint" id="qrHint" aria-live="polite">Quét mã bằng Zalo hoặc Camera có sẵn tính năng đọc QR. Nhấn giữ mã 5 giây để dùng mã chuyển tiếp.</p>
   </div>
 </div>
 

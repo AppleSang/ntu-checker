@@ -285,8 +285,10 @@ GitHub Pages không có API cùng origin. Mặc định `assets/config.js` trỏ
 
 ## Trang chờ điểm danh
 
-Mã QR check-in/check-out trên trang Hoạt động mở `redirect.html?code=<base64>`. QR chỉ chứa phần code, không chứa `to`, `kind` hay `title`.
+Mã QR check-in/check-out trên trang Hoạt động mặc định mở trực tiếp `https://qr-ntu.connections.com.vn/?hdnk=...`, không proxy qua `redirect.html`.
 
+- Bấm vào ô QR để mở modal: QR và nút “Mở liên kết” đều trỏ thẳng tới URL check-in/check-out.
+- Nhấn giữ QR trong 5 giây: hiện aura xanh lá (check-in) hoặc đỏ (check-out); đủ 5 giây thì QR đổi sang `redirect.html?code=<base64>` như cũ. Thả sớm hoặc đóng modal sẽ giữ/reset về QR trực tiếp.
 - Trang redirect decode base64: `in...` là check-in, `out...` là check-out.
 - URL đích được dựng lại thành `https://qr-ntu.connections.com.vn/?hdnk=hdnk<code>`.
 - Tên sự kiện lấy từ `GET /api/event?code=...`; API chỉ trả `{ "title": "..." }`.
