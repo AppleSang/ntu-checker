@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 
 process.env.QUEUE_TOKEN = '';
 process.env.QUEUE_ID = '';
@@ -59,9 +60,11 @@ function installVercelContext() {
   };
 }
 
-async function run(label, setup) {
+async function run(label, headers) {
   const res = createRes();
-  await handler(createReq(), res);
+  const req = createReq();
+  if (headers) req.headers = { ...req.headers, ...headers };
+  await handler(req, res);
   return { label, status: res.statusCode, body: res.body ? JSON.parse(res.body) : null };
 }
 
@@ -102,7 +105,34 @@ try {
   assert.equal(human.status, 200, 'người thật phải đi qua');
   assert.equal(human.body.ok, false, 'queue chưa cấu hình nên trả trạng thái rỗng');
 
-  console.log('PASS: BotID chặn bot, cho người thật qua và bỏ qua khi chạy local.');
+  let botChecks = 0;
+  globalThis.fetch = async (url) => {
+    botChecks += 1;
+    throw new Error(`Unexpected fetch: ${url}`);
+  };
+  const pages = await run('pages', {
+    origin: 'https://applesang.github.io',
+    referer: 'https://applesang.github.io/NTU-Event/',
+    'sec-fetch-site': 'cross-site',
+  });
+  assert.equal(pages.status, 200, 'GitHub Pages cũ được miễn BotID cho GET');
+  assert.equal(botChecks, 0, 'không được gọi BotID cho request từ GitHub Pages');
+
+  const redirectHtml = await fs.readFile(
+    new URL('../../frontend/site/redirect.html', import.meta.url),
+    'utf8',
+  );
+  const clientPos = redirectHtml.indexOf('assets/botid-client.js');
+  const initPos = redirectHtml.indexOf('assets/botid-init.js');
+  const redirectPos = redirectHtml.indexOf('assets/redirect.js');
+  assert.ok(
+    clientPos > -1 && initPos > clientPos && redirectPos > initPos,
+    'redirect.html phải nạp BotID client trước redirect.js',
+  );
+
+  console.log(
+    'PASS: BotID chặn bot, cho người thật qua, bỏ qua khi chạy local và miễn GET cho GitHub Pages cũ.',
+  );
 } finally {
   globalThis.fetch = originalFetch;
   if (originalContext === undefined) delete globalThis[contextSymbol];

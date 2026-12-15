@@ -695,11 +695,21 @@ function itemRange(item) {
   return { start, end, startText: range.start, endText: range.end };
 }
 
+const EVENT_END_GRACE_MS = 20 * 60 * 1000;
+
+function eventExpired(item, now) {
+  const stamp = now == null ? Date.now() : now;
+  const range = itemRange(item);
+  if (!range) return item.status === 'ended';
+  if (item.status === 'ended' && range.end > stamp) return true;
+  return range.end + EVENT_END_GRACE_MS <= stamp;
+}
+
 function pruneExpiredItems(now) {
   const stamp = now == null ? Date.now() : now;
   const kept = [];
   for (const item of state.items) {
-    if (statusInfo(item, stamp).kind === 'ended') continue;
+    if (eventExpired(item, stamp)) continue;
     kept.push(item);
   }
   const removed = state.items.length - kept.length;
@@ -850,10 +860,10 @@ function participantsMarkup(names) {
   );
 }
 
-function detailRowHtml(iconName, label, valueHtml) {
+function detailRowHtml(iconName, label, valueHtml, rowClass) {
   if (!valueHtml) return '';
   return (
-    '<div class="detail-row">' +
+    '<div class="detail-row' + (rowClass ? ' ' + rowClass : '') + '">' +
       icon(iconName, 'detail-icon') +
       '<dt>' + esc(label) + '</dt>' +
       '<dd>' + valueHtml + '</dd>' +
@@ -966,7 +976,7 @@ function renderDetail(item) {
   rows.push(detailRowHtml('pin', 'Địa điểm', esc(detail.location)));
   rows.push(detailRowHtml('calendar', 'Hạn đăng ký', detail.registrationDeadline
     ? registrationDeadlineHtml(detail.registrationDeadline)
-    : esc(detail.registrationWindow)));
+    : esc(detail.registrationWindow), 'deadline-row'));
   rows.push(detailRowHtml('sparkles', 'Hình thức', esc(detail.format)));
   rows.push(detailRowHtml('sparkles', 'Đơn vị', esc(detail.unit)));
   rows.push(detailRowHtml('users', 'Số lượng', detailCapacityText(detail)));
@@ -1083,9 +1093,9 @@ function cardHtml(item, index) {
   const thumbLabel = 'Mở chi tiết: ' + (item.title || 'hoạt động');
 
   const rows = [];
-  const addRow = (iconName, label, value) => {
+  const addRow = (iconName, label, value, rowClass) => {
     if (!value) return;
-    rows.push('<div class="info-row" style="--r:' + rows.length + '">' + icon(iconName, 'info-icon') + '<span class="info-label">' + label + '</span><span class="info-value">' + value + '</span></div>');
+    rows.push('<div class="info-row' + (rowClass ? ' ' + rowClass : '') + '" style="--r:' + rows.length + '">' + icon(iconName, 'info-icon') + '<span class="info-label">' + label + '</span><span class="info-value">' + value + '</span></div>');
   };
   if (detail.timeRange) {
     addRow('clock', 'Thời gian', esc(detail.timeRange.start) + ' → ' + esc(detail.timeRange.end));
@@ -1093,7 +1103,7 @@ function cardHtml(item, index) {
   addRow('pin', 'Địa điểm', esc(detail.location));
   addRow('calendar', 'Hạn đăng ký', detail.registrationDeadline
     ? registrationDeadlineHtml(detail.registrationDeadline)
-    : esc(detail.registrationWindow));
+    : esc(detail.registrationWindow), 'deadline-row');
 
   const qrTiles = [];
   [['checkin', detail.checkinUrl], ['checkout', detail.checkoutUrl]].forEach(([kind, rawLink]) => {
@@ -1656,12 +1666,57 @@ const askStorage = {
   }
 };
 
+function isAllowedAskMapUrl(raw) {
+  try {
+    const url = new URL(raw);
+    return (
+      url.protocol === 'https:' &&
+      ['www.google.com', 'google.com', 'maps.google.com'].includes(url.hostname) &&
+      url.pathname.startsWith('/maps')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function renderAskMessageContent(node, role, text, extraClass) {
+  if (role !== 'bot' || extraClass === 'ask-error') {
+    node.textContent = text;
+    return;
+  }
+  const pattern = /\[([^\]\n]{1,80})\]\((https:\/\/(?:www\.|maps\.)?google\.com\/maps\/[^\s)]+)\)|(https:\/\/(?:www\.|maps\.)?google\.com\/maps\/[^\s)]+)/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      node.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const url = match[2] || match[3];
+    const label = match[2] ? match[1].trim() || 'Mở Google Maps' : 'Mở Google Maps';
+    if (isAllowedAskMapUrl(url)) {
+      const link = document.createElement('a');
+      link.className = 'ask-map-link';
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = label;
+      node.appendChild(link);
+    } else {
+      node.appendChild(document.createTextNode(match[0]));
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    node.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 function addAskMessage(role, text, extraClass) {
   if (!askLog) return null;
   const node = document.createElement('div');
   node.className = 'ask-msg ' + (role === 'user' ? 'ask-user' : 'ask-bot');
   if (extraClass) node.classList.add(extraClass);
-  node.textContent = text;
+  renderAskMessageContent(node, role, text, extraClass);
   askLog.appendChild(node);
   askLog.scrollTop = askLog.scrollHeight;
   return node;

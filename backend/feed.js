@@ -271,10 +271,14 @@ function parseVietnamTime(value) {
   return Number.isFinite(timestamp) ? timestamp : null;
 }
 
-function hasEnded(item, now = Date.now()) {
-  if (!item || item.status === 'ended') return true;
+const EVENT_END_GRACE_MS = 20 * 60 * 1000;
+
+export function hasEnded(item, now = Date.now()) {
+  if (!item) return true;
   const end = parseVietnamTime(item.detail?.timeRange?.end);
-  return end !== null && end <= now;
+  if (end === null) return item.status === 'ended';
+  if (item.status === 'ended' && end > now) return true;
+  return end + EVENT_END_GRACE_MS <= now;
 }
 
 function decodeHtml(value) {

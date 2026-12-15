@@ -13,6 +13,7 @@
     "test:thumb": "node backend/scripts/test-thumb-cache.js",
     "test:api-404": "node backend/scripts/test-api-not-found.js",
     "test:ask": "node backend/scripts/test-ask.js",
+    "test:event-window": "node backend/scripts/test-event-window.js",
     "prestart": "npm run login",
     "start": "node backend/server.js",
     "start:api": "node backend/server.js",

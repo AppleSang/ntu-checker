@@ -86,7 +86,7 @@ Nếu đã điền `NTU_TGC` trong `.env`, mỗi lần đăng nhập lại nhớ
 
 `npm run login` chỉ in đường dẫn và độ dài, không in giá trị cookie. Dừng `npm start` trước khi chạy để tránh khoá profile. `npm run login` là bước `prestart` của `npm start`; dùng `npm run start:api` nếu muốn bỏ qua đăng nhập tự động.
 
-Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `LOGIN_HEADLESS`, `LOGIN_TIMEOUT_MS`, `NTU_TGC`, `NTU_USERNAME`, `NTU_PASSWORD`, `QUEUE_TOKEN`, `QUEUE_ID`, `GEMINI_API_KEY`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
+Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `LOGIN_HEADLESS`, `LOGIN_TIMEOUT_MS`, `NTU_TGC`, `NTU_USERNAME`, `NTU_PASSWORD`, `QUEUE_TOKEN`, `QUEUE_ID`, `GEMINI_API_KEY`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn quá 20 phút; frontend cũng giữ sự kiện thêm 20 phút sau giờ kết thúc rồi mới bỏ theo thời gian thực.
 
 > **Bảo mật:** không dán mật khẩu, TGC, cookie hoặc token vào chat, issue, commit hay log. `.env`, `.tgc` và `.profile*` đã nằm trong `.gitignore`.
 
@@ -210,9 +210,9 @@ Cloudflare chỉ làm DNS; website vẫn chạy trên Vercel.
 
 ## API
 
-- `GET /api/feed` — feed đã scrape; `202` nếu chưa có. Được bảo vệ bởi BotID.
+- `GET /api/feed` — feed đã scrape; `202` nếu chưa có. Được bảo vệ bởi BotID (trừ GET từ GitHub Pages cũ).
 - `GET /api/event?code=...` — tên sự kiện từ code QR.
-- `GET /api/queue` — join/leave hàng chờ một lượt. Được bảo vệ bởi BotID.
+- `GET /api/queue` — join/leave hàng chờ một lượt. Được bảo vệ bởi BotID (trừ GET từ GitHub Pages cũ).
 - `GET /api/status`, `GET /api/health` — trạng thái feed/store/queue.
 - `GET /api/thumb?src=...` — proxy ảnh connections.vn.
 
@@ -242,17 +242,18 @@ Backend không tự poll hàng chờ. Mỗi lần frontend gọi `/api/queue`, b
 
 ## BotID
 
-Hai route đọc dữ liệu quan trọng được bảo vệ bằng **Vercel BotID**:
+Các route được bảo vệ bằng **Vercel BotID**:
 
 - `GET /api/feed`
 - `GET /api/queue`
+- `POST /api/ask`
 
 Cách hoạt động:
 
-- Client: `frontend/site/assets/botid-client.js` là bản bundle của `botid/client/core`; `frontend/site/assets/botid-init.js` khởi tạo trước `app.js` và đăng ký hai route trên.
-- Server: `api/[...path].js` gọi `checkBotId()` trước khi xử lý hai route này. Bot bị trả `403` với mã `BOT_DETECTED`; nếu không xác minh được, API trả `503` với mã `BOTID_UNAVAILABLE`.
+- Client: `frontend/site/assets/botid-client.js` là bản bundle của `botid/client/core`; `frontend/site/assets/botid-init.js` khởi tạo trước `app.js` và `redirect.js`, đăng ký các route trên.
+- Server: `api/[...path].js` gọi `checkBotId()` trước khi xử lý các route này. Bot bị trả `403` với mã `BOT_DETECTED`; nếu không xác minh được, API trả `503` với mã `BOTID_UNAVAILABLE`.
 - Local: `botid-init.js` bỏ qua vì API chạy khác origin; server tự bypass bằng `developmentOptions` để không cần OIDC khi phát triển.
-- GitHub Pages: BotID chỉ gắn header cho request cùng origin, nên bản GitHub Pages gọi API cross-origin sẽ không có header. Footer hàng chờ có thể bị ẩn; bản chính trên Vercel vẫn được bảo vệ.
+- GitHub Pages: bản cũ gọi API cross-origin nên không gắn được header BotID. Server miễn BotID cho request `GET` có Origin/Referer từ `https://applesang.github.io`, nhờ đó feed và hàng chờ vẫn hoạt động mà không cần sửa web cũ; các origin khác vẫn phải qua BotID.
 - Vercel cấp `VERCEL_OIDC_TOKEN` cho Functions. Không cần thêm token này vào `.env` hay GitHub Secrets. Nếu project tắt OIDC, bật lại trong Project Settings.
 - Không cần rewrite BotID trong `vercel.json`; Vercel tự định tuyến challenge.
 - Nếu dùng **Deep Analysis** (Pro/Enterprise), bật trong Vercel → Project → Firewall → Rules, sau đó thêm `advancedOptions: { checkLevel: 'deepAnalysis' }` cho cả client và server.
@@ -267,7 +268,7 @@ Kiểm tra guard mà không cần gọi Vercel:
 
 ```bash
 npm run test:botid
-# PASS: BotID chặn bot, cho người thật qua và bỏ qua khi chạy local.
+# PASS: BotID chặn bot, cho người thật qua, bỏ qua khi chạy local và miễn GET cho GitHub Pages cũ.
 ```
 
 Nếu `/api/feed` trả `503 BOTID_UNAVAILABLE`, kiểm tra OIDC của project và log `[botid] verification failed` trong Vercel Functions.

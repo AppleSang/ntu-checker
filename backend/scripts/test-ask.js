@@ -12,6 +12,7 @@ const {
   answerQuestion,
   buildContext,
   extractAnswer,
+  mapsUrlForLocation,
   modelCandidates,
   normalizeQuestion,
 } = await import('../../backend/ask.js');
@@ -82,6 +83,22 @@ assert.match(context, /Sự kiện A/);
 assert.match(context, /19:00, 15\/12\/2026 → 21:00, 15\/12\/2026/);
 assert.match(context, /Khoa CNTT/);
 assert.ok(!context.includes('x'.repeat(401)), 'mô tả phải bị cắt còn 400 ký tự');
+
+const expectedMapsUrl =
+  'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent('Hội trường 2, Trường Đại học Nha Trang, Nha Trang');
+assert.equal(mapsUrlForLocation('Hội trường 2'), expectedMapsUrl);
+assert.equal(mapsUrlForLocation('Online'), '');
+assert.equal(mapsUrlForLocation('Trực tuyến qua Zoom'), '');
+assert.match(
+  buildContext({ items: [{ title: 'B', detail: { location: 'Hội trường 2' } }] }),
+  /Bản đồ: https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/,
+);
+assert.ok(
+  !buildContext({ items: [{ title: 'C', detail: { location: 'Online' } }] }).includes(
+    'Bản đồ:',
+  ),
+);
 
 assert.equal(
   extractAnswer({

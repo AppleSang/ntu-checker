@@ -23,6 +23,7 @@ const KNOWN_API_ROUTES = new Set([
   '/api/ask',
 ]);
 const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue', '/api/ask']);
+const LEGACY_PAGES_ORIGIN = 'https://applesang.github.io';
 const ALLOWED_API_ORIGINS = new Set(
   [
     'https://applesang.github.io',
@@ -93,6 +94,16 @@ function isAllowedRequest(req, host) {
 
 function isApiRequest(pathname) {
   return pathname === '/api' || pathname.startsWith('/api/');
+}
+
+function requestSourceOrigin(req) {
+  const candidate = req.headers.origin || req.headers.referer;
+  if (!candidate) return '';
+  try {
+    return new URL(candidate).origin;
+  } catch {
+    return '';
+  }
 }
 
 function applyCors(req, res) {
@@ -188,7 +199,10 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (BOTID_PROTECTED_ROUTES.has(url.pathname)) {
+  // GitHub Pages cũ gọi API cross-origin nên không thể gắn BotID; chỉ miễn GET.
+  const legacyPagesRequest =
+    req.method === 'GET' && requestSourceOrigin(req) === LEGACY_PAGES_ORIGIN;
+  if (BOTID_PROTECTED_ROUTES.has(url.pathname) && !legacyPagesRequest) {
     const verification = await verifyBotId(req);
     if (!verification.ok) {
       sendJson(res, 503, {
