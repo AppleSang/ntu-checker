@@ -1749,8 +1749,31 @@ function saveAskHistory() {
 }
 
 function updateAskSend() {
-  if (!askSend) return;
-  askSend.disabled = askBusy || !askInput || !askInput.value.trim();
+  if (askSend) {
+    askSend.disabled = askBusy || !askInput || !askInput.value.trim();
+  }
+  if (askLog) {
+    askLog.querySelectorAll('.ask-retry').forEach((button) => {
+      button.disabled = askBusy;
+    });
+  }
+}
+
+function showAskFailure(question, message) {
+  const text = message || 'Không kết nối được trợ lý. Bạn thử lại sau nhé.';
+  const node = addAskMessage('bot', text, 'ask-error');
+  if (!node || !question) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'ask-retry';
+  button.textContent = 'Thử lại';
+  button.disabled = askBusy;
+  button.addEventListener('click', () => {
+    if (askBusy || !node.isConnected) return;
+    sendAsk(question, { retry: true, errorNode: node });
+  });
+  node.appendChild(button);
+  if (askLog) askLog.scrollTop = askLog.scrollHeight;
 }
 
 function openAsk() {
@@ -1781,24 +1804,31 @@ function closeAsk() {
   }, reducedMotion.matches ? 0 : 180);
 }
 
-async function sendAsk(value) {
+async function sendAsk(value, options = {}) {
   const question = String(value || '').trim();
   if (!question || askBusy || !askLog) return;
   await askHistoryReady;
   if (askBusy) return;
 
+  const retry = options.retry === true;
   askBusy = true;
-  if (askInput) askInput.value = '';
-  if (askChips) askChips.hidden = true;
+  if (retry) {
+    if (options.errorNode) options.errorNode.remove();
+  } else {
+    if (askInput) askInput.value = '';
+    if (askChips) askChips.hidden = true;
+    addAskMessage('user', question);
+  }
   updateAskSend();
-  addAskMessage('user', question);
   askHistory.push({ role: 'user', text: question });
   await saveAskHistory();
 
   const typing = document.createElement('div');
   typing.className = 'ask-msg ask-bot ask-typing';
   typing.setAttribute('aria-label', 'Đang trả lời');
-  typing.innerHTML = '<span></span><span></span><span></span>';
+  typing.innerHTML =
+    '<span class="ask-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>' +
+    '<span class="ask-typing-label">Đang soạn câu trả lời</span>';
   askLog.appendChild(typing);
   askLog.setAttribute('aria-busy', 'true');
   askLog.scrollTop = askLog.scrollHeight;
@@ -1809,13 +1839,19 @@ async function sendAsk(value) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ question })
     });
-    const data = await response.json().catch(() => ({}));
+    const data = await response.json().catch(() => null);
     if (!response.ok || !data || !data.answer) {
-      throw new Error(
+      const serverMessage =
         data && typeof data.error === 'string' && data.code !== 'BOT_DETECTED' && data.code !== 'BOTID_UNAVAILABLE'
           ? data.error
-          : 'Không kết nối được trợ lý. Bạn thử lại sau nhé.'
-      );
+          : '';
+      const fallbackMessage =
+        response.status === 502 || response.status === 503 || response.status === 504
+          ? 'Trợ lý phản hồi hơi lâu. Bạn bấm Thử lại nhé.'
+          : 'Không kết nối được trợ lý. Bạn thử lại sau nhé.';
+      const askError = new Error(serverMessage || fallbackMessage);
+      askError.askMessage = serverMessage || fallbackMessage;
+      throw askError;
     }
     typing.remove();
     addAskMessage('bot', data.answer);
@@ -1825,7 +1861,7 @@ async function sendAsk(value) {
     typing.remove();
     askHistory.pop();
     await saveAskHistory();
-    addAskMessage('bot', error.message || 'Không kết nối được trợ lý. Bạn thử lại sau nhé.', 'ask-error');
+    showAskFailure(question, error && error.askMessage);
   } finally {
     askLog.removeAttribute('aria-busy');
     askBusy = false;

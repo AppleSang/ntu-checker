@@ -10,7 +10,9 @@ const MAX_BODY_BYTES = 4096;
 const MAX_EVENTS = 40;
 const MAX_DESCRIPTION_LENGTH = 400;
 const MAX_OUTPUT_TOKENS = 500;
-const REQUEST_TIMEOUT_MS = 20000;
+const REQUEST_TIMEOUT_MS = 10000;
+const TOTAL_TIMEOUT_MS = 23000;
+const MIN_ATTEMPT_TIMEOUT_MS = 1000;
 const CACHE_TTL_SECONDS = 15 * 60;
 const COOLDOWN_SECONDS = 3;
 const PER_IP_DAILY_LIMIT = 60;
@@ -204,9 +206,9 @@ export async function readJsonBody(req) {
   }
 }
 
-async function callGemini(question, context, apiKey, model) {
+async function callGemini(question, context, apiKey, model, timeoutMs = REQUEST_TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(GEMINI_URL, {
       method: 'POST',
@@ -250,7 +252,12 @@ async function callGemini(question, context, apiKey, model) {
     return answer;
   } catch (error) {
     if (error instanceof AskError) throw error;
-    console.error(`[ask] ${model} lỗi: ${error && error.name ? error.name : 'unknown'}`);
+    const reason = controller.signal.aborted
+      ? 'timeout'
+      : error && error.name
+        ? error.name
+        : 'unknown';
+    console.error(`[ask] ${model} lỗi: ${reason}`);
     throw new AskError(
       'AI_UNAVAILABLE',
       'Trợ lý đang bận, bạn thử lại sau nhé.',
@@ -264,6 +271,11 @@ async function callGemini(question, context, apiKey, model) {
 
 export async function answerQuestion(value, options = {}) {
   const question = normalizeQuestion(value);
+  const budgetMs =
+    Number.isFinite(options.timeBudgetMs) && options.timeBudgetMs > 0
+      ? options.timeBudgetMs
+      : TOTAL_TIMEOUT_MS;
+  const deadline = Date.now() + budgetMs;
   const apiKey = String(
     process.env.GEMINI_API_KEY || process.env.GEMINI_KEY || '',
   ).trim();
@@ -323,8 +335,11 @@ export async function answerQuestion(value, options = {}) {
   const models = modelCandidates();
   let lastError = null;
   for (let index = 0; index < models.length; index += 1) {
+    const remaining = deadline - Date.now();
+    if (remaining < MIN_ATTEMPT_TIMEOUT_MS) break;
+    const timeoutMs = Math.min(REQUEST_TIMEOUT_MS, remaining);
     try {
-      const answer = await callGemini(question, context, apiKey, models[index]);
+      const answer = await callGemini(question, context, apiKey, models[index], timeoutMs);
       if (index > 0) console.error(`[ask] dùng model dự phòng ${models[index]}`);
       await writeJson(cacheKey, { answer }, CACHE_TTL_SECONDS).catch(() => {});
       return { answer, cached: false };
@@ -332,8 +347,15 @@ export async function answerQuestion(value, options = {}) {
       lastError = error;
       if (!(error instanceof AskError) || !error.retryable) throw error;
       const next = models[index + 1];
-      if (next) console.error(`[ask] ${models[index]} thất bại, thử ${next}`);
+      if (next && deadline - Date.now() >= MIN_ATTEMPT_TIMEOUT_MS) {
+        console.error(`[ask] ${models[index]} thất bại, thử ${next}`);
+      } else if (next) {
+        console.error('[ask] hết thời gian chờ, dừng fallback');
+      }
     }
   }
-  throw lastError;
+  throw (
+    lastError ||
+    new AskError('AI_UNAVAILABLE', 'Trợ lý đang bận, bạn thử lại sau nhé.', 503, true)
+  );
 }

@@ -171,7 +171,28 @@ global.fetch = async (_url, options) => {
 const fallback = await answerQuestion(`Fallback ${Date.now()}`, { ip: '127.0.0.3', feed });
 assert.equal(fallback.answer, 'Câu trả lời dự phòng');
 assert.deepEqual(calls, ['gemini-3.5-flash-lite', 'gemini-3.8-flash']);
+
+calls = [];
+global.fetch = async (_url, options) => {
+  calls.push(JSON.parse(options.body).model);
+  return new Promise((_resolve, reject) => {
+    options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+  });
+};
+const timeoutStartedAt = Date.now();
+await assert.rejects(
+  answerQuestion(`Timeout ${Date.now()}`, {
+    ip: '127.0.0.4',
+    feed,
+    timeBudgetMs: 1600,
+  }),
+  (error) => error instanceof AskError && error.code === 'AI_UNAVAILABLE' && error.retryable,
+);
+assert.equal(calls.length, 1, 'không fallback khi đã hết ngân sách thời gian');
+assert.ok(Date.now() - timeoutStartedAt < 4000, 'phải dừng timeout trong ngân sách');
 global.fetch = realFetch;
 delete process.env.GEMINI_API_KEY;
 
-console.log('PASS: chat hỏi đáp chặn sai method, thiếu key, fallback model và context đúng.');
+console.log(
+  'PASS: chat hỏi đáp chặn sai method, thiếu key, fallback model, timeout và context đúng.',
+);
