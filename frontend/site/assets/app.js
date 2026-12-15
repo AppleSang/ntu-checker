@@ -1596,3 +1596,222 @@ setInterval(refreshQueue, 10000);
 refreshFooterUpdated();
 setInterval(refreshFooterUpdated, 5 * 60 * 1000);
 
+// Chat hỏi đáp: lịch sử chỉ để hiển thị, không gửi lại Gemini.
+const ASK_HISTORY_KEY = 'ntu-ask-history-v1';
+const ASK_HISTORY_LIMIT = 40;
+const askFab = document.getElementById('askFab');
+const askModal = document.getElementById('askModal');
+const askClose = document.getElementById('askClose');
+const askLog = document.getElementById('askLog');
+const askChips = document.getElementById('askChips');
+const askForm = document.getElementById('askForm');
+const askInput = document.getElementById('askInput');
+const askSend = document.getElementById('askSend');
+const askClear = document.getElementById('askClear');
+let askHistory = [];
+let askBusy = false;
+let askLastFocus = null;
+let askCloseTimer = null;
+let askHistoryReady = Promise.resolve();
+
+const askStorage = {
+  ext() {
+    return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+  },
+  async get() {
+    if (this.ext()) {
+      try {
+        const data = await new Promise((resolve) => {
+          chrome.storage.local.get(ASK_HISTORY_KEY, (value) => resolve(value));
+        });
+        return data ? data[ASK_HISTORY_KEY] : [];
+      } catch {}
+    }
+    try {
+      return JSON.parse(localStorage.getItem(ASK_HISTORY_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  },
+  async set(messages) {
+    if (this.ext()) {
+      try {
+        await new Promise((resolve) => chrome.storage.local.set({ [ASK_HISTORY_KEY]: messages }, resolve));
+        return;
+      } catch {}
+    }
+    try {
+      localStorage.setItem(ASK_HISTORY_KEY, JSON.stringify(messages));
+    } catch {}
+  },
+  async clear() {
+    if (this.ext()) {
+      try {
+        await new Promise((resolve) => chrome.storage.local.remove(ASK_HISTORY_KEY, resolve));
+      } catch {}
+    }
+    try {
+      localStorage.removeItem(ASK_HISTORY_KEY);
+    } catch {}
+  }
+};
+
+function addAskMessage(role, text, extraClass) {
+  if (!askLog) return null;
+  const node = document.createElement('div');
+  node.className = 'ask-msg ' + (role === 'user' ? 'ask-user' : 'ask-bot');
+  if (extraClass) node.classList.add(extraClass);
+  node.textContent = text;
+  askLog.appendChild(node);
+  askLog.scrollTop = askLog.scrollHeight;
+  return node;
+}
+
+function renderAskHistory() {
+  if (!askLog) return;
+  askLog.replaceChildren();
+  if (!askHistory.length) {
+    addAskMessage('bot', 'Chào bạn! Mình trả lời các câu hỏi về hoạt động trong bảng tin NTU-Event.');
+  } else {
+    askHistory.forEach((message) => addAskMessage(message.role, message.text));
+  }
+  if (askChips) askChips.hidden = askHistory.length > 0;
+  askLog.scrollTop = askLog.scrollHeight;
+}
+
+async function loadAskHistory() {
+  const stored = await askStorage.get();
+  askHistory = (Array.isArray(stored) ? stored : [])
+    .filter((message) => message && (message.role === 'user' || message.role === 'bot') && typeof message.text === 'string' && message.text.trim())
+    .slice(-ASK_HISTORY_LIMIT)
+    .map((message) => ({ role: message.role, text: message.text.slice(0, 2000) }));
+  renderAskHistory();
+}
+
+function saveAskHistory() {
+  askHistory = askHistory.slice(-ASK_HISTORY_LIMIT);
+  return askStorage.set(askHistory);
+}
+
+function updateAskSend() {
+  if (!askSend) return;
+  askSend.disabled = askBusy || !askInput || !askInput.value.trim();
+}
+
+function openAsk() {
+  if (!askModal || !askModal.hidden) return;
+  clearTimeout(askCloseTimer);
+  askCloseTimer = null;
+  askLastFocus = document.activeElement;
+  askModal.classList.remove('is-closing');
+  askModal.hidden = false;
+  askFab.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => {
+    if (askInput) askInput.focus({ preventScroll: true });
+    if (askLog) askLog.scrollTop = askLog.scrollHeight;
+  });
+}
+
+function closeAsk() {
+  if (!askModal || askModal.hidden || askModal.classList.contains('is-closing')) return;
+  askModal.classList.add('is-closing');
+  clearTimeout(askCloseTimer);
+  askCloseTimer = setTimeout(() => {
+    askModal.hidden = true;
+    askModal.classList.remove('is-closing');
+    if (askFab) askFab.setAttribute('aria-expanded', 'false');
+    if (askLastFocus && typeof askLastFocus.focus === 'function') askLastFocus.focus();
+    askLastFocus = null;
+    askCloseTimer = null;
+  }, reducedMotion.matches ? 0 : 180);
+}
+
+async function sendAsk(value) {
+  const question = String(value || '').trim();
+  if (!question || askBusy || !askLog) return;
+  await askHistoryReady;
+  if (askBusy) return;
+
+  askBusy = true;
+  if (askInput) askInput.value = '';
+  if (askChips) askChips.hidden = true;
+  updateAskSend();
+  addAskMessage('user', question);
+  askHistory.push({ role: 'user', text: question });
+  await saveAskHistory();
+
+  const typing = document.createElement('div');
+  typing.className = 'ask-msg ask-bot ask-typing';
+  typing.setAttribute('aria-label', 'Đang trả lời');
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  askLog.appendChild(typing);
+  askLog.setAttribute('aria-busy', 'true');
+  askLog.scrollTop = askLog.scrollHeight;
+
+  try {
+    const response = await fetch(apiUrl('/api/ask'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data || !data.answer) {
+      throw new Error(
+        data && typeof data.error === 'string' && data.code !== 'BOT_DETECTED' && data.code !== 'BOTID_UNAVAILABLE'
+          ? data.error
+          : 'Không kết nối được trợ lý. Bạn thử lại sau nhé.'
+      );
+    }
+    typing.remove();
+    addAskMessage('bot', data.answer);
+    askHistory.push({ role: 'bot', text: data.answer });
+    await saveAskHistory();
+  } catch (error) {
+    typing.remove();
+    askHistory.pop();
+    await saveAskHistory();
+    addAskMessage('bot', error.message || 'Không kết nối được trợ lý. Bạn thử lại sau nhé.', 'ask-error');
+  } finally {
+    askLog.removeAttribute('aria-busy');
+    askBusy = false;
+    updateAskSend();
+    if (askModal && !askModal.hidden && askInput) askInput.focus({ preventScroll: true });
+  }
+}
+
+async function clearAskHistory() {
+  if (askBusy || !window.confirm('Xoá toàn bộ lịch sử chat?')) return;
+  await askHistoryReady;
+  askHistory = [];
+  await askStorage.clear();
+  renderAskHistory();
+  toast('Đã xoá lịch sử chat.', 'success');
+}
+
+if (askFab && askModal) {
+  askFab.addEventListener('click', openAsk);
+  if (askClose) askClose.addEventListener('click', closeAsk);
+  askModal.addEventListener('click', (event) => {
+    if (event.target.hasAttribute('data-ask-close')) closeAsk();
+  });
+  if (askForm) {
+    askForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendAsk(askInput.value);
+    });
+  }
+  if (askInput) askInput.addEventListener('input', updateAskSend);
+  if (askChips) {
+    askChips.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-ask-q]');
+      if (chip) sendAsk(chip.getAttribute('data-ask-q'));
+    });
+  }
+  if (askClear) askClear.addEventListener('click', clearAskHistory);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !askModal.hidden) closeAsk();
+  });
+  askHistoryReady = loadAskHistory();
+  updateAskSend();
+}
+

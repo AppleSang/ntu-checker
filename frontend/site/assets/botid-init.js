@@ -27,6 +27,7 @@
       protect: [
         { path: '/api/feed', method: 'GET' },
         { path: '/api/queue', method: 'GET' },
+        { path: '/api/ask', method: 'POST' },
       ],
     });
     window.__botidEnabled = true;

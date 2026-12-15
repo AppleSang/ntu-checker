@@ -77,6 +77,11 @@ try {
 
 <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 
+<button class="ask-fab" id="askFab" type="button" aria-label="Hỏi đáp về hoạt động" aria-haspopup="dialog" aria-controls="askModal" aria-expanded="false">
+  <img class="ask-fab-logo" src="assets/ntu-logo-192.png" alt="" aria-hidden="true" />
+  <span class="ask-fab-mark" aria-hidden="true">?</span>
+</button>
+
 <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" hidden>
   <div class="qr-backdrop" data-close-modal></div>
   <div class="qr-dialog">
@@ -96,6 +101,33 @@ try {
       </a>
     </div>
     <p class="qr-hint" id="qrHint" aria-live="polite">Quét mã bằng Zalo hoặc Camera có sẵn tính năng đọc QR. Nhấn giữ mã 5 giây để dùng mã chuyển tiếp.</p>
+  </div>
+</div>
+
+<div class="qr-modal ask-modal" id="askModal" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <div class="qr-backdrop" data-ask-close></div>
+  <div class="qr-dialog ask-dialog">
+    <button class="qr-close" id="askClose" type="button" aria-label="Đóng hỏi đáp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="qr-eyebrow"><span class="dot ask-dot"></span><span>Trợ lý NTU-Event</span></div>
+    <h2 id="askTitle">Hỏi về hoạt động</h2>
+    <div class="ask-log" id="askLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="ask-chips" id="askChips">
+      <button type="button" data-ask-q="Sự kiện nào sắp diễn ra?">Sự kiện sắp diễn ra</button>
+      <button type="button" data-ask-q="Có hoạt động nào cho khoa CNTT không?">Hoạt động khoa CNTT</button>
+      <button type="button" data-ask-q="Tham gia được điểm rèn luyện gì?">Điểm rèn luyện</button>
+    </div>
+    <form class="ask-form" id="askForm">
+      <input class="ask-input" id="askInput" type="text" maxlength="300" placeholder="Hỏi về sự kiện trong bảng tin..." autocomplete="off" enterkeyhint="send" aria-label="Câu hỏi" />
+      <button class="ask-send" id="askSend" type="submit" aria-label="Gửi câu hỏi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+      </button>
+    </form>
+    <div class="ask-foot">
+      <span class="qr-hint">Chỉ trả lời từ bảng tin, có thể sai sót. Đừng nhập thông tin cá nhân.</span>
+      <button class="ask-clear" id="askClear" type="button">Xoá lịch sử</button>
+    </div>
   </div>
 </div>
 

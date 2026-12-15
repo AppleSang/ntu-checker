@@ -86,7 +86,7 @@ Nếu đã điền `NTU_TGC` trong `.env`, mỗi lần đăng nhập lại nhớ
 
 `npm run login` chỉ in đường dẫn và độ dài, không in giá trị cookie. Dừng `npm start` trước khi chạy để tránh khoá profile. `npm run login` là bước `prestart` của `npm start`; dùng `npm run start:api` nếu muốn bỏ qua đăng nhập tự động.
 
-Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `LOGIN_HEADLESS`, `LOGIN_TIMEOUT_MS`, `NTU_TGC`, `NTU_USERNAME`, `NTU_PASSWORD`, `QUEUE_TOKEN`, `QUEUE_ID`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
+Cấu hình local nằm trong `.env` (xem `.env.example`): `PORT`, `LIST_URL`, `PROFILE_DIR`, `HEADLESS`, `LOGIN_HEADLESS`, `LOGIN_TIMEOUT_MS`, `NTU_TGC`, `NTU_USERNAME`, `NTU_PASSWORD`, `QUEUE_TOKEN`, `QUEUE_ID`, `GEMINI_API_KEY`... Backend tự làm mới feed mỗi 1 giờ (`REFRESH_INTERVAL_MS`, mặc định `3600000`) và xoá sự kiện đã hết hạn; frontend cũng bỏ các sự kiện hết hạn theo thời gian thực.
 
 > **Bảo mật:** không dán mật khẩu, TGC, cookie hoặc token vào chat, issue, commit hay log. `.env`, `.tgc` và `.profile*` đã nằm trong `.gitignore`.
 
@@ -152,8 +152,9 @@ Thêm Environment Variables cho Vercel:
 - `UPSTASH_REDIS_REST_TOKEN`
 - `QUEUE_TOKEN`, `QUEUE_ID` — nếu muốn footer hàng chờ hoạt động
 - `ALLOWED_ORIGINS` — thêm origin phụ nếu dùng custom domain/Cloudflare (cách nhau bằng dấu phẩy). Mặc định đã cho GitHub Pages và `ntu-checker-delta.vercel.app`.
+- `GEMINI_API_KEY` — bật trợ lý hỏi đáp ở góc dưới trái. Chỉ đặt trên Vercel; có thể đổi model bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
 
-Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape.
+Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape. Không cần đặt `GEMINI_API_KEY` trên GitHub Actions.
 
 ### 4. Chạy cron lần đầu
 

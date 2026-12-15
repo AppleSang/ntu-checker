@@ -1407,6 +1407,138 @@
   .qr-open-link svg { width: 14px; height: 14px; }
   .qr-hint { margin: 10px 0 0; color: var(--apple-muted); font-size: 10.5px; line-height: 1.45; }
 
+  .ask-fab {
+    position: fixed;
+    left: 18px;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), inset 0 1px 0 #fff;
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ask-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(15, 23, 42, 0.2), inset 0 1px 0 #fff; }
+  .ask-fab:active { transform: scale(0.97); }
+  .ask-fab:focus-visible { outline: 3px solid var(--ntu-indigo); outline-offset: 3px; }
+  .ask-fab-logo,
+  .ask-fab-mark {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .ask-fab-logo { width: 36px; height: 36px; object-fit: contain; opacity: 1; animation: ask-logo-swap 10s ease-in-out infinite; }
+  .ask-fab-mark { font-size: 27px; font-weight: 650; color: var(--ntu-indigo); opacity: 0; animation: ask-mark-swap 10s ease-in-out infinite; }
+  @keyframes ask-logo-swap {
+    0%, 42% { opacity: 1; transform: scale(1); }
+    50%, 92% { opacity: 0; transform: scale(0.88); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes ask-mark-swap {
+    0%, 42% { opacity: 0; transform: scale(0.88); }
+    50%, 92% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.88); }
+  }
+
+  .ask-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(430px, 100%);
+    height: min(560px, calc(100dvh - 40px));
+    padding: 22px 20px 14px;
+    overflow: hidden;
+    text-align: left;
+  }
+  .ask-dialog .qr-eyebrow { justify-content: center; color: var(--ntu-indigo); }
+  .ask-dot { width: 7px; height: 7px; background: var(--ntu-indigo); box-shadow: 0 0 0 3px rgba(71, 83, 164, 0.14); }
+  .ask-dialog h2 { margin: 6px 0 13px; font-size: 21px; text-align: center; }
+  .ask-log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 4px 2px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .ask-msg {
+    max-width: 86%;
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.48;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ask-user { align-self: flex-end; color: #fff; background: var(--apple-blue); border-bottom-right-radius: 5px; }
+  .ask-bot { align-self: flex-start; color: var(--apple-ink); background: var(--apple-gray-050); border: 1px solid rgba(29, 29, 31, 0.05); border-bottom-left-radius: 5px; }
+  .ask-bot.ask-error { color: #9f1d17; background: #fff2f1; border-color: rgba(192, 38, 28, 0.16); }
+  .ask-typing { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; }
+  .ask-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--apple-muted); animation: ask-dot 1s ease-in-out infinite; }
+  .ask-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .ask-typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes ask-dot { 0%, 80%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .ask-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 10px; }
+  .ask-chips[hidden] { display: none; }
+  .ask-chips button {
+    padding: 6px 10px;
+    border: 1px solid rgba(71, 83, 164, 0.18);
+    border-radius: 999px;
+    color: var(--ntu-indigo);
+    background: rgba(71, 83, 164, 0.06);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+  .ask-chips button:hover { background: rgba(71, 83, 164, 0.13); }
+  .ask-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 7px 7px 14px;
+    border: 1px solid rgba(29, 29, 31, 0.1);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .ask-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--apple-ink); font: inherit; font-size: 13px; }
+  .ask-input::placeholder { color: var(--apple-muted); }
+  .ask-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--apple-blue);
+    cursor: pointer;
+    transition: opacity 0.16s ease, transform 0.12s ease;
+  }
+  .ask-send:hover { background: var(--apple-blue-deep); }
+  .ask-send:active { transform: scale(0.95); }
+  .ask-send:disabled { opacity: 0.42; cursor: default; }
+  .ask-send svg { width: 16px; height: 16px; }
+  .ask-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; }
+  .ask-foot .qr-hint { margin: 0; font-size: 10px; }
+  .ask-clear { flex: none; padding: 4px; border: 0; background: none; color: var(--apple-muted); font: inherit; font-size: 10.5px; text-decoration: underline; cursor: pointer; }
+
   .detail-modal { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; padding: 20px; }
   .detail-modal[hidden] { display: none; }
   .detail-backdrop {
@@ -2130,4 +2262,15 @@
     html.ui-off .loading-logo img {
       animation: none !important;
     }
+  }
+
+  @media (max-width: 640px) {
+    .ask-fab { left: 12px; bottom: calc(54px + env(safe-area-inset-bottom)); }
+    .ask-dialog { padding: 18px 14px 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ask-fab-logo { display: none; }
+    .ask-fab-mark { opacity: 1; animation: none; }
+    .ask-typing span { animation: none; opacity: 0.6; }
   }

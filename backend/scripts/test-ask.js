@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+
+process.env.QUEUE_TOKEN = '';
+process.env.QUEUE_ID = '';
+delete process.env.VERCEL;
+process.env.NODE_ENV = 'development';
+delete process.env.GEMINI_API_KEY;
+delete process.env.GEMINI_KEY;
+
+const {
+  AskError,
+  answerQuestion,
+  buildContext,
+  extractAnswer,
+  normalizeQuestion,
+} = await import('../../backend/ask.js');
+const { default: handler } = await import('../../api/[...path].js');
+
+function createRes() {
+  return {
+    statusCode: 0,
+    headers: {},
+    body: '',
+    setHeader(name, value) {
+      this.headers[String(name).toLowerCase()] = value;
+    },
+    writeHead(status, headers) {
+      this.statusCode = status;
+      if (headers) Object.assign(this.headers, headers);
+    },
+    end(body) {
+      this.body = body || '';
+    },
+    on() {},
+  };
+}
+
+async function request(method, path, body) {
+  const res = createRes();
+  await handler(
+    {
+      method,
+      url: path,
+      headers: {
+        host: 'ntu-checker-delta.vercel.app',
+        origin: 'https://ntu-checker-delta.vercel.app',
+        'content-type': 'application/json',
+      },
+      body,
+    },
+    res,
+  );
+  return res;
+}
+
+assert.equal(normalizeQuestion('  Sự   kiện\nnào?  '), 'Sự kiện nào?');
+assert.throws(() => normalizeQuestion(''), (error) => error instanceof AskError && error.code === 'BAD_QUESTION');
+assert.throws(
+  () => normalizeQuestion('x'.repeat(301)),
+  (error) => error instanceof AskError && error.code === 'BAD_QUESTION',
+);
+
+const context = buildContext({
+  updatedAt: '2026-12-15T00:00:00.000Z',
+  items: [
+    {
+      title: 'Sự kiện A',
+      badge: 'Sắp diễn ra',
+      detail: {
+        timeRange: { start: '19:00, 15/12/2026', end: '21:00, 15/12/2026' },
+        location: 'Hội trường',
+        format: 'Trực tiếp',
+        eligibility: 'Sinh viên toàn trường',
+        audience: { faculties: ['Khoa CNTT'] },
+        description: 'x'.repeat(500),
+      },
+    },
+  ],
+});
+assert.match(context, /Sự kiện A/);
+assert.match(context, /19:00, 15\/12\/2026 → 21:00, 15\/12\/2026/);
+assert.match(context, /Khoa CNTT/);
+assert.ok(!context.includes('x'.repeat(401)), 'mô tả phải bị cắt còn 400 ký tự');
+
+assert.equal(
+  extractAnswer({
+    steps: [
+      { type: 'model_output', content: [{ type: 'text', text: '  Chào bạn  ' }] },
+      { type: 'tool_call', content: [{ type: 'text', text: 'bỏ qua' }] },
+    ],
+  }),
+  'Chào bạn',
+);
+assert.equal(extractAnswer({}), '');
+
+await assert.rejects(
+  answerQuestion('Sự kiện nào?', { ip: '127.0.0.1', feed: { items: [{ title: 'A' }] } }),
+  (error) => error instanceof AskError && error.code === 'AI_NOT_CONFIGURED',
+);
+
+const getAsk = await request('GET', '/api/ask');
+assert.equal(getAsk.statusCode, 405);
+assert.equal(JSON.parse(getAsk.body).code, 'METHOD_NOT_ALLOWED');
+
+const postFeed = await request('POST', '/api/feed', '{}');
+assert.equal(postFeed.statusCode, 405);
+assert.equal(JSON.parse(postFeed.body).code, 'METHOD_NOT_ALLOWED');
+
+const postAsk = await request('POST', '/api/ask', JSON.stringify({ question: 'Sự kiện nào?' }));
+assert.equal(postAsk.statusCode, 503);
+assert.equal(JSON.parse(postAsk.body).code, 'AI_NOT_CONFIGURED');
+
+console.log('PASS: chat hỏi đáp chặn sai method, thiếu key và xử lý context đúng.');

@@ -3,6 +3,12 @@ import { isStoreConfigured, readFeed, readStatus } from '../backend/store.js';
 import { getQueueStatus, refreshQueue } from '../backend/queue.js';
 import { findEventByCode, normalizeEventCode } from '../backend/event-code.js';
 import { createThumbServer, withThumbProxy } from '../backend/media.js';
+import {
+  AskError,
+  answerQuestion,
+  clientIp,
+  readJsonBody,
+} from '../backend/ask.js';
 import { checkBotId } from 'botid/server';
 
 const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
@@ -14,8 +20,9 @@ const KNOWN_API_ROUTES = new Set([
   '/api/status',
   '/api/health',
   '/api/thumb',
+  '/api/ask',
 ]);
-const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue']);
+const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue', '/api/ask']);
 const ALLOWED_API_ORIGINS = new Set(
   [
     'https://applesang.github.io',
@@ -171,7 +178,17 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (BOTID_PROTECTED_ROUTES.has(url.pathname) && req.method === 'GET') {
+  const isAsk = url.pathname === '/api/ask';
+  if (isAsk ? req.method !== 'POST' : req.method !== 'GET') {
+    sendJson(res, 405, {
+      ok: false,
+      error: 'Phương thức không được hỗ trợ',
+      code: 'METHOD_NOT_ALLOWED',
+    });
+    return;
+  }
+
+  if (BOTID_PROTECTED_ROUTES.has(url.pathname)) {
     const verification = await verifyBotId(req);
     if (!verification.ok) {
       sendJson(res, 503, {
@@ -192,6 +209,19 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (url.pathname === '/api/ask') {
+      const body = await readJsonBody(req);
+      const result = await answerQuestion(body && body.question, {
+        ip: clientIp(req),
+      });
+      sendJson(res, 200, {
+        ok: true,
+        answer: result.answer,
+        cached: result.cached,
+      });
+      return;
+    }
+
     if (url.pathname === '/api/feed') {
       const feed = await readFeed();
       if (!feed) {
@@ -269,6 +299,14 @@ export default async function handler(req, res) {
 
     sendRedirect(res, API_NOT_FOUND_URL);
   } catch (error) {
+    if (error instanceof AskError) {
+      sendJson(res, error.status, {
+        ok: false,
+        error: error.message,
+        code: error.code,
+      });
+      return;
+    }
     console.error(error);
     sendJson(res, 500, { error: 'Lỗi máy chủ', code: 'INTERNAL' });
   }

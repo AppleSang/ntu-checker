@@ -17,6 +17,12 @@ import {
 } from './queue.js';
 import { findEventByCode, normalizeEventCode } from './event-code.js';
 import { createThumbServer, withThumbProxy } from './media.js';
+import {
+  AskError,
+  answerQuestion,
+  clientIp,
+  readJsonBody,
+} from './ask.js';
 
 const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
 const YOUTUBE_URL = API_NOT_FOUND_URL;
@@ -27,6 +33,7 @@ const KNOWN_API_ROUTES = new Set([
   '/api/status',
   '/api/health',
   '/api/thumb',
+  '/api/ask',
 ]);
 const ALLOWED_API_ORIGINS = new Set(
   [
@@ -216,7 +223,31 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const isAsk = url.pathname === '/api/ask';
+  if (isAsk ? req.method !== 'POST' : req.method !== 'GET') {
+    sendJson(res, 405, {
+      ok: false,
+      error: 'Phương thức không được hỗ trợ',
+      code: 'METHOD_NOT_ALLOWED',
+    });
+    return;
+  }
+
   try {
+    if (url.pathname === '/api/ask') {
+      const body = await readJsonBody(req);
+      const result = await answerQuestion(body && body.question, {
+        ip: clientIp(req),
+        feed: getCachedFeed(),
+      });
+      sendJson(res, 200, {
+        ok: true,
+        answer: result.answer,
+        cached: result.cached,
+      });
+      return;
+    }
+
     if (url.pathname === '/api/feed') {
       const force = url.searchParams.get('refresh') === '1';
       const cached = getCachedFeed();
@@ -311,6 +342,14 @@ const server = http.createServer(async (req, res) => {
 
     sendRedirect(res, API_NOT_FOUND_URL);
   } catch (error) {
+    if (error instanceof AskError) {
+      sendJson(res, error.status, {
+        ok: false,
+        error: error.message,
+        code: error.code,
+      });
+      return;
+    }
     if (error instanceof FeedError) {
       sendJson(res, error.status, { error: error.message, code: error.code });
       return;

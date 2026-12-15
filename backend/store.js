@@ -66,6 +66,25 @@ function localFile(key) {
   return path.join(config.root, '.cache', 'store', `${safe}.json`);
 }
 
+const localCounters = new Map();
+
+export async function incr(key, ttlSeconds) {
+  if (isStoreConfigured()) {
+    const count = Number(await command(['INCR', key]));
+    await command(['EXPIRE', key, Math.max(1, Math.floor(ttlSeconds))]);
+    return count;
+  }
+
+  const now = Date.now();
+  const entry = localCounters.get(key);
+  if (!entry || entry.expires <= now) {
+    localCounters.set(key, { count: 1, expires: now + ttlSeconds * 1000 });
+    return 1;
+  }
+  entry.count += 1;
+  return entry.count;
+}
+
 export async function readJson(key) {
   if (isStoreConfigured()) {
     const raw = await command(['GET', key]);
@@ -79,9 +98,11 @@ export async function readJson(key) {
   }
 }
 
-export async function writeJson(key, value) {
+export async function writeJson(key, value, ttlSeconds) {
   if (isStoreConfigured()) {
-    await command(['SET', key, encode(value)]);
+    const args = ['SET', key, encode(value)];
+    if (ttlSeconds) args.push('EX', Math.max(1, Math.floor(ttlSeconds)));
+    await command(args);
     return;
   }
 
