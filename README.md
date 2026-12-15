@@ -152,7 +152,7 @@ Thêm Environment Variables cho Vercel:
 - `UPSTASH_REDIS_REST_TOKEN`
 - `QUEUE_TOKEN`, `QUEUE_ID` — nếu muốn footer hàng chờ hoạt động
 - `ALLOWED_ORIGINS` — thêm origin phụ nếu dùng custom domain/Cloudflare (cách nhau bằng dấu phẩy). Mặc định đã cho GitHub Pages và `ntu-checker-delta.vercel.app`.
-- `GEMINI_API_KEY` — bật trợ lý hỏi đáp ở góc dưới trái. Chỉ đặt trên Vercel; có thể đổi model bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
+- `GEMINI_API_KEY` — bật trợ lý hỏi đáp ở góc dưới phải. Chỉ đặt trên Vercel; đổi model chính bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`), tự chuyển sang `gemini-3.8-flash` rồi `gemini-3.6-flash` khi lỗi hoặc hết quota.
 
 Không cần đặt `NTU_TGC` trên Vercel vì Vercel không scrape. Không cần đặt `GEMINI_API_KEY` trên GitHub Actions.
 

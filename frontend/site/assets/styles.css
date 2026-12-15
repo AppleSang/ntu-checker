@@ -423,6 +423,12 @@
     background-clip: padding-box;
   }
   .feed::-webkit-scrollbar-thumb:hover { background: rgba(29, 29, 31, 0.26); background-clip: padding-box; }
+  body[data-page="activities"] .app { gap: 0; }
+  body[data-page="activities"] .feed {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-radius: 0;
+  }
 
   .footer {
     position: relative;
@@ -1409,7 +1415,7 @@
 
   .ask-fab {
     position: fixed;
-    left: 18px;
+    right: 18px;
     bottom: calc(58px + env(safe-area-inset-bottom));
     z-index: 80;
     display: grid;
@@ -1429,6 +1435,14 @@
   .ask-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(15, 23, 42, 0.2), inset 0 1px 0 #fff; }
   .ask-fab:active { transform: scale(0.97); }
   .ask-fab:focus-visible { outline: 3px solid var(--ntu-indigo); outline-offset: 3px; }
+  .ask-fab-inner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform-origin: 50% 100%;
+    animation: ask-fab-bounce 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
   .ask-fab-logo,
   .ask-fab-mark {
     position: absolute;
@@ -1449,6 +1463,14 @@
     0%, 42% { opacity: 0; transform: scale(0.88); }
     50%, 92% { opacity: 1; transform: scale(1); }
     100% { opacity: 0; transform: scale(0.88); }
+  }
+  @keyframes ask-fab-bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    8% { transform: translateY(0) scale(1.08, 0.92); }
+    28% { transform: translateY(-5px) scale(0.97, 1.03); }
+    48% { transform: translateY(0) scale(1.04, 0.96); }
+    62% { transform: translateY(-2px) scale(1); }
+    78%, 100% { transform: translateY(0) scale(1); }
   }
 
   .ask-dialog {
@@ -1895,6 +1917,16 @@
     filter: blur(22px) !important;
     opacity: 0.7;
   }
+  /* Giữ animation nhỏ của nút hỏi đáp để vẫn dễ nhận ra khi tắt giao diện đẹp. */
+  html.ui-off .ask-fab-inner {
+    animation: ask-fab-bounce 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+  }
+  html.ui-off .ask-fab-logo {
+    animation: ask-logo-swap 10s ease-in-out infinite !important;
+  }
+  html.ui-off .ask-fab-mark {
+    animation: ask-mark-swap 10s ease-in-out infinite !important;
+  }
   html.ui-off .watermark-line {
     animation: watermark-gradient 4s linear infinite alternate !important;
   }
@@ -2265,12 +2297,16 @@
   }
 
   @media (max-width: 640px) {
-    .ask-fab { left: 12px; bottom: calc(54px + env(safe-area-inset-bottom)); }
+    .ask-fab { right: 12px; bottom: calc(54px + env(safe-area-inset-bottom)); }
     .ask-dialog { padding: 18px 14px 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ask-fab-logo { display: none; }
-    .ask-fab-mark { opacity: 1; animation: none; }
+    .ask-fab-inner,
+    html.ui-off .ask-fab-inner { animation: none !important; }
+    .ask-fab-logo,
+    html.ui-off .ask-fab-logo { display: none; animation: none !important; }
+    .ask-fab-mark,
+    html.ui-off .ask-fab-mark { opacity: 1; animation: none !important; }
     .ask-typing span { animation: none; opacity: 0.6; }
   }

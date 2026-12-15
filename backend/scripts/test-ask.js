@@ -12,6 +12,7 @@ const {
   answerQuestion,
   buildContext,
   extractAnswer,
+  modelCandidates,
   normalizeQuestion,
 } = await import('../../backend/ask.js');
 const { default: handler } = await import('../../api/[...path].js');
@@ -110,4 +111,50 @@ const postAsk = await request('POST', '/api/ask', JSON.stringify({ question: 'S�
 assert.equal(postAsk.statusCode, 503);
 assert.equal(JSON.parse(postAsk.body).code, 'AI_NOT_CONFIGURED');
 
-console.log('PASS: chat hỏi đáp chặn sai method, thiếu key và xử lý context đúng.');
+delete process.env.GEMINI_MODEL;
+assert.deepEqual(modelCandidates(), [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+]);
+process.env.GEMINI_MODEL = 'gemini-3.8-flash';
+assert.deepEqual(modelCandidates(), ['gemini-3.8-flash', 'gemini-3.6-flash']);
+delete process.env.GEMINI_MODEL;
+
+process.env.GEMINI_API_KEY = 'test-key';
+const feed = { updatedAt: new Date().toISOString(), items: [{ title: 'Sự kiện A' }] };
+const realFetch = global.fetch;
+const jsonResponse = (status, body) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+
+let calls = [];
+global.fetch = async (_url, options) => {
+  calls.push(JSON.parse(options.body).model);
+  return jsonResponse(401, { error: 'bad key' });
+};
+await assert.rejects(
+  answerQuestion(`Không fallback ${Date.now()}`, { ip: '127.0.0.2', feed }),
+  (error) => error instanceof AskError && error.code === 'AI_UNAVAILABLE',
+);
+assert.deepEqual(calls, ['gemini-3.5-flash-lite'], '401 không được thử model khác');
+
+calls = [];
+let attempts = 0;
+global.fetch = async (_url, options) => {
+  calls.push(JSON.parse(options.body).model);
+  attempts += 1;
+  if (attempts === 1) return jsonResponse(429, { error: 'quota' });
+  return jsonResponse(200, {
+    steps: [{ type: 'model_output', content: [{ type: 'text', text: 'Câu trả lời dự phòng' }] }],
+  });
+};
+const fallback = await answerQuestion(`Fallback ${Date.now()}`, { ip: '127.0.0.3', feed });
+assert.equal(fallback.answer, 'Câu trả lời dự phòng');
+assert.deepEqual(calls, ['gemini-3.5-flash-lite', 'gemini-3.8-flash']);
+global.fetch = realFetch;
+delete process.env.GEMINI_API_KEY;
+
+console.log('PASS: chat hỏi đáp chặn sai method, thiếu key, fallback model và context đúng.');
