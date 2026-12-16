@@ -1017,14 +1017,18 @@ async function scrapeAll() {
     }
 
     if (inBoard > 0) {
+      const boardWaitMs = Math.min(15000, config.navTimeoutMs);
       await Promise.race([
         boardRowsReady,
-        new Promise((resolve) => setTimeout(resolve, 2000)),
+        new Promise((resolve) => setTimeout(resolve, boardWaitMs)),
       ]);
       if (timing) {
         console.error(
           `[feed] board-rows ${Date.now() - startedAt}ms (${boardRows.size})`,
         );
+      }
+      if (boardRows.size === 0) {
+        console.error('[feed] board API rows chưa sẵn sàng, dùng dữ liệu DOM.');
       }
     }
 

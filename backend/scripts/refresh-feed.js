@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { flushAudienceLabels } from '../audience-labels.js';
 import { getFeed, closeBrowser } from '../feed.js';
 import { runLogin, LoginError } from '../login.js';
 import {
@@ -120,6 +121,9 @@ async function main() {
     }
 
     feed = await getFeed({ force: true, ignoreThrottle: true });
+    await flushAudienceLabels().catch((error) => {
+      console.error('[refresh] label save failed:', error.message);
+    });
 
     await writeFeed(feed);
 

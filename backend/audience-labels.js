@@ -1,8 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
+import { isStoreConfigured, readJson, writeJson } from './store.js';
 
 const LABELS_FILE = path.join(config.root, 'backend', 'data', 'audience-labels.json');
+const LABELS_KEY = 'ntu:audience-labels:v1';
 
 const DEFAULT_LABELS = {
   cohorts: {
@@ -41,7 +43,9 @@ async function loadLabels() {
   if (loaded) return;
   loaded = true;
   try {
-    const raw = JSON.parse(await fs.readFile(LABELS_FILE, 'utf8'));
+    const raw = isStoreConfigured()
+      ? await readJson(LABELS_KEY)
+      : JSON.parse(await fs.readFile(LABELS_FILE, 'utf8'));
     for (const kind of Object.keys(labels)) {
       if (!isObject(raw?.[kind])) continue;
       for (const [id, label] of Object.entries(raw[kind])) {
@@ -61,18 +65,29 @@ function scheduleSave() {
     saveTimer = null;
     saveLabels().catch(() => {});
   }, 250);
-  if (typeof saveTimer.unref === 'function') saveTimer.unref();
 }
 
 async function saveLabels() {
-  await fs.mkdir(path.dirname(LABELS_FILE), { recursive: true });
   const payload = {};
   for (const kind of Object.keys(labels)) {
     payload[kind] = Object.fromEntries(
       Object.entries(labels[kind]).sort(([a], [b]) => a.localeCompare(b)),
     );
   }
+  if (isStoreConfigured()) {
+    await writeJson(LABELS_KEY, payload);
+    return;
+  }
+  await fs.mkdir(path.dirname(LABELS_FILE), { recursive: true });
   await fs.writeFile(LABELS_FILE, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+}
+
+export async function flushAudienceLabels() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  await saveLabels();
 }
 
 export async function initAudienceLabels() {
@@ -139,5 +154,3 @@ export function normalizeAudience(audience) {
     ? normalized
     : null;
 }
-
-export { LABELS_FILE };

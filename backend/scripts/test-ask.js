@@ -15,6 +15,7 @@ const {
   mapsUrlForLocation,
   modelCandidates,
   normalizeQuestion,
+  readJsonBody,
 } = await import('../../backend/ask.js');
 const { default: handler } = await import('../../api/[...path].js');
 
@@ -193,6 +194,13 @@ assert.ok(Date.now() - timeoutStartedAt < 4000, 'phải dừng timeout trong ng�
 global.fetch = realFetch;
 delete process.env.GEMINI_API_KEY;
 
+const smallBody = await readJsonBody({ body: { question: 'Sự kiện nào?' } });
+assert.equal(smallBody.question, 'Sự kiện nào?');
+await assert.rejects(
+  readJsonBody({ body: { question: 'x'.repeat(5000) } }),
+  (error) => error instanceof AskError && error.code === 'BAD_QUESTION',
+);
+
 console.log(
-  'PASS: chat hỏi đáp chặn sai method, thiếu key, fallback model, timeout và context đúng.',
+  'PASS: chat hỏi đáp chặn sai method, giới hạn body, thiếu key, fallback model, timeout và context đúng.',
 );

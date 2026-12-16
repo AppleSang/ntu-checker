@@ -70,6 +70,15 @@ export function withThumbProxy(data) {
   };
 }
 
+export function isCurrentFeedThumb(feed, value) {
+  const target = allowedThumbUrl(value);
+  if (!target || !feed || !Array.isArray(feed.items)) return false;
+  return feed.items.some((item) => {
+    const source = allowedThumbUrl(item && item.thumbnail);
+    return source && source === target;
+  });
+}
+
 export async function fetchThumb(src) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), THUMB_TIMEOUT_MS);

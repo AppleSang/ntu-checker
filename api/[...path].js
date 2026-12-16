@@ -1,8 +1,22 @@
-import { config } from '../backend/config.js';
 import { isStoreConfigured, readFeed, readStatus } from '../backend/store.js';
 import { getQueueStatus, refreshQueue } from '../backend/queue.js';
 import { findEventByCode, normalizeEventCode } from '../backend/event-code.js';
-import { createThumbServer, withThumbProxy } from '../backend/media.js';
+import {
+  createThumbServer,
+  isCurrentFeedThumb,
+  withThumbProxy,
+} from '../backend/media.js';
+import {
+  API_NOT_FOUND_URL,
+  KNOWN_API_ROUTES,
+  applyCors,
+  hostOf,
+  isAllowedRequest,
+  isApiRequest,
+  requestSourceOrigin,
+  sendJson,
+  sendRedirect,
+} from '../backend/api-common.js';
 import {
   AskError,
   answerQuestion,
@@ -11,132 +25,9 @@ import {
 } from '../backend/ask.js';
 import { checkBotId } from 'botid/server';
 
-const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
-const YOUTUBE_URL = API_NOT_FOUND_URL;
-const KNOWN_API_ROUTES = new Set([
-  '/api/feed',
-  '/api/event',
-  '/api/queue',
-  '/api/status',
-  '/api/health',
-  '/api/thumb',
-  '/api/ask',
-]);
 const BOTID_PROTECTED_ROUTES = new Set(['/api/feed', '/api/queue', '/api/ask']);
 const LEGACY_PAGES_ORIGIN = 'https://applesang.github.io';
-const ALLOWED_API_ORIGINS = new Set(
-  [
-    'https://applesang.github.io',
-    'https://ntu-checker-delta.vercel.app',
-    'https://ntu-event.anhsang.qzz.io',
-    ...config.allowedOrigins,
-  ]
-    .map((value) => {
-      try {
-        return new URL(value).origin;
-      } catch {
-        return '';
-      }
-    })
-    .filter(Boolean),
-);
-const ALLOWED_API_HOSTS = new Set(
-  [...ALLOWED_API_ORIGINS].map((value) => new URL(value).hostname.toLowerCase()),
-);
-const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 const serveThumb = createThumbServer({ fallbackUrl: '/assets/cover-default.webp' });
-
-function hostOf(req) {
-  return String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost');
-}
-
-function hostnameOf(host) {
-  try {
-    return new URL(`http://${host}`).hostname.toLowerCase();
-  } catch {
-    return '';
-  }
-}
-
-function isLocalHost(host) {
-  const name = hostnameOf(host);
-  return name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '[::1]';
-}
-
-function isAllowedOrigin(origin, host) {
-  if (!origin) return false;
-  let normalized;
-  try {
-    normalized = new URL(origin).origin;
-  } catch {
-    return false;
-  }
-  if (ALLOWED_API_ORIGINS.has(normalized)) return true;
-  return isLocalHost(host) && LOCAL_ORIGIN.test(normalized);
-}
-
-function isAllowedRequest(req, host) {
-  const mode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();
-  const dest = String(req.headers['sec-fetch-dest'] || '').toLowerCase();
-  if (mode === 'navigate' || dest === 'document') return false;
-  if (req.headers.origin) return isAllowedOrigin(req.headers.origin, host);
-  const referer = req.headers.referer;
-  if (referer) {
-    try {
-      return isAllowedOrigin(new URL(referer).origin, host);
-    } catch {
-      return false;
-    }
-  }
-  const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
-  return site === 'same-origin' && ALLOWED_API_HOSTS.has(hostnameOf(host));
-}
-
-function isApiRequest(pathname) {
-  return pathname === '/api' || pathname.startsWith('/api/');
-}
-
-function requestSourceOrigin(req) {
-  const candidate = req.headers.origin || req.headers.referer;
-  if (!candidate) return '';
-  try {
-    return new URL(candidate).origin;
-  } catch {
-    return '';
-  }
-}
-
-function applyCors(req, res) {
-  res.setHeader('Vary', 'Origin');
-  const origin = req.headers.origin;
-  if (!origin) return;
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    req.headers['access-control-request-headers'] || 'Content-Type',
-  );
-  res.setHeader('Access-Control-Max-Age', '600');
-}
-
-function sendJson(res, status, body, cacheControl = 'no-store') {
-  const payload = JSON.stringify(body);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': cacheControl,
-    'content-length': Buffer.byteLength(payload),
-  });
-  res.end(payload);
-}
-
-function sendRedirect(res, location) {
-  res.writeHead(302, {
-    location,
-    'cache-control': 'no-store',
-    'content-length': 0,
-  });
-  res.end();
-}
 
 async function verifyBotId(req) {
   try {
@@ -178,7 +69,7 @@ export default async function handler(req, res) {
   }
 
   if (isApiRequest(url.pathname) && !isAllowedRequest(req, host)) {
-    sendRedirect(res, YOUTUBE_URL);
+    sendRedirect(res, API_NOT_FOUND_URL);
     return;
   }
   applyCors(req, res);
@@ -297,7 +188,9 @@ export default async function handler(req, res) {
     }
 
     if (url.pathname === '/api/thumb') {
-      await serveThumb(res, url.searchParams.get('src'));
+      const feed = await readFeed();
+      const src = url.searchParams.get('src');
+      await serveThumb(res, isCurrentFeedThumb(feed, src) ? src : '');
       return;
     }
 

@@ -16,7 +16,21 @@ import {
   stopQueue,
 } from './queue.js';
 import { findEventByCode, normalizeEventCode } from './event-code.js';
-import { createThumbServer, withThumbProxy } from './media.js';
+import {
+  createThumbServer,
+  isCurrentFeedThumb,
+  withThumbProxy,
+} from './media.js';
+import {
+  API_NOT_FOUND_URL,
+  KNOWN_API_ROUTES,
+  applyCors,
+  hostOf,
+  isAllowedRequest,
+  isApiRequest,
+  sendJson,
+  sendRedirect,
+} from './api-common.js';
 import {
   AskError,
   answerQuestion,
@@ -24,124 +38,12 @@ import {
   readJsonBody,
 } from './ask.js';
 
-const API_NOT_FOUND_URL = 'https://youtube.com/watch?v=cE0wfjsybIQ';
-const YOUTUBE_URL = API_NOT_FOUND_URL;
-const KNOWN_API_ROUTES = new Set([
-  '/api/feed',
-  '/api/event',
-  '/api/queue',
-  '/api/status',
-  '/api/health',
-  '/api/thumb',
-  '/api/ask',
-]);
-const ALLOWED_API_ORIGINS = new Set(
-  [
-    'https://applesang.github.io',
-    'https://ntu-checker-delta.vercel.app',
-    'https://ntu-event.anhsang.qzz.io',
-    ...config.allowedOrigins,
-  ]
-    .map((value) => {
-      try {
-        return new URL(value).origin;
-      } catch {
-        return '';
-      }
-    })
-    .filter(Boolean),
-);
-const ALLOWED_API_HOSTS = new Set(
-  [...ALLOWED_API_ORIGINS].map((value) => new URL(value).hostname.toLowerCase()),
-);
-const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 const serveThumb = createThumbServer({
   cacheDir: path.join(config.root, '.cache', 'thumbs'),
   fallbackFile: path.join(config.publicDir, 'assets', 'cover-default.webp'),
 });
 
 let lastWarmupFailureAt = 0;
-
-function hostnameOf(host) {
-  try {
-    return new URL(`http://${host}`).hostname.toLowerCase();
-  } catch {
-    return '';
-  }
-}
-
-function isLocalHost(host) {
-  const name = hostnameOf(host);
-  return name === 'localhost' || name === '127.0.0.1' || name === '::1' || name === '[::1]';
-}
-
-function isAllowedOrigin(origin, host) {
-  if (!origin) return false;
-  let normalized;
-  try {
-    normalized = new URL(origin).origin;
-  } catch {
-    return false;
-  }
-  if (ALLOWED_API_ORIGINS.has(normalized)) return true;
-  return isLocalHost(host) && LOCAL_ORIGIN.test(normalized);
-}
-
-function isAllowedRequest(req, host) {
-  const mode = String(req.headers['sec-fetch-mode'] || '').toLowerCase();
-  const dest = String(req.headers['sec-fetch-dest'] || '').toLowerCase();
-  if (mode === 'navigate' || dest === 'document') return false;
-  if (req.headers.origin) return isAllowedOrigin(req.headers.origin, host);
-  const referer = req.headers.referer;
-  if (referer) {
-    try {
-      return isAllowedOrigin(new URL(referer).origin, host);
-    } catch {
-      return false;
-    }
-  }
-  const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
-  return site === 'same-origin' && ALLOWED_API_HOSTS.has(hostnameOf(host));
-}
-
-function isApiRequest(pathname) {
-  return pathname === '/api' || pathname.startsWith('/api/');
-}
-
-function applyCors(req, res) {
-  const origin = req.headers.origin;
-  if (!origin) return;
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    req.headers['access-control-request-headers'] || 'Content-Type',
-  );
-  res.setHeader('Access-Control-Max-Age', '600');
-  if (req.headers['access-control-request-private-network'] === 'true') {
-    res.setHeader('Access-Control-Allow-Private-Network', 'true');
-  }
-}
-
-function sendJson(res, status, body) {
-  const payload = JSON.stringify(body);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(payload),
-  });
-  res.end(payload);
-}
-
-function sendRedirect(res, location) {
-  res.writeHead(302, {
-    location,
-    'cache-control': 'no-store',
-    'content-length': 0,
-  });
-  res.end();
-}
 
 function ensureWarmup() {
   if (isFeedWarming()) return;
@@ -193,7 +95,8 @@ function startAutoRefresh() {
 
 const server = http.createServer(async (req, res) => {
   const startedAt = Date.now();
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const host = hostOf(req);
+  const url = new URL(req.url, `http://${host}`);
   const origin = req.headers.origin || '-';
 
   res.on('finish', () => {
@@ -211,11 +114,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (isApiRequest(url.pathname) && !isAllowedRequest(req, req.headers.host)) {
-    sendRedirect(res, YOUTUBE_URL);
+  if (isApiRequest(url.pathname) && !isAllowedRequest(req, host)) {
+    sendRedirect(res, API_NOT_FOUND_URL);
     return;
   }
-  applyCors(req, res);
+  applyCors(req, res, { allowPrivateNetwork: true });
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -315,7 +218,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/thumb') {
-      await serveThumb(res, url.searchParams.get('src'));
+      const cached = getCachedFeed();
+      const src = url.searchParams.get('src');
+      await serveThumb(res, isCurrentFeedThumb(cached, src) ? src : '');
       return;
     }
 

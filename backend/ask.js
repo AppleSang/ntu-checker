@@ -180,12 +180,20 @@ export function clientIp(req) {
 export async function readJsonBody(req) {
   if (req && req.body !== undefined) {
     try {
-      if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
-      if (Buffer.isBuffer(req.body)) {
-        return JSON.parse(req.body.toString('utf8') || '{}');
+      const raw =
+        typeof req.body === 'string'
+          ? req.body
+          : Buffer.isBuffer(req.body)
+            ? req.body.toString('utf8')
+            : JSON.stringify(req.body);
+      if (Buffer.byteLength(raw || '') > MAX_BODY_BYTES) {
+        throw new AskError('BAD_QUESTION', 'Câu hỏi quá dài.', 400);
       }
-      return req.body;
-    } catch {
+      return typeof req.body === 'string' || Buffer.isBuffer(req.body)
+        ? JSON.parse(raw || '{}')
+        : req.body;
+    } catch (error) {
+      if (error instanceof AskError) throw error;
       throw new AskError('BAD_QUESTION', 'Dữ liệu gửi lên không hợp lệ.', 400);
     }
   }

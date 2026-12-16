@@ -126,5 +126,3 @@ export function readStatus() {
 export function writeStatus(status) {
   return writeJson(STATUS_KEY, status);
 }
-
-export const storeKeys = { feed: FEED_KEY, status: STATUS_KEY };

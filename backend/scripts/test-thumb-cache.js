@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createThumbServer, thumbFetchUrl } from '../media.js';
+import { createThumbServer, isCurrentFeedThumb, thumbFetchUrl } from '../media.js';
 
 function createRes() {
   return {
@@ -66,7 +66,14 @@ try {
   assert.match(fallback.headers['cache-control'], /\bpublic\b/);
   assert.match(fallback.headers['cache-control'], /s-maxage=300/);
 
-  console.log('PASS: thumbnail cache công khai, có s-maxage và cache được ở CDN.');
+  assert.equal(isCurrentFeedThumb({ items: [{ thumbnail: source }] }, source), true);
+  assert.equal(
+    isCurrentFeedThumb({ items: [{ thumbnail: 'https://ntu.connections.vn/other.jpg' }] }, source),
+    false,
+  );
+  assert.equal(isCurrentFeedThumb(null, source), false);
+
+  console.log('PASS: thumbnail cache công khai, có s-maxage, cache CDN và chỉ cho ảnh trong feed.');
 } finally {
   globalThis.fetch = originalFetch;
   await fs.rm(cacheDir, { recursive: true, force: true });

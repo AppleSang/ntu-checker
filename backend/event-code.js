@@ -1,4 +1,3 @@
-const QR_BASE = 'https://qr-ntu.connections.com.vn/';
 const QR_PREFIX = 'hdnk';
 
 function decodeComponent(value) {
@@ -53,12 +52,6 @@ export function normalizeEventCode(value) {
     eventId: match[2],
     decoded,
   };
-}
-
-export function targetForCode(value) {
-  const info = typeof value === 'string' ? normalizeEventCode(value) : value;
-  if (!info) return '';
-  return `${QR_BASE}?hdnk=${QR_PREFIX}${info.code}`;
 }
 
 /**
