@@ -6,14 +6,14 @@
 ## 1. Thông tin nhóm
 
 - **Tên nhóm:** [Tên nhóm]
-- **Giảng viên hướng dẫn:** [Tên giảng viên]
-- **Học phần:** [Mã học phần] — Kỹ năng số
+- **Giảng viên hướng dẫn:** Phạm Thị Thu Thúy
+- **Học phần:** INT6001 — Kỹ năng số
 - **Kho mã nguồn:** https://github.com/AppleSang/ntu-checker (kho private; cấp quyền cho giảng viên khi nộp)
 - **Sản phẩm đang chạy:** https://ntu-checker-delta.vercel.app/
 
 | Vai trò | Họ và tên | MSSV | Lớp | Phân công chính |
 |---|---|---|---|---|
-| Nhóm trưởng | [Họ và tên] | [MSSV] | [Lớp] | Điều phối, nội dung, kiểm thử |
+| | Nguyễn Anh Sang | 68132819 | 68.CNTT-CLC | |
 | Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Giao diện, responsive |
 | Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Dữ liệu, mã QR, kiểm thử |
 | Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Tài liệu, minh chứng, báo cáo |
@@ -144,7 +144,7 @@ Xem `TAI_LIEU_THAM_KHAO.md` — 8 nguồn, gồm NTU Connections, website NTU, W
 ## 11. Liên hệ
 
 - GitHub công khai: https://github.com/AppleSang
-- Email nhóm: `[Email liên hệ]`
+- Email liên hệ: sang.na.68cntt@ntu.edu.vn
 - Sản phẩm: https://ntu-checker-delta.vercel.app/
 
 > Trước khi nộp: điền đủ thông tin nhóm, cấp quyền kho private cho giảng viên, chạy lại kiểm thử và xuất lại PDF nếu có sửa bìa.

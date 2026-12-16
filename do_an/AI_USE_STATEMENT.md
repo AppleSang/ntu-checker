@@ -3,9 +3,9 @@
 ## 1. Thông tin nhóm
 
 - **Nhóm:** [Tên nhóm]
-- **Thành viên:** [Họ và tên] — [MSSV] — [Lớp]
-- **Giảng viên hướng dẫn:** [Tên giảng viên]
-- **Học phần:** [Mã học phần] — Kỹ năng số
+- **Thành viên:** Nguyễn Anh Sang — 68132819 — 68.CNTT-CLC
+- **Giảng viên hướng dẫn:** Phạm Thị Thu Thúy
+- **Học phần:** INT6001 — Kỹ năng số
 
 ## 2. Công cụ AI đã dùng
 
