@@ -1679,17 +1679,25 @@ function isAllowedAskMapUrl(raw) {
   }
 }
 
+function normalizeAskDisplayText(value) {
+  return String(value ?? '')
+    .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, ' ')
+    .normalize('NFC');
+}
+
 function renderAskMessageContent(node, role, text, extraClass) {
+  const content = normalizeAskDisplayText(text);
   if (role !== 'bot' || extraClass === 'ask-error') {
-    node.textContent = text;
+    node.textContent = content;
     return;
   }
   const pattern = /\[([^\]\n]{1,80})\]\((https:\/\/(?:www\.|maps\.)?google\.com\/maps\/[^\s)]+)\)|(https:\/\/(?:www\.|maps\.)?google\.com\/maps\/[^\s)]+)/g;
   let lastIndex = 0;
   let match;
-  while ((match = pattern.exec(text)) !== null) {
+  while ((match = pattern.exec(content)) !== null) {
     if (match.index > lastIndex) {
-      node.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      node.appendChild(document.createTextNode(content.slice(lastIndex, match.index)));
     }
     const url = match[2] || match[3];
     const label = match[2] ? match[1].trim() || 'Mở Google Maps' : 'Mở Google Maps';
@@ -1706,8 +1714,8 @@ function renderAskMessageContent(node, role, text, extraClass) {
     }
     lastIndex = match.index + match[0].length;
   }
-  if (lastIndex < text.length) {
-    node.appendChild(document.createTextNode(text.slice(lastIndex)));
+  if (lastIndex < content.length) {
+    node.appendChild(document.createTextNode(content.slice(lastIndex)));
   }
 }
 

@@ -88,9 +88,28 @@ assert.ok(!context.includes('x'.repeat(401)), 'mô tả phải bị cắt còn 4
 const expectedMapsUrl =
   'https://www.google.com/maps/search/?api=1&query=' +
   encodeURIComponent('Hội trường 2, Trường Đại học Nha Trang, Nha Trang');
+const mapsUrlFor = (query) =>
+  'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
 assert.equal(mapsUrlForLocation('Hội trường 2'), expectedMapsUrl);
+assert.equal(mapsUrlForLocation('Hội trường 2'.normalize('NFD')), expectedMapsUrl);
+assert.equal(mapsUrlForLocation('Hội\u200B trường 2'), expectedMapsUrl);
+assert.equal(normalizeQuestion('Hội trường 2'.normalize('NFD')), 'Hội trường 2');
 assert.equal(mapsUrlForLocation('Online'), '');
 assert.equal(mapsUrlForLocation('Trực tuyến qua Zoom'), '');
+assert.equal(mapsUrlForLocation('Số 18 Trần Phú'), mapsUrlFor('Số 18 Trần Phú'));
+assert.equal(
+  mapsUrlForLocation('Phòng 302, Nhà A'),
+  mapsUrlFor('Phòng 302, Nhà A, Trường Đại học Nha Trang, Nha Trang'),
+);
+assert.equal(mapsUrlForLocation('Vinpearl Nha Trang'), mapsUrlFor('Vinpearl Nha Trang'));
+assert.equal(
+  mapsUrlForLocation('Phòng (A)'),
+  'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent('Phòng (A), Trường Đại học Nha Trang, Nha Trang').replace(
+      /[()]/g,
+      (char) => (char === '(' ? '%28' : '%29'),
+    ),
+);
 assert.match(
   buildContext({ items: [{ title: 'B', detail: { location: 'Hội trường 2' } }] }),
   /Bản đồ: https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/,
