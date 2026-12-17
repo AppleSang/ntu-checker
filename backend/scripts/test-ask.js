@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 
 process.env.QUEUE_TOKEN = '';
 process.env.QUEUE_ID = '';
+process.env.STORE_QUEUE_KEY = 'ntu:test-disabled-queue';
 delete process.env.VERCEL;
 process.env.NODE_ENV = 'development';
 delete process.env.GEMINI_API_KEY;

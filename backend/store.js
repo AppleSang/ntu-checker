@@ -6,6 +6,7 @@ import { config } from './config.js';
 const VALUE_PREFIX = 'gz1:';
 const FEED_KEY = process.env.STORE_FEED_KEY || 'ntu:feed';
 const STATUS_KEY = process.env.STORE_STATUS_KEY || 'ntu:status';
+const QUEUE_AUTH_KEY = process.env.STORE_QUEUE_KEY || 'ntu:queue-auth';
 const REQUEST_TIMEOUT_MS = 10000;
 
 function restUrl() {
@@ -125,4 +126,12 @@ export function readStatus() {
 
 export function writeStatus(status) {
   return writeJson(STATUS_KEY, status);
+}
+
+export function readQueueAuth() {
+  return readJson(QUEUE_AUTH_KEY);
+}
+
+export function writeQueueAuth(auth, ttlSeconds) {
+  return writeJson(QUEUE_AUTH_KEY, auth, ttlSeconds);
 }

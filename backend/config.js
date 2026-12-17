@@ -58,4 +58,7 @@ export const config = {
     'https://queue.connections.vn/api/web/access/queue',
   queueToken: String(process.env.QUEUE_TOKEN || '').trim(),
   queueId: String(process.env.QUEUE_ID || '').trim(),
+  // MSSV dùng khi scraper vào trang QR để lấy token queue; có thể override bằng QUEUE_MSSV.
+  queueMssv: String(process.env.QUEUE_MSSV || '68132819').trim(),
+  queueAuthTtlSeconds: Number(process.env.QUEUE_AUTH_TTL_SECONDS || 6 * 60 * 60),
 };

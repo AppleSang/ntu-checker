@@ -2,10 +2,12 @@ import { config } from '../config.js';
 import { flushAudienceLabels } from '../audience-labels.js';
 import { getFeed, closeBrowser } from '../feed.js';
 import { runLogin, LoginError } from '../login.js';
+import { captureQueueAuth } from '../queue-capture.js';
 import {
   isStoreConfigured,
   readStatus,
   writeFeed,
+  writeQueueAuth,
   writeStatus,
 } from '../store.js';
 
@@ -126,6 +128,18 @@ async function main() {
     });
 
     await writeFeed(feed);
+
+    try {
+      // Đóng context feed trước khi mở lại profile cho trang QR.
+      await closeBrowser();
+      const queueAuth = await captureQueueAuth(feed);
+      await writeQueueAuth(queueAuth, config.queueAuthTtlSeconds);
+      console.log(
+        `[refresh] queue auth saved q=${queueAuth.queueId} tokenLen=${queueAuth.token.length}`,
+      );
+    } catch (queueError) {
+      console.error(`[refresh] queue auth capture failed: ${queueError.message}`);
+    }
 
     const status = {
       ok: true,
