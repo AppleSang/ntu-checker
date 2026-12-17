@@ -147,6 +147,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         answer: result.answer,
         cached: result.cached,
+        sources: Array.isArray(result.sources) ? result.sources : [],
       });
       return;
     }
@@ -208,10 +209,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/status') {
+      const cached = getCachedFeed();
       sendJson(res, 200, {
         ok: true,
-        feed: getCachedFeed() ? 'ready' : 'loading',
+        feed: cached ? 'ready' : 'loading',
         warming: isFeedWarming(),
+        refresh: { updatedAt: cached ? cached.updatedAt : null },
         queue: getQueueStatus(),
       });
       return;

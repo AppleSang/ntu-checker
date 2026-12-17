@@ -8,6 +8,7 @@ const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 const MAX_QUESTION_LENGTH = 300;
 const MAX_BODY_BYTES = 4096;
 const MAX_EVENTS = 40;
+const MAX_RETRIEVED_EVENTS = 8;
 const MAX_DESCRIPTION_LENGTH = 400;
 const MAX_OUTPUT_TOKENS = 500;
 const REQUEST_TIMEOUT_MS = 10000;
@@ -124,6 +125,104 @@ export function mapsUrlForLocation(value) {
     (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase(),
   );
   return MAPS_SEARCH_URL + encoded;
+}
+
+const STOP_WORDS = new Set([
+  'la', 'va', 'cua', 'co', 'cho', 'toi', 'minh', 'ban', 'nhung', 'gi', 'nao', 'o', 'tai',
+  'trong', 'the', 'nay', 'do', 'duoc', 'khong', 'voi', 've', 'hoat', 'dong', 'su', 'kien',
+  'thong', 'tin', 'hay', 'muon', 'biet', 'hoi', 'mot', 'cac', 'nhung', 'theo', 'tu', 'den',
+  'sap', 'dien', 'ra', 'da', 'dang', 'se', 'lam', 'gi', 'the', 'nao', 'xin', 'vui', 'long',
+  'giup', 'tim', 'kiem', 'lich', 'toi', 'nay', 'tuan', 'thang', 'nam', 'co', 'khong',
+  'the', 'and', 'or', 'for', 'the', 'what', 'which', 'when', 'where', 'how', 'is', 'are',
+]);
+
+function foldText(value) {
+  return normalizeText(value)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+}
+
+function queryTerms(question) {
+  return [
+    ...new Set(
+      foldText(question)
+        .split(/[^a-z0-9]+/)
+        .filter((term) => term.length >= 2 && !STOP_WORDS.has(term)),
+    ),
+  ];
+}
+
+function itemFields(item) {
+  const detail = item && item.detail && typeof item.detail === 'object' ? item.detail : {};
+  return [
+    [foldText(`${item?.title || ''} ${detail.title || ''}`), 4],
+    [foldText(`${detail.unit || ''} ${detail.category || ''}`), 3],
+    [foldText(detail.location || ''), 2],
+    [foldText(`${detail.eligibility || ''} ${audienceText(detail.audience)}`), 2],
+    [foldText(detail.description || ''), 1],
+  ];
+}
+
+function fieldHasTerm(text, term) {
+  if (!text) return false;
+  if (term.length <= 2) return text.split(/[^a-z0-9]+/).includes(term);
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}`).test(text);
+}
+
+export function selectRelevantItems(feed, question, limit = MAX_RETRIEVED_EVENTS) {
+  const items = feed && Array.isArray(feed.items) ? feed.items : [];
+  if (!items.length) return [];
+  const max = Math.max(1, Math.min(Number(limit) || MAX_RETRIEVED_EVENTS, MAX_EVENTS));
+  const terms = queryTerms(question);
+  if (!terms.length) return items.slice(0, max);
+
+  const foldedQuestion = foldText(question);
+  const scored = items.map((item, index) => {
+    const fields = itemFields(item);
+    let score = 0;
+    for (const term of terms) {
+      for (const [text, weight] of fields) {
+        if (fieldHasTerm(text, term)) score += weight;
+      }
+    }
+    const foldedTitle = fields[0][0];
+    if (foldedTitle.length >= 8 && foldedQuestion.includes(foldedTitle)) score += 5;
+    return { item, index, score };
+  });
+  const matched = scored
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, max);
+  return (matched.length ? matched : scored.slice(0, max)).map((entry) => entry.item);
+}
+
+export function officialEventUrl(value) {
+  try {
+    const url = new URL(String(value || '').trim());
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+    if (!/(^|\.)(connections\.vn|connections\.com\.vn|ntu\.edu\.vn)$/i.test(url.hostname)) {
+      return '';
+    }
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+function buildSources(items) {
+  return items
+    .map((item) => {
+      const detail = item && item.detail && typeof item.detail === 'object' ? item.detail : {};
+      const title = fieldText(item && item.title, 180) || fieldText(detail.title, 180);
+      const url = officialEventUrl(item && item.url);
+      if (!title || !url) return null;
+      return { id: fieldText(item && item.id, 120) || null, title, url };
+    })
+    .filter(Boolean)
+    .slice(0, MAX_RETRIEVED_EVENTS);
 }
 
 export function buildContext(feed) {
@@ -309,7 +408,9 @@ export async function answerQuestion(value, options = {}) {
   }
 
   const feed = options.feed || (await readFeed());
-  const context = buildContext(feed);
+  const selectedItems = selectRelevantItems(feed, question);
+  const context = buildContext({ items: selectedItems });
+  const sources = buildSources(selectedItems);
   if (!context) {
     throw new AskError(
       'NO_FEED',
@@ -350,7 +451,11 @@ export async function answerQuestion(value, options = {}) {
   const cacheKey = `ntu:ask:cache:${hash(`${feed && feed.updatedAt ? feed.updatedAt : ''}|${question.toLowerCase()}`)}`;
   const cached = await readJson(cacheKey).catch(() => null);
   if (cached && typeof cached.answer === 'string' && cached.answer) {
-    return { answer: cached.answer, cached: true };
+    return {
+      answer: cached.answer,
+      cached: true,
+      sources: Array.isArray(cached.sources) ? cached.sources : sources,
+    };
   }
 
   const models = modelCandidates();
@@ -362,8 +467,8 @@ export async function answerQuestion(value, options = {}) {
     try {
       const answer = await callGemini(question, context, apiKey, models[index], timeoutMs);
       if (index > 0) console.error(`[ask] dùng model dự phòng ${models[index]}`);
-      await writeJson(cacheKey, { answer }, CACHE_TTL_SECONDS).catch(() => {});
-      return { answer, cached: false };
+      await writeJson(cacheKey, { answer, sources }, CACHE_TTL_SECONDS).catch(() => {});
+      return { answer, cached: false, sources };
     } catch (error) {
       lastError = error;
       if (!(error instanceof AskError) || !error.retryable) throw error;

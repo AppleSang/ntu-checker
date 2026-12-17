@@ -1,7 +1,7 @@
 // URL backend API. Đổi trong assets/config.js khi deploy backend công khai.
 const API_BASE = window.NTU_API_BASE !== undefined ? window.NTU_API_BASE : 'http://127.0.0.1:12345';
 const QR_QUEUE_ENABLED = window.NTU_QR_QUEUE_ENABLED !== false;
-const state = { items: [], loading: false };
+const state = { items: [], loading: false, filters: { query: '', status: 'all', group: 'all' } };
 const apiUrl = (path) => API_BASE + path;
 const imageUrl = (value) => {
   const url = String(value || '');
@@ -17,6 +17,7 @@ function formatFooterUpdated(value) {
 }
 function setFooterUpdated(value) {
   if (!footerUpdated) return;
+  updateSyncWarning(value);
   const formatted = formatFooterUpdated(value);
   if (!formatted) {
     footerUpdated.hidden = true;
@@ -26,11 +27,39 @@ function setFooterUpdated(value) {
   footerUpdated.textContent = 'Cập nhật lần cuối: ' + formatted;
   footerUpdated.hidden = false;
 }
+let feedUpdatedValue = null;
+let latestRefreshStatus = null;
+function updateSyncWarning(updatedAt, refresh) {
+  if (updatedAt !== undefined) feedUpdatedValue = updatedAt;
+  if (refresh !== undefined) latestRefreshStatus = refresh;
+  const warning = document.getElementById('syncWarning');
+  if (!warning) return;
+  const stamp = new Date(feedUpdatedValue || '').getTime();
+  const ageMs = Number.isFinite(stamp) ? Date.now() - stamp : 0;
+  const failed = latestRefreshStatus && latestRefreshStatus.ok === false;
+  let message = '';
+  if (failed) {
+    const detail = latestRefreshStatus.message ? ': ' + String(latestRefreshStatus.message).slice(0, 160) : '';
+    message = 'Lần đồng bộ gần nhất gặp lỗi' + detail + '. Dữ liệu hiển thị có thể chưa được cập nhật.';
+  } else if (Number.isFinite(stamp) && ageMs > 24 * 60 * 60 * 1000) {
+    message = 'Bảng tin đã hơn 24 giờ chưa cập nhật. Hãy kiểm tra lịch đồng bộ hoặc bấm Làm mới.';
+  } else if (Number.isFinite(stamp) && ageMs > 2 * 60 * 60 * 1000) {
+    message = 'Bảng tin chưa được cập nhật trong hơn 2 giờ qua. Thông tin có thể đã thay đổi.';
+  }
+  warning.textContent = message;
+  warning.hidden = !message;
+}
 const grid = document.getElementById('grid');
 const feed = document.getElementById('feed');
 const starfield = document.getElementById('starfield');
 const footerQueue = document.getElementById('footerQueue');
 const footerUpdated = document.getElementById('footerUpdated');
+const feedTools = document.getElementById('feedTools');
+const feedSearch = document.getElementById('feedSearch');
+const filterStatus = document.getElementById('filterStatus');
+const filterGroup = document.getElementById('filterGroup');
+const clearFilters = document.getElementById('clearFilters');
+const filterCount = document.getElementById('filterCount');
 const queueValue = document.getElementById('queueValue');
 const refreshBtn = document.getElementById('refresh');
 const uiToggle = document.getElementById('uiToggle');
@@ -134,6 +163,83 @@ function safeUrl(value) {
   } catch {
     return '';
   }
+}
+
+function safeEventUrl(value) {
+  const target = safeUrl(value);
+  if (!target) return '';
+  try {
+    const url = new URL(target);
+    return /(^|\.)(connections\.vn|connections\.com\.vn|ntu\.edu\.vn)$/i.test(url.hostname) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function normalizeFilterText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function itemGroup(item) {
+  const detail = item.detail || {};
+  return String(detail.unit || detail.category || '').trim() || 'Khác';
+}
+
+function hasActiveFilters() {
+  const filters = state.filters;
+  return Boolean(filters.query.trim()) || filters.status !== 'all' || filters.group !== 'all';
+}
+
+function filteredEntries() {
+  const filters = state.filters;
+  const tokens = normalizeFilterText(filters.query).split(' ').filter(Boolean);
+  return state.items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => {
+      if (filters.status !== 'all' && statusInfo(item).kind !== filters.status) return false;
+      if (filters.group !== 'all' && itemGroup(item) !== filters.group) return false;
+      if (!tokens.length) return true;
+      const detail = item.detail || {};
+      const haystack = normalizeFilterText([
+        item.title,
+        detail.title,
+        detail.location,
+        detail.unit,
+        detail.category,
+        detail.description,
+        detail.eligibility,
+      ].filter(Boolean).join(' '));
+      return tokens.every((token) => haystack.includes(token));
+    });
+}
+
+let filterGroupSignature = '';
+function syncFilterControls() {
+  if (!feedTools) return;
+  feedTools.hidden = !state.items.length;
+  if (filterGroup) {
+    const groups = [...new Set(state.items.map(itemGroup))].sort((a, b) => a.localeCompare(b, 'vi'));
+    const signature = groups.join('\u0001');
+    if (state.filters.group !== 'all' && !groups.includes(state.filters.group)) {
+      state.filters.group = 'all';
+    }
+    if (signature !== filterGroupSignature) {
+      filterGroupSignature = signature;
+      filterGroup.innerHTML = '<option value="all">Tất cả đơn vị</option>' +
+        groups.map((group) => '<option value="' + esc(group) + '">' + esc(group) + '</option>').join('');
+    }
+    filterGroup.value = state.filters.group;
+  }
+  if (filterStatus) filterStatus.value = state.filters.status;
+  if (feedSearch && feedSearch.value !== state.filters.query) feedSearch.value = state.filters.query;
+  if (clearFilters) clearFilters.hidden = !hasActiveFilters();
 }
 
 function redirectCodeFor(value) {
@@ -829,6 +935,9 @@ function renderState(kind, detail) {
     iconName = 'alert';
     title = 'Không tải được bảng tin';
     message = detail || 'Đã xảy ra lỗi khi đọc dữ liệu. Vui lòng thử làm mới.';
+  } else if (kind === 'filter') {
+    title = 'Không có sự kiện phù hợp';
+    message = 'Thử từ khóa khác hoặc xóa bộ lọc để xem tất cả sự kiện.';
   }
 
   grid.innerHTML =
@@ -999,9 +1108,9 @@ function renderDetail(item) {
   detailParticipants.innerHTML = participantsMarkup(participantNames(item));
 
   const actions = [];
-  const url = safeUrl(item.url);
+  const url = safeEventUrl(item.url);
   if (url) {
-    actions.push('<a class="detail-action primary" href="' + esc(url) + '" target="_blank" rel="noopener">Xem trên cổng trường' + icon('external') + '</a>');
+    actions.push('<a class="detail-action primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Xem trên cổng trường' + icon('external') + '</a>');
   }
   if (QR_QUEUE_ENABLED) {
     [['checkin', 'Mã QR Check-in', detail.checkinUrl], ['checkout', 'Mã QR Check-out', detail.checkoutUrl]].forEach(([kind, label, rawLink]) => {
@@ -1086,12 +1195,12 @@ function toggleParticipants(toggle) {
   if (list) list.setAttribute('aria-hidden', String(!revealed));
 }
 
-function cardHtml(item, index) {
+function cardHtml(item, index, displayIndex) {
   const detail = item.detail || {};
   const info = statusInfo(item);
   const names = participantNames(item);
   const thumb = safeUrl(imageUrl(item.thumbnail));
-  const url = safeUrl(item.url);
+  const url = safeEventUrl(item.url);
   const points = detail.points ? String(detail.points).trim() : '';
   const thumbLabel = 'Mở chi tiết: ' + (item.title || 'hoạt động');
 
@@ -1123,7 +1232,7 @@ function cardHtml(item, index) {
   }
 
   return (
-    '<article class="card" style="--i:' + index + '">' +
+    '<article class="card" style="--i:' + (displayIndex == null ? index : displayIndex) + '">' +
       '<div class="thumb" role="button" tabindex="0" data-detail-index="' + index + '" aria-label="' + esc(thumbLabel) + '">' +
         '<div class="thumb-mark">' + icon('spark') + '</div>' +
         (thumb
@@ -1141,7 +1250,9 @@ function cardHtml(item, index) {
         participantsMarkup(names) +
         (qrTiles.length ? '<div class="qr-group' + (qrTiles.length === 1 ? ' single' : '') + '">' + qrTiles.join('') + '</div>' : '') +
         '<div class="spacer"></div>' +
-        '<a class="card-link" href="' + esc(url || '#') + '" target="_blank" rel="noopener">Xem trên cổng trường' + icon('external') + '</a>' +
+        (url
+          ? '<a class="card-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Xem trên cổng trường' + icon('external') + '</a>'
+          : '') +
       '</div>' +
     '</article>'
   );
@@ -1153,15 +1264,29 @@ function render(options) {
   pruneExpiredItems();
   if (!state.items.length) {
     closeDetail();
+    if (feedTools) feedTools.hidden = true;
+    if (filterCount) filterCount.textContent = '';
     renderState('empty');
     return;
   }
   const openId = detailItem && !detailModal.hidden ? detailItem.id : null;
-  grid.innerHTML = state.items.map(cardHtml).join('');
+  syncFilterControls();
+  const entries = filteredEntries();
+  if (filterCount) {
+    filterCount.textContent = 'Hiển thị ' + entries.length + '/' + state.items.length + ' sự kiện';
+  }
+  if (!entries.length) {
+    if (openId) closeDetail();
+    renderState('filter');
+    return;
+  }
+  grid.innerHTML = entries
+    .map(({ item, index }, displayIndex) => cardHtml(item, index, displayIndex))
+    .join('');
   generateQRs();
   if (openId) {
-    const index = state.items.findIndex((item) => item.id === openId);
-    if (index >= 0) renderDetail(state.items[index]);
+    const entry = entries.find(({ item }) => item.id === openId);
+    if (entry) renderDetail(entry.item);
     else closeDetail();
   }
 }
@@ -1427,7 +1552,9 @@ async function refreshFooterUpdated() {
       ? await res.json().catch(() => null)
       : null;
     const refresh = data && data.refresh;
-    setFooterUpdated(refresh && (refresh.updatedAt || refresh.lastSuccessAt));
+    const updatedAt = refresh && (refresh.updatedAt || refresh.lastSuccessAt);
+    if (updatedAt) setFooterUpdated(updatedAt);
+    updateSyncWarning(undefined, refresh || null);
   } catch {}
 }
 
@@ -1470,6 +1597,28 @@ function syncFeedCardSize() {
   const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
   const available = Math.max(0, feed.clientHeight - padding);
   if (available > 0) feed.style.setProperty('--feed-card-min', Math.round(available) + 'px');
+}
+
+function applyFilters() {
+  state.filters.query = feedSearch ? feedSearch.value : '';
+  state.filters.status = filterStatus ? filterStatus.value : 'all';
+  state.filters.group = filterGroup ? filterGroup.value : 'all';
+  render({ animate: false });
+}
+
+if (feedTools) {
+  if (feedSearch) feedSearch.addEventListener('input', applyFilters);
+  if (filterStatus) filterStatus.addEventListener('change', applyFilters);
+  if (filterGroup) filterGroup.addEventListener('change', applyFilters);
+  if (clearFilters) {
+    clearFilters.addEventListener('click', () => {
+      state.filters.query = '';
+      state.filters.status = 'all';
+      state.filters.group = 'all';
+      syncFilterControls();
+      render({ animate: false });
+    });
+  }
 }
 
 if (grid) {
@@ -1693,6 +1842,57 @@ function isAllowedAskMapUrl(raw) {
   }
 }
 
+function isAllowedAskSourceUrl(raw) {
+  try {
+    const url = new URL(raw);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      /(^|\.)(connections\.vn|connections\.com\.vn|ntu\.edu\.vn)$/i.test(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeAskSources(value) {
+  if (!Array.isArray(value)) return [];
+  const sources = [];
+  const seen = new Set();
+  for (const source of value) {
+    if (!source || typeof source !== 'object') continue;
+    const url = String(source.url || '').trim();
+    if (!isAllowedAskSourceUrl(url) || seen.has(url)) continue;
+    const title = normalizeAskDisplayText(source.title || '').trim().slice(0, 160) || url;
+    sources.push({ title, url });
+    seen.add(url);
+    if (sources.length >= 5) break;
+  }
+  return sources;
+}
+
+function renderAskSources(node, role, sources) {
+  if (role !== 'bot') return;
+  const list = sanitizeAskSources(sources);
+  if (!list.length) return;
+  const box = document.createElement('div');
+  box.className = 'ask-sources';
+  const label = document.createElement('span');
+  label.className = 'ask-sources-label';
+  label.textContent = 'Nguồn:';
+  box.appendChild(label);
+  list.forEach((source) => {
+    const link = document.createElement('a');
+    link.className = 'ask-source-link';
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = source.title;
+    link.title = source.url;
+    box.appendChild(link);
+  });
+  node.appendChild(box);
+}
+
 function normalizeAskDisplayText(value) {
   return String(value ?? '')
     .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '')
@@ -1733,12 +1933,13 @@ function renderAskMessageContent(node, role, text, extraClass) {
   }
 }
 
-function addAskMessage(role, text, extraClass) {
+function addAskMessage(role, text, extraClass, sources) {
   if (!askLog) return null;
   const node = document.createElement('div');
   node.className = 'ask-msg ' + (role === 'user' ? 'ask-user' : 'ask-bot');
   if (extraClass) node.classList.add(extraClass);
   renderAskMessageContent(node, role, text, extraClass);
+  if (role === 'bot' && extraClass !== 'ask-error') renderAskSources(node, role, sources);
   askLog.appendChild(node);
   askLog.scrollTop = askLog.scrollHeight;
   return node;
@@ -1750,7 +1951,7 @@ function renderAskHistory() {
   if (!askHistory.length) {
     addAskMessage('bot', 'Chào bạn! Mình trả lời các câu hỏi về hoạt động trong bảng tin NTU-Event.');
   } else {
-    askHistory.forEach((message) => addAskMessage(message.role, message.text));
+    askHistory.forEach((message) => addAskMessage(message.role, message.text, undefined, message.sources));
   }
   if (askChips) askChips.hidden = askHistory.length > 0;
   askLog.scrollTop = askLog.scrollHeight;
@@ -1761,7 +1962,14 @@ async function loadAskHistory() {
   askHistory = (Array.isArray(stored) ? stored : [])
     .filter((message) => message && (message.role === 'user' || message.role === 'bot') && typeof message.text === 'string' && message.text.trim())
     .slice(-ASK_HISTORY_LIMIT)
-    .map((message) => ({ role: message.role, text: message.text.slice(0, 2000) }));
+    .map((message) => {
+      const entry = { role: message.role, text: message.text.slice(0, 2000) };
+      if (message.role === 'bot') {
+        const sources = sanitizeAskSources(message.sources);
+        if (sources.length) entry.sources = sources;
+      }
+      return entry;
+    });
   renderAskHistory();
 }
 
@@ -1876,8 +2084,11 @@ async function sendAsk(value, options = {}) {
       throw askError;
     }
     typing.remove();
-    addAskMessage('bot', data.answer);
-    askHistory.push({ role: 'bot', text: data.answer });
+    const sources = sanitizeAskSources(data.sources);
+    addAskMessage('bot', data.answer, undefined, sources);
+    const botMessage = { role: 'bot', text: data.answer };
+    if (sources.length) botMessage.sources = sources;
+    askHistory.push(botMessage);
     await saveAskHistory();
   } catch (error) {
     typing.remove();

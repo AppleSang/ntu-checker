@@ -123,6 +123,7 @@ export default async function handler(req, res) {
         ok: true,
         answer: result.answer,
         cached: result.cached,
+        sources: Array.isArray(result.sources) ? result.sources : [],
       });
       return;
     }

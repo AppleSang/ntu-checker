@@ -64,6 +64,21 @@ try {
 
   <main class="feed" id="feed">
     <section class="view" id="view-activities">
+      <div class="sync-warning" id="syncWarning" role="status" hidden></div>
+      <div class="feed-tools" id="feedTools" hidden>
+        <input class="feed-search-input" id="feedSearch" type="search" placeholder="Tìm theo tên, địa điểm, đơn vị..." autocomplete="off" aria-label="Tìm sự kiện" />
+        <select class="feed-select" id="filterStatus" aria-label="Lọc theo trạng thái">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="upcoming">Sắp diễn ra</option>
+          <option value="live">Đang diễn ra</option>
+          <option value="ended">Đã kết thúc</option>
+        </select>
+        <select class="feed-select" id="filterGroup" aria-label="Lọc theo đơn vị">
+          <option value="all">Tất cả đơn vị</option>
+        </select>
+        <button class="feed-clear" id="clearFilters" type="button" hidden>Xóa lọc</button>
+        <span class="feed-count" id="filterCount" role="status" aria-live="polite"></span>
+      </div>
       <div class="grid" id="grid" aria-live="polite"></div>
     </section>
   </main>
@@ -155,6 +170,7 @@ try {
       <div class="detail-audience-card" id="detailAudience" hidden></div>
       <div class="detail-participants" id="detailParticipants"></div>
       <div class="detail-actions" id="detailActions"></div>
+      <p class="detail-disclaimer">Thông tin tổng hợp từ bài đăng công khai trên NTU Connections. Vui lòng đối chiếu liên kết gốc trên cổng trường để bảo đảm tính chính xác trước khi tham gia.</p>
     </div>
   </div>
 </div>

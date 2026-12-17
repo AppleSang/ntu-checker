@@ -16,7 +16,9 @@ const {
   mapsUrlForLocation,
   modelCandidates,
   normalizeQuestion,
+  officialEventUrl,
   readJsonBody,
+  selectRelevantItems,
 } = await import('../../backend/ask.js');
 const { default: handler } = await import('../../api/[...path].js');
 
@@ -85,6 +87,52 @@ assert.match(context, /Sự kiện A/);
 assert.match(context, /19:00, 15\/12\/2026 → 21:00, 15\/12\/2026/);
 assert.match(context, /Khoa CNTT/);
 assert.ok(!context.includes('x'.repeat(401)), 'mô tả phải bị cắt còn 400 ký tự');
+
+const retrievalFeed = {
+  items: [
+    {
+      id: 'evt-cntt',
+      title: 'Hội thảo AI',
+      url: 'https://ntu.connections.vn/s/evt-cntt',
+      detail: {
+        unit: 'Khoa CNTT',
+        location: 'Hội trường',
+        audience: { faculties: ['Khoa Công nghệ thông tin'] },
+        description: 'Chia sẻ về trí tuệ nhân tạo',
+      },
+    },
+    {
+      id: 'evt-sport',
+      title: 'Giải bóng đá sinh viên',
+      url: 'https://ntu.connections.vn/s/evt-sport',
+      detail: { unit: 'Đoàn Thanh niên', location: 'Sân vận động' },
+    },
+    {
+      id: 'evt-other',
+      title: 'Ngày hội việc làm',
+      url: 'https://evil.example/evt-other',
+      detail: { unit: 'Trung tâm Hướng nghiệp', location: 'Nhà thi đấu' },
+    },
+  ],
+};
+assert.deepEqual(
+  selectRelevantItems(retrievalFeed, 'Có hoạt động nào cho khoa CNTT không?').map(
+    (item) => item.id,
+  ),
+  ['evt-cntt'],
+);
+assert.deepEqual(
+  selectRelevantItems(retrievalFeed, 'xyz không khớp gì', 2).map((item) => item.id),
+  ['evt-cntt', 'evt-sport'],
+);
+assert.deepEqual(
+  selectRelevantItems(retrievalFeed, 'câu hỏi', 1).map((item) => item.id),
+  ['evt-cntt'],
+);
+assert.equal(officialEventUrl('https://ntu.connections.vn/s/evt-cntt'), 'https://ntu.connections.vn/s/evt-cntt');
+assert.equal(officialEventUrl('https://evil.example/x'), '');
+assert.equal(officialEventUrl('javascript:alert(1)'), '');
+assert.equal(officialEventUrl(''), '');
 
 const expectedMapsUrl =
   'https://www.google.com/maps/search/?api=1&query=' +
@@ -192,6 +240,37 @@ global.fetch = async (_url, options) => {
 const fallback = await answerQuestion(`Fallback ${Date.now()}`, { ip: '127.0.0.3', feed });
 assert.equal(fallback.answer, 'Câu trả lời dự phòng');
 assert.deepEqual(calls, ['gemini-3.5-flash-lite', 'gemini-3.8-flash']);
+
+calls = [];
+let retrievedPrompt = '';
+global.fetch = async (_url, options) => {
+  const body = JSON.parse(options.body);
+  calls.push(body.model);
+  retrievedPrompt = body.input;
+  return jsonResponse(200, {
+    steps: [{ type: 'model_output', content: [{ type: 'text', text: 'Hội thảo diễn ra tại Hội trường.' }] }],
+  });
+};
+const sourcedFeed = {
+  updatedAt: `2026-12-17T00:00:00.000Z-source-${Date.now()}`,
+  items: retrievalFeed.items,
+};
+const sourcedQuestion = 'Hội thảo AI khoa CNTT diễn ra ở đâu?';
+const sourced = await answerQuestion(sourcedQuestion, { ip: '127.0.0.5', feed: sourcedFeed });
+assert.equal(sourced.cached, false);
+assert.match(retrievedPrompt, /Hội thảo AI/);
+assert.ok(!retrievedPrompt.includes('Giải bóng đá sinh viên'), 'chỉ đưa sự kiện liên quan vào context');
+assert.deepEqual(sourced.sources, [
+  {
+    id: 'evt-cntt',
+    title: 'Hội thảo AI',
+    url: 'https://ntu.connections.vn/s/evt-cntt',
+  },
+]);
+assert.ok(!JSON.stringify(sourced.sources).includes('evil.example'));
+const sourcedCached = await answerQuestion(sourcedQuestion, { ip: '127.0.0.6', feed: sourcedFeed });
+assert.equal(sourcedCached.cached, true);
+assert.deepEqual(sourcedCached.sources, sourced.sources, 'cache phải giữ nguồn trích dẫn');
 
 calls = [];
 global.fetch = async (_url, options) => {
