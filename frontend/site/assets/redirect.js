@@ -1,4 +1,5 @@
 const API_BASE = window.NTU_API_BASE !== undefined ? window.NTU_API_BASE : 'http://127.0.0.1:12345';
+const QR_QUEUE_ENABLED = window.NTU_QR_QUEUE_ENABLED !== false;
 const apiUrl = (path) => API_BASE + path;
 const params = new URLSearchParams(location.search);
 const rawCode = params.get('code') || '';
@@ -186,7 +187,7 @@ function maybeRedirect() {
 }
 
 async function refreshQueue() {
-  if (fatal) return;
+  if (fatal || !QR_QUEUE_ENABLED) return;
   try {
     const res = await fetch(apiUrl('/api/queue'), {
       cache: 'no-store',
@@ -227,7 +228,17 @@ queueWarningClose?.addEventListener('click', () => {
   warningDismissed = true;
 });
 
-if (!target) {
+if (!QR_QUEUE_ENABLED) {
+  welcomeOverlay.classList.add('is-hidden');
+  document.querySelector('.redirect-event')?.style.setProperty('display', 'none');
+  document.querySelector('.snake-card')?.style.setProperty('display', 'none');
+  document.querySelector('.redirect-meta')?.style.setProperty('display', 'none');
+  redirectMeter.parentElement.style.setProperty('display', 'none');
+  queueWarning.hidden = true;
+  redirectTitle.textContent = 'Điểm danh tạm ẩn';
+  redirectStatus.textContent = 'Tính năng QR điểm danh đang tạm ẩn. Vui lòng quay lại sau.';
+  redirectKind.textContent = 'Tạm ẩn';
+} else if (!target) {
   goHomeSoon('Liên kết điểm danh không hợp lệ hoặc bị thiếu.');
 } else {
   loadEventTitle();

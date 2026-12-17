@@ -1,5 +1,6 @@
 // URL backend API. Đổi trong assets/config.js khi deploy backend công khai.
 const API_BASE = window.NTU_API_BASE !== undefined ? window.NTU_API_BASE : 'http://127.0.0.1:12345';
+const QR_QUEUE_ENABLED = window.NTU_QR_QUEUE_ENABLED !== false;
 const state = { items: [], loading: false };
 const apiUrl = (path) => API_BASE + path;
 const imageUrl = (value) => {
@@ -1002,15 +1003,17 @@ function renderDetail(item) {
   if (url) {
     actions.push('<a class="detail-action primary" href="' + esc(url) + '" target="_blank" rel="noopener">Xem trên cổng trường' + icon('external') + '</a>');
   }
-  [['checkin', 'Mã QR Check-in', detail.checkinUrl], ['checkout', 'Mã QR Check-out', detail.checkoutUrl]].forEach(([kind, label, rawLink]) => {
-    const links = qrLinksFor(rawLink);
-    if (!links.direct) return;
-    actions.push(
-      '<button class="detail-action" type="button" data-detail-qr="' + esc(links.direct) + '" data-detail-qr-redirect="' + esc(links.redirect) + '" data-detail-qr-kind="' + kind + '">' +
-        icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut', 'qr-action-icon') + label +
-      '</button>'
-    );
-  });
+  if (QR_QUEUE_ENABLED) {
+    [['checkin', 'Mã QR Check-in', detail.checkinUrl], ['checkout', 'Mã QR Check-out', detail.checkoutUrl]].forEach(([kind, label, rawLink]) => {
+      const links = qrLinksFor(rawLink);
+      if (!links.direct) return;
+      actions.push(
+        '<button class="detail-action" type="button" data-detail-qr="' + esc(links.direct) + '" data-detail-qr-redirect="' + esc(links.redirect) + '" data-detail-qr-kind="' + kind + '">' +
+          icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut', 'qr-action-icon') + label +
+        '</button>'
+      );
+    });
+  }
   detailActions.innerHTML = actions.join('');
   detailDialog.scrollTop = 0;
 }
@@ -1106,16 +1109,18 @@ function cardHtml(item, index) {
     : esc(detail.registrationWindow), 'deadline-row');
 
   const qrTiles = [];
-  [['checkin', detail.checkinUrl], ['checkout', detail.checkoutUrl]].forEach(([kind, rawLink]) => {
-    const links = qrLinksFor(rawLink);
-    if (!links.direct) return;
-    qrTiles.push(
-      '<button class="qr-tile" type="button" style="--q:' + qrTiles.length + '" data-kind="' + kind + '" data-qr-link="' + esc(links.direct) + '" data-qr-redirect="' + esc(links.redirect) + '" data-qr-kind="' + kind + '" data-qr-title="' + esc(item.title || '') + '" aria-label="Mở mã QR ' + QR_LABEL[kind] + '">' +
-        '<img data-qr-src="' + esc(links.direct) + '" data-qr-kind="' + kind + '" width="208" height="208" alt="" />' +
-        '<span class="qr-copy"><strong><span class="qr-icon">' + icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut') + '</span>' + QR_LABEL[kind] + '</strong><span>Nhấn để phóng to</span></span>' +
-      '</button>'
-    );
-  });
+  if (QR_QUEUE_ENABLED) {
+    [['checkin', detail.checkinUrl], ['checkout', detail.checkoutUrl]].forEach(([kind, rawLink]) => {
+      const links = qrLinksFor(rawLink);
+      if (!links.direct) return;
+      qrTiles.push(
+        '<button class="qr-tile" type="button" style="--q:' + qrTiles.length + '" data-kind="' + kind + '" data-qr-link="' + esc(links.direct) + '" data-qr-redirect="' + esc(links.redirect) + '" data-qr-kind="' + kind + '" data-qr-title="' + esc(item.title || '') + '" aria-label="Mở mã QR ' + QR_LABEL[kind] + '">' +
+          '<img data-qr-src="' + esc(links.direct) + '" data-qr-kind="' + kind + '" width="208" height="208" alt="" />' +
+          '<span class="qr-copy"><strong><span class="qr-icon">' + icon(kind === 'checkin' ? 'arrowIn' : 'arrowOut') + '</span>' + QR_LABEL[kind] + '</strong><span>Nhấn để phóng to</span></span>' +
+        '</button>'
+      );
+    });
+  }
 
   return (
     '<article class="card" style="--i:' + index + '">' +
@@ -1267,7 +1272,7 @@ function endQrHold(event) {
 }
 
 function openQr(link, kind, title, redirectLink) {
-  if (!link || !qrModal || !qrFrame) return;
+  if (!QR_QUEUE_ENABLED || !link || !qrModal || !qrFrame) return;
   const redirect = redirectLink || redirectUrlFor(redirectCodeFor(link));
   const direct = safeUrl(link) || redirect;
   if (!direct) return;
@@ -1427,6 +1432,11 @@ async function refreshFooterUpdated() {
 }
 
 async function refreshQueue() {
+  if (!QR_QUEUE_ENABLED) {
+    if (footerQueue) footerQueue.hidden = true;
+    if (queueValue) queueValue.textContent = '';
+    return;
+  }
   try {
     const res = await fetch(apiUrl('/api/queue'), {
       cache: 'no-store',
@@ -1601,8 +1611,12 @@ if (isActivities) {
     loadLeaderboard();
   }
 }
-refreshQueue();
-setInterval(refreshQueue, 10000);
+if (QR_QUEUE_ENABLED) {
+  refreshQueue();
+  setInterval(refreshQueue, 10000);
+} else if (footerQueue) {
+  footerQueue.hidden = true;
+}
 refreshFooterUpdated();
 setInterval(refreshFooterUpdated, 5 * 60 * 1000);
 

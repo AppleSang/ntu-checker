@@ -20,4 +20,7 @@
       : isPages
         ? pagesBase
         : '';
+
+  // Tạm ẩn QR điểm danh và hàng chờ trên giao diện công khai; API backend giữ nguyên.
+  window.NTU_QR_QUEUE_ENABLED = false;
 })();
