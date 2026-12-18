@@ -16,8 +16,8 @@ function formatFooterUpdated(value) {
     pad(local.getUTCHours()) + ':' + pad(local.getUTCMinutes());
 }
 function setFooterUpdated(value) {
-  if (!footerUpdated) return;
   updateSyncWarning(value);
+  if (!footerUpdated) return;
   const formatted = formatFooterUpdated(value);
   if (!formatted) {
     footerUpdated.hidden = true;
@@ -49,11 +49,105 @@ function updateSyncWarning(updatedAt, refresh) {
   warning.textContent = message;
   warning.hidden = !message;
 }
+function brandSubSlides() {
+  const formatted = formatFooterUpdated(feedUpdatedValue);
+  const slides = [
+    { text: brandSubBase, warning: false },
+    { text: formatted ? 'Cập nhật ' + formatted : 'Chưa có dữ liệu cập nhật', warning: false },
+  ];
+  if (latestRefreshStatus && latestRefreshStatus.ok === false) {
+    slides.push({ text: 'Chưa đồng bộ', warning: true });
+  }
+  return slides;
+}
+function showBrandSubSlide(slide) {
+  if (!brandSub) return;
+  if (brandSubAnimation) {
+    brandSubAnimation.cancel();
+    brandSubAnimation = null;
+  }
+  const apply = () => {
+    brandSub.textContent = slide.text;
+    brandSub.classList.toggle('is-warning', Boolean(slide.warning));
+  };
+  if (brandSub.textContent === slide.text) {
+    brandSub.classList.toggle('is-warning', Boolean(slide.warning));
+    return;
+  }
+  if (!brandSub.animate || reducedMotion.matches) {
+    apply();
+    return;
+  }
+  const out = brandSub.animate(
+    [
+      { opacity: 1, transform: 'translateY(0)' },
+      { opacity: 0, transform: 'translateY(2px)' },
+    ],
+    { duration: 180, easing: 'ease-in', fill: 'forwards' },
+  );
+  brandSubAnimation = out;
+  out.onfinish = () => {
+    if (brandSubAnimation !== out) return;
+    apply();
+    const fadeIn = brandSub.animate(
+      [
+        { opacity: 0, transform: 'translateY(-2px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 220, easing: 'ease-out' },
+    );
+    brandSubAnimation = fadeIn;
+    out.cancel();
+    fadeIn.onfinish = () => {
+      if (brandSubAnimation === fadeIn) brandSubAnimation = null;
+    };
+  };
+  out.oncancel = () => {
+    if (brandSubAnimation === out) brandSubAnimation = null;
+  };
+}
+function resetBrandSub() {
+  if (!brandSub) return;
+  if (brandSubAnimation) {
+    brandSubAnimation.cancel();
+    brandSubAnimation = null;
+  }
+  brandSub.textContent = brandSubBase;
+  brandSub.classList.remove('is-warning');
+}
+function startBrandSubRotation() {
+  if (!brandSub || !window.matchMedia) return;
+  const mobile = window.matchMedia('(max-width: 640px)');
+  const sync = () => {
+    if (mobile.matches && !brandSubTimer) {
+      brandSubStep = 0;
+      resetBrandSub();
+      brandSubTimer = setInterval(() => {
+        const slides = brandSubSlides();
+        brandSubStep = (brandSubStep + 1) % slides.length;
+        showBrandSubSlide(slides[brandSubStep]);
+      }, 5000);
+    } else if (!mobile.matches && brandSubTimer) {
+      clearInterval(brandSubTimer);
+      brandSubTimer = null;
+      brandSubStep = 0;
+      resetBrandSub();
+    }
+  };
+  sync();
+  if (mobile.addEventListener) mobile.addEventListener('change', sync);
+  else if (mobile.addListener) mobile.addListener(sync);
+}
 const grid = document.getElementById('grid');
 const feed = document.getElementById('feed');
 const starfield = document.getElementById('starfield');
 const footerQueue = document.getElementById('footerQueue');
 const footerUpdated = document.getElementById('footerUpdated');
+const brandSub = document.querySelector('.brand-sub');
+const brandSubBase = brandSub ? brandSub.textContent.trim() || 'Hoạt động ngoại khóa' : 'Hoạt động ngoại khóa';
+let brandSubStep = 0;
+let brandSubAnimation = null;
+let brandSubTimer = null;
 const feedTools = document.getElementById('feedTools');
 const feedSearch = document.getElementById('feedSearch');
 const filterStatus = document.getElementById('filterStatus');
@@ -1542,7 +1636,7 @@ async function load(options) {
 }
 
 async function refreshFooterUpdated() {
-  if (!footerUpdated) return;
+  if (!footerUpdated && !brandSub) return;
   try {
     const res = await fetch(apiUrl('/api/status'), {
       cache: 'no-store',
@@ -1768,6 +1862,7 @@ if (QR_QUEUE_ENABLED) {
 }
 refreshFooterUpdated();
 setInterval(refreshFooterUpdated, 5 * 60 * 1000);
+startBrandSubRotation();
 
 // Chat hỏi đáp: chỉ gửi vài lượt gần nhất làm ngữ cảnh, không coi lịch sử là dữ liệu sự kiện.
 const ASK_HISTORY_KEY = 'ntu-ask-history-v1';
