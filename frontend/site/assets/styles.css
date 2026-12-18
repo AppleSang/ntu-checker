@@ -1941,6 +1941,7 @@
     .actions { grid-column: 2; grid-row: 1; flex-wrap: nowrap; justify-content: flex-end; gap: 0; padding-left: 0; }
     .ui-toggle { min-height: 34px; padding: 0 9px 0 7px; gap: 6px; font-size: 11px; }
     .feed { padding: 2px 2px 30px; }
+    .feed-tools { scroll-snap-align: start; scroll-snap-stop: always; }
     body[data-page="activities"] .feed { scroll-snap-type: y mandatory; }
     body[data-page="activities"] .card {
       min-height: var(--feed-card-min, 0px);
