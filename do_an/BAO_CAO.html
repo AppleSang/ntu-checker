@@ -142,8 +142,8 @@
         font-size: 8.8pt;
       }
 
-      .toc { padding-top: 3mm; }
-      .toc ol { list-style: none; padding: 0; margin: 8mm 0 0; counter-reset: toc; }
+      .toc { padding-top: 2mm; }
+      .toc ol { list-style: none; padding: 0; margin: 6mm 0 0; counter-reset: toc; }
       .toc li {
         counter-increment: toc;
         display: flex;
@@ -160,14 +160,31 @@
         min-width: 18pt;
       }
       .toc li strong { font-weight: 700; }
-      .toc li span { color: var(--muted); margin-left: auto; font-size: 9pt; }
+      .toc li span { color: var(--muted); margin-left: auto; font-size: 8.5pt; text-align: right; }
 
       .section { margin: 0 0 8mm; }
       .section > h2 {
         padding-top: 2mm;
         border-top: 2.5pt solid var(--indigo);
       }
-      .lead { font-size: 11.5pt; line-height: 1.55; color: #30364f; }
+      .kicker {
+        display: block;
+        font-size: 8.5pt;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--indigo);
+        margin-bottom: 2mm;
+      }
+      .sub {
+        margin: 5.5mm 0 2.5mm;
+        font-size: 11.5pt;
+        color: var(--indigo);
+        padding-left: 2.5mm;
+        border-left: 2.5pt solid var(--sky);
+        break-after: avoid;
+      }
+      .lead { font-size: 11.3pt; line-height: 1.55; color: #30364f; }
       .muted { color: var(--muted); }
       .small { font-size: 9pt; }
       .tag {
@@ -183,6 +200,7 @@
       }
       .tag-green { background: #e4f5ee; color: var(--green); }
       .tag-amber { background: #fff1dc; color: var(--amber); }
+      .tag-red { background: #fdebea; color: var(--red); }
 
       .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
       .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
@@ -195,6 +213,7 @@
       }
       .card h3 { margin-bottom: 3pt; }
       .card p:last-child { margin-bottom: 0; }
+      .card ul:last-child { margin-bottom: 0; }
       .card-soft { background: var(--soft); border-color: transparent; }
       .callout {
         border-left: 4pt solid var(--indigo);
@@ -204,7 +223,9 @@
         break-inside: avoid;
       }
       .callout p:last-child { margin-bottom: 0; }
+      .callout ul:last-child { margin-bottom: 0; }
       .callout-warn { border-left-color: var(--amber); background: #fff7ec; }
+      .callout-good { border-left-color: var(--green); background: #eff9f4; }
 
       .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 5mm 0; }
       .stat {
@@ -222,6 +243,8 @@
         margin: 3mm 0 5mm;
         font-size: 8.8pt;
       }
+      table.data thead { display: table-header-group; }
+      table.data tr { break-inside: avoid; }
       table.data th, table.data td {
         border: 0.6pt solid var(--line);
         padding: 4pt 5pt;
@@ -231,6 +254,9 @@
       table.data th { background: #eef1f9; font-weight: 700; }
       table.data tr:nth-child(even) td { background: #fafbfe; }
       table.data td.num { text-align: center; white-space: nowrap; }
+      table.data.dense { font-size: 8.1pt; line-height: 1.45; }
+      table.data.dense th, table.data.dense td { padding: 3pt 4pt; }
+      table.data code { font-size: 7.7pt; }
 
       .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
       .step {
@@ -257,7 +283,83 @@
         color: var(--muted);
         font-size: 8.5pt;
       }
-      .shot-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4mm; align-items: start; break-inside: avoid; }
+      .shot-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4mm; align-items: start; break-inside: avoid; margin: 3mm 0 5mm; }
+      .shot-duo { display: grid; grid-template-columns: 1.45fr 1fr; gap: 4mm; align-items: start; break-inside: avoid; margin: 3mm 0 5mm; }
+      .shot-pair .shot, .shot-duo .shot { margin: 0; }
+      .case-note {
+        border: 0.8pt solid var(--line);
+        border-radius: 3pt;
+        padding: 4mm;
+        background: var(--soft);
+        font-size: 9.1pt;
+        break-inside: avoid;
+      }
+      .case-note h4 { color: var(--indigo); margin-bottom: 2pt; }
+      .case-note p:last-child { margin-bottom: 0; }
+      .case-note ul:last-child { margin-bottom: 0; }
+
+      .prompt-box {
+        border: 0.6pt solid var(--line);
+        border-left: 3pt solid var(--indigo);
+        background: #f8f9fe;
+        padding: 3mm 4mm;
+        margin: 3mm 0 4mm;
+        border-radius: 0 3pt 3pt 0;
+        font-size: 9.2pt;
+        break-inside: avoid;
+      }
+      .prompt-box .label {
+        display: block;
+        font-size: 7.5pt;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--indigo);
+        text-transform: uppercase;
+        margin-bottom: 1.5pt;
+      }
+      .prompt-box p { margin-bottom: 2.5pt; }
+      .prompt-box p:last-child { margin-bottom: 0; }
+
+      .arch {
+        border: 0.8pt solid var(--line);
+        border-radius: 3pt;
+        background: var(--soft);
+        padding: 4mm;
+        margin: 4mm 0 5mm;
+        break-inside: avoid;
+      }
+      .arch-label {
+        font-size: 7.8pt;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin: 0 0 2mm;
+      }
+      .arch-flow { display: flex; align-items: stretch; gap: 2mm; }
+      .arch-flow + .arch-label { margin-top: 4mm; }
+      .arch-node {
+        flex: 1;
+        background: #fff;
+        border: 0.6pt solid var(--line);
+        border-top: 2.5pt solid var(--indigo);
+        border-radius: 2.5pt;
+        padding: 2.5mm 3mm;
+        min-width: 0;
+      }
+      .arch-node span {
+        display: block;
+        font-size: 7.2pt;
+        font-weight: 800;
+        color: var(--indigo);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 1pt;
+      }
+      .arch-node b { display: block; font-size: 9.3pt; line-height: 1.25; }
+      .arch-node small { display: block; color: var(--muted); font-size: 7.8pt; line-height: 1.35; margin-top: 1pt; }
+      .arch-arrow { display: flex; align-items: center; color: var(--indigo); font-weight: 800; font-size: 13pt; flex: 0 0 auto; }
+      .arch-note { margin: 3mm 0 0; color: var(--muted); font-size: 8.2pt; }
 
       .refs { padding-left: 16pt; }
       .refs li { margin-bottom: 4pt; font-size: 9.2pt; }
@@ -283,522 +385,1777 @@
           <p class="eyebrow">Đồ án Kỹ năng số · NTU-Event</p>
           <h1>Một bảng tin,<br />một mã QR.</h1>
           <p class="subtitle">
-            Giới thiệu sản phẩm tổng hợp các hoạt động được công khai trên NTU Connections
-            và thêm mã QR để thao tác điểm danh thuận tiện hơn.
+            Từ hoạt động công khai trên NTU Connections đến bảng tin dễ đọc, có tìm kiếm, lọc,
+            nguồn rõ ràng và trợ lý hỏi đáp cho sinh viên Trường Đại học Nha Trang.
           </p>
         </div>
 
         <div class="cover-body">
-          <p class="cover-kicker">Báo cáo đồ án</p>
-          <h2 class="cover-title">NTU-Event — bảng tin hoạt động và QR check-in</h2>
+          <p class="cover-kicker">Báo cáo đồ án · Tháng 12/2026</p>
+          <h2 class="cover-title">NTU-Event — Bảng tin hoạt động công khai và mã QR cho sinh viên NTU</h2>
           <p class="cover-note">
-            Bản giới thiệu tĩnh dùng dữ liệu mẫu. Sự kiện trong báo cáo không phải lịch thật của NTU;
-            mã QR trong bản demo là mô phỏng, không ghi nhận điểm danh thật. Mục 05 ghi nhận kiểm thử
-            bản giới thiệu tĩnh ban đầu; mục 08 trình bày lần chạy lại và kiểm thử bổ sung trên sản
-            phẩm NTU-Event hiện tại ngày 18/12/2026.
+            Báo cáo trình bày bối cảnh, phương pháp sử dụng AI có kiểm soát, thiết kế hệ thống,
+            kết quả triển khai và kiểm thử ngày 18/12/2026, những hạn chế chưa thể kiểm chứng và
+            hướng phát triển. Minh chứng production được tách bạch với minh chứng mô phỏng cục bộ.
           </p>
 
           <table class="meta-table">
-            <tr><th>Nhóm thực hiện</th><td><strong>[Tên nhóm]</strong></td></tr>
-            <tr><th>Thành viên</th><td>Nguyễn Anh Sang — 68132819 — 68.CNTT-CLC</td></tr>
-            <tr><th>Giảng viên hướng dẫn</th><td>Phạm Thị Thu Thúy</td></tr>
-            <tr><th>Học phần</th><td>INT6001 — Kỹ năng số</td></tr>
-            <tr><th>Thời gian</th><td>Tháng 12/2026</td></tr>
+            <tr>
+              <th>Người thực hiện</th>
+              <td>Nguyễn Anh Sang — 68132819 — 68.CNTT-CLC</td>
+            </tr>
+            <tr>
+              <th>Giảng viên hướng dẫn</th>
+              <td>Phạm Thị Thu Thúy</td>
+            </tr>
+            <tr>
+              <th>Học phần</th>
+              <td>INT6001 — Kỹ năng số</td>
+            </tr>
+            <tr>
+              <th>Sản phẩm hiện tại</th>
+              <td>https://ntu-event.anhsang.qzz.io/</td>
+            </tr>
+            <tr>
+              <th>Kho mã nguồn</th>
+              <td>https://github.com/AppleSang/ntu-checker (kho riêng tư)</td>
+            </tr>
           </table>
+        </div>
 
-          <div class="cover-foot">
-            <span>Trường Đại học Nha Trang</span>
-            <span>Sản phẩm học tập, không phải kênh chính thức của NTU</span>
-          </div>
+        <div class="cover-foot">
+          <span>Trường Đại học Nha Trang</span>
+          <span>Sản phẩm học tập, không phải kênh chính thức của NTU</span>
         </div>
       </section>
 
-      <section class="toc">
-        <span class="tag">Mục lục</span>
-        <h2 style="margin-top: 4mm">Nội dung báo cáo</h2>
-        <ol>
-          <li><strong>Vấn đề và mục tiêu</strong><span>Vì sao cần một bảng tin chung?</span></li>
-          <li><strong>Sản phẩm và phạm vi</strong><span>Website giới thiệu, feed mẫu, QR</span></li>
-          <li><strong>Thiết kế và kỹ thuật</strong><span>HTML/CSS/JS, responsive, accessibility</span></li>
-          <li><strong>Quy trình thực hiện và AI</strong><span>Hai giai đoạn, 8 prompt, kiểm chứng</span></li>
-          <li><strong>Kiểm thử và minh chứng</strong><span>30 test case, kết quả thật</span></li>
-          <li><strong>Đánh giá và hạn chế</strong><span>Điều làm được, điều chưa làm</span></li>
-          <li><strong>Kết luận</strong><span>Tóm tắt và hướng tiếp theo</span></li>
-          <li><strong>Kiểm thử bổ sung (12/2026)</strong><span>Chạy lại 8 bộ test, 5 trường hợp, ảnh minh chứng</span></li>
-          <li><strong>Tài liệu tham khảo</strong><span>8 nguồn đã kiểm tra</span></li>
-        </ol>
-        <div class="callout" style="margin-top: 8mm">
-          <p><strong>Cách đọc báo cáo.</strong> Mục 05 và 06 gắn với bản giới thiệu tĩnh ở giai đoạn
-          đầu (<code>do_an/minh-chung/ket-qua-kiem-tra.json</code>). Mục 08 là lần chạy lại và kiểm
-          thử bổ sung trên sản phẩm hiện tại (<code>do_an/minh-chung/ket-qua-truong-hop.json</code>);
-          các ảnh mô phỏng local được ghi rõ, không thay thế kết quả production hay Gemini thật.</p>
+      <section class="section">
+        <h2>Tóm tắt đồ án</h2>
+        <p class="lead">
+          NTU-Event giúp sinh viên xem các hoạt động ngoại khóa được công khai trên NTU Connections
+          trong một bảng tin thống nhất, dễ đọc trên cả máy tính lẫn điện thoại, có tìm kiếm, lọc,
+          trạng thái đồng bộ rõ ràng và trợ lý hỏi đáp có nguồn. Điểm cốt lõi của báo cáo là làm rõ
+          quá trình sử dụng AI, vai trò kiểm chứng và trách nhiệm của người thực hiện, chứ không chỉ
+          liệt kê tính năng.
+        </p>
+
+        <div class="stats">
+          <div class="stat"><strong>8/8</strong><span>bộ kiểm thử tự động đạt (npm test)</span></div>
+          <div class="stat"><strong>56/56</strong><span>kiểm tra kịch bản đạt trên frontend thật (local)</span></div>
+          <div class="stat"><strong>20/20</strong><span>câu eval đạt — chỉ với mock model, không phải Gemini thật</span></div>
+          <div class="stat"><strong>403</strong><span>/api/feed production bị BotID chặn khi kiểm thử tự động</span></div>
+        </div>
+
+        <p>
+          Sản phẩm hiện tại gồm frontend HTML/CSS/JS thuần, API serverless trên Vercel đọc dữ liệu đã
+          chuẩn hóa từ Upstash Redis, và GitHub Actions chạy Playwright mỗi giờ để làm mới feed công
+          khai. Trợ lý hỏi đáp dùng Gemini API ở phía máy chủ, chỉ trả lời dựa trên các sự kiện trong
+          bảng tin và hiển thị nguồn chính thức. Kiểm thử ngày 18/12/2026 ghi nhận 8/8 bộ kiểm thử đạt,
+          56/56 kiểm tra kịch bản đạt, 20/20 câu eval mock đạt; trước đó bản giới thiệu tĩnh đạt 30/30
+          kiểm thử và sửa 6 lỗi giao diện. Khi kiểm tra production bằng trình duyệt tự động,
+          <code>/api/status</code> trả 200 nhưng <code>/api/feed</code> trả 403
+          <code>BOT_DETECTED</code>; em không vượt qua cơ chế bảo vệ và ghi rõ giới hạn này.
+        </p>
+
+        <div class="callout">
+          <p>
+            <strong>Nguyên tắc xuyên suốt:</strong> dùng AI để hỗ trợ, không giao quyết định cho AI;
+            mọi số liệu, nguồn và ảnh minh chứng phải kiểm chứng được; không bịa dữ liệu, không che
+            giấu phần mô phỏng và không đưa thông tin bí mật vào prompt. Việc dùng AI không phải là
+            hạn chế; hạn chế chỉ nằm ở những gì chưa được kiểm chứng thực tế.
+          </p>
+        </div>
+
+        <div class="toc">
+          <h2>Mục lục</h2>
+          <ol>
+            <li>
+              <strong>Chương 1. Giới thiệu đề tài và nhu cầu thực tế</strong>
+              <span>Bối cảnh · mục tiêu · phạm vi</span>
+            </li>
+            <li>
+              <strong>Chương 2. Công cụ và phương pháp sử dụng AI trong phát triển sản phẩm</strong>
+              <span>Công cụ · prompt · kiểm chứng · đóng góp cá nhân · lỗi · phiên bản · bài học</span>
+            </li>
+            <li>
+              <strong>Chương 3. Thiết kế hệ thống và các chức năng chính</strong>
+              <span>Kiến trúc · luồng dữ liệu · giao diện · API · tính năng</span>
+            </li>
+            <li>
+              <strong>Chương 4. Kết quả triển khai, kiểm thử và đánh giá</strong>
+              <span>Triển khai · 8 bộ test · 5 kịch bản · production · đánh giá</span>
+            </li>
+            <li>
+              <strong>Chương 5. An toàn thông tin, đạo đức số, hạn chế và hướng phát triển</strong>
+              <span>Bí mật · BotID · đạo đức · hạn chế · lộ trình</span>
+            </li>
+            <li>
+              <strong>Kết luận</strong>
+              <span>Tổng kết và cam kết trách nhiệm</span>
+            </li>
+            <li>
+              <strong>Tài liệu tham khảo</strong>
+              <span>Tài liệu ngoài và minh chứng nội bộ</span>
+            </li>
+          </ol>
         </div>
       </section>
 
       <section class="section page-break">
-        <h2>01. Vấn đề và mục tiêu</h2>
+        <span class="kicker">Chương 1</span>
+        <h2>Giới thiệu đề tài và nhu cầu thực tế</h2>
         <p class="lead">
-          Hoạt động ngoại khóa của NTU được đăng ở nhiều nơi: bảng tin NTU Connections,
-          fanpage của khoa, câu lạc bộ và các nhóm chat. Sinh viên phải mở nhiều trang,
-          tự ghi lại deadline và tự tìm lại mã điểm danh khi đến sự kiện.
+          Sinh viên Trường Đại học Nha Trang có nhiều cơ hội tham gia hoạt động ngoại khóa, nhưng
+          thông tin lại nằm rải rác và mỗi kênh có một cách trình bày khác nhau. NTU-Event bắt đầu
+          từ nhu cầu rất thực tế: làm sao để một sinh viên nhìn nhanh được hoạt động nào sắp diễn
+          ra, ở đâu, thuộc đơn vị nào và còn đăng ký được hay không, mà không phải mở nhiều nơi.
+        </p>
+
+        <h3 class="sub">1.1. Bối cảnh và nhu cầu thực tế</h3>
+        <p>
+          Nguồn dữ liệu chính của sản phẩm là phần hoạt động công khai (HDNK) trên NTU Connections.
+          Sinh viên thường biết đến hoạt động qua bảng tin của trường, fanpage, nhóm chat, email
+          hoặc thông báo của đơn vị tổ chức. Mỗi nguồn có một nhịp cập nhật, cách viết tiêu đề và
+          mức độ chi tiết khác nhau, trong khi thời gian của sinh viên lại bị chia cắt giữa việc học,
+          lịch thi và các hoạt động khác.
         </p>
 
         <div class="grid-3">
-          <article class="card">
-            <span class="tag tag-amber">01 · Phân tán</span>
-            <h3 style="margin-top: 3mm">Thông tin ở nhiều nơi</h3>
-            <p>Cùng một hoạt động có thể xuất hiện trên Connections, fanpage và email;
-            nội dung, giờ hoặc địa điểm có thể không khớp.</p>
-          </article>
-          <article class="card">
-            <span class="tag tag-amber">02 · Bỏ lỡ</span>
-            <h3 style="margin-top: 3mm">Khó theo dõi deadline</h3>
-            <p>Sinh viên phải tự đối chiếu lịch, dễ bỏ lỡ hoạt động phù hợp hoặc đến muộn
-            vì không rõ địa điểm.</p>
-          </article>
-          <article class="card">
-            <span class="tag tag-amber">03 · Điểm danh</span>
-            <h3 style="margin-top: 3mm">Thao tác tại chỗ</h3>
-            <p>Mỗi sự kiện có một mã QR check-in/check-out khác nhau; mở đúng mã trong
-            lúc đông người là bước dễ bị chậm.</p>
-          </article>
+          <div class="card">
+            <span class="tag">Nhu cầu 1</span>
+            <h3>Thông tin phân tán</h3>
+            <p>
+              Một hoạt động có thể được nhắc ở nhiều kênh, nhưng không có chỗ nào gom đủ thời gian,
+              địa điểm, đơn vị tổ chức và trạng thái đăng ký để so sánh nhanh.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag">Nhu cầu 2</span>
+            <h3>Dễ bỏ lỡ mốc thời gian</h3>
+            <p>
+              Sinh viên cần biết sự kiện còn sắp diễn ra hay đã kết thúc, dữ liệu có còn mới không
+              và đăng ký đến khi nào. Nếu bảng tin “im lặng” khi mất kết nối, người xem dễ tưởng
+              nhầm danh sách cũ là danh sách hiện tại.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag">Nhu cầu 3</span>
+            <h3>Điểm danh cần nhanh, rõ</h3>
+            <p>
+              Tại sự kiện, thao tác điểm danh cần thuận tiện trên điện thoại. Tuy nhiên, NTU-Event
+              chỉ được phép mô tả hoặc hỗ trợ những gì kiểm chứng được, không được biến mô phỏng
+              thành tuyên bố “điểm danh thật”.
+            </p>
+          </div>
         </div>
 
-        <h3 style="margin-top: 6mm">Mục tiêu của đồ án</h3>
-        <ul>
-          <li>Tạo một website giới thiệu sản phẩm có ít nhất 4 phần: vấn đề, giải pháp, chức năng, nhóm/liên hệ.</li>
-          <li>Mô tả đúng sản phẩm: nơi tổng hợp hoạt động <strong>công khai</strong> trên NTU Connections và bổ sung QR check-in/check-out.</li>
-          <li>Demo được bảng tin, bộ lọc, chi tiết sự kiện và luồng mở QR — tất cả chạy tĩnh trên trình duyệt.</li>
-          <li>Kiểm tra desktop/mobile, sửa ít nhất 3 vấn đề giao diện/khả dụng và ghi lại minh chứng thật.</li>
-          <li>Không đưa API key, mật khẩu, dữ liệu cá nhân hoặc thông tin tài khoản thật vào website.</li>
-        </ul>
-
-        <div class="callout callout-warn">
-          <p><strong>Phạm vi trung thực.</strong> Website trong <code>do_an/website</code> là bản
-          giới thiệu/demo tĩnh. Nó không tự crawl NTU Connections, không đăng nhập và không
-          ghi nhận điểm danh thật. Sản phẩm thật đang chạy tại
-          <a href="https://ntu-checker-delta.vercel.app/">ntu-checker-delta.vercel.app</a>.</p>
-        </div>
-      </section>
-
-      <section class="section page-break">
-        <h2>02. Sản phẩm và phạm vi</h2>
-        <p class="lead">
-          NTU-Event gom các hoạt động công khai thành một bảng tin dễ đọc. Mỗi thẻ sự kiện
-          có thời gian, địa điểm, đơn vị tổ chức và nút mở QR. Trong bản demo, QR được tạo
-          ngay trên trình duyệt và nút “Mô phỏng quét” chỉ minh họa luồng check-in/check-out.
+        <p>
+          Từ thực tế đó, nhu cầu được phát biểu lại thành một bài toán rõ ràng: có một bảng tin tập
+          trung cho các hoạt động đã được công khai, hiển thị nguồn và thời điểm cập nhật, hỗ trợ
+          tìm kiếm và lọc theo nhóm, hoạt động tốt trên điện thoại lẫn máy tính, đồng thời trung
+          thực khi dữ liệu rỗng, quá cũ hoặc máy chủ gặp lỗi. Sản phẩm không thay thế kênh thông
+          tin chính thức của Trường, không đánh giá tín nhiệm sinh viên và không tự nhận là hệ thống
+          điểm danh chính thức.
         </p>
 
-        <div class="stats">
-          <div class="stat"><strong>8</strong><span>phần nội dung trên trang</span></div>
-          <div class="stat"><strong>6</strong><span>sự kiện mẫu</span></div>
-          <div class="stat"><strong>2</strong><span>loại QR: check-in / check-out</span></div>
-          <div class="stat"><strong>0</strong><span>API key hoặc dữ liệu cá nhân</span></div>
+        <h3 class="sub">1.2. Mục tiêu của đồ án</h3>
+        <div class="grid-2">
+          <div class="card card-soft">
+            <span class="tag">Mục tiêu sản phẩm</span>
+            <ul>
+              <li>Tập hợp và chuẩn hóa các hoạt động công khai từ NTU Connections thành một bảng tin dễ đọc.</li>
+              <li>Hỗ trợ tìm kiếm không dấu, lọc theo nhóm, xem chi tiết và mở nguồn gốc sự kiện.</li>
+              <li>Hiển thị trạng thái tải, rỗng, lỗi, dữ liệu cũ và thời điểm cập nhật một cách rõ ràng.</li>
+              <li>Cung cấp trợ lý hỏi đáp chỉ dựa trên dữ liệu bảng tin, có nguồn và lịch sử hội thoại.</li>
+              <li>Đáp ứng tốt trên máy tính (1440×900) và điện thoại (390×844), chú ý khả năng truy cập.</li>
+            </ul>
+          </div>
+          <div class="card card-soft">
+            <span class="tag tag-amber">Mục tiêu học thuật</span>
+            <ul>
+              <li>Áp dụng AI như một trợ lý trong suốt vòng đời phát triển, nhưng người học phải hiểu, kiểm soát và chịu trách nhiệm về sản phẩm.</li>
+              <li>Xây dựng quy trình kiểm chứng bằng dữ liệu chạy thật, ảnh chụp thật và test tự động thay vì tin vào mô tả của AI.</li>
+              <li>Lưu lại prompt, nhật ký lỗi, các phiên bản cải tiến và giới hạn còn lại để báo cáo minh bạch.</li>
+            </ul>
+          </div>
         </div>
 
-        <h3>Luồng chính</h3>
-        <div class="steps">
-          <div class="step"><b>BƯỚC 01</b><h3>Gom nguồn công khai</h3><p>Chỉ lấy bài đăng công khai trên NTU Connections; giữ link gốc và mã sự kiện.</p></div>
-          <div class="step"><b>BƯỚC 02</b><h3>Chuẩn hóa</h3><p>Hiển thị tên, thời gian, địa điểm, đơn vị và trạng thái sắp diễn ra/đã kết thúc.</p></div>
-          <div class="step"><b>BƯỚC 03</b><h3>Một bảng tin</h3><p>Tìm kiếm không dấu, lọc theo nhóm và mở chi tiết ngay trên trang.</p></div>
-          <div class="step"><b>BƯỚC 04</b><h3>QR tại chỗ</h3><p>Mở QR check-in/check-out; bản demo mô phỏng kết quả, không gửi dữ liệu đi.</p></div>
+        <h3 class="sub">1.3. Đối tượng sử dụng và phạm vi</h3>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Trong phạm vi</h3>
+            <ul>
+              <li><strong>Người dùng chính:</strong> sinh viên NTU muốn tìm hoạt động ngoại khóa, kiểm tra lịch, địa điểm và trạng thái đăng ký.</li>
+              <li><strong>Dữ liệu:</strong> các hoạt động công khai trên NTU Connections được thu thập định kỳ ở phía máy chủ, không yêu cầu người xem đăng nhập NTU-Event.</li>
+              <li><strong>Chức năng:</strong> bảng tin, tìm kiếm, lọc, chi tiết, nguồn, trạng thái đồng bộ, trợ lý hỏi đáp, trang FAQ và Pháp lý.</li>
+              <li><strong>QR/hàng chờ:</strong> đã có mã nguồn thử nghiệm ở backend và phiên bản trước, nhưng giao diện công khai hiện tạm ẩn bằng <code>window.NTU_QR_QUEUE_ENABLED = false</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Ngoài phạm vi</h3>
+            <ul>
+              <li>Không phải kênh thông tin chính thức của NTU và không thay thế thông báo của Trường, Đoàn, Hội hoặc đơn vị tổ chức.</li>
+              <li>Không tự động hóa vượt qua OTP/2FA, BotID hay bất kỳ cơ chế bảo vệ nào.</li>
+              <li>Không cung cấp chức năng điểm danh chính thức, không lưu dữ liệu cá nhân hay kết quả rèn luyện của sinh viên.</li>
+              <li>Không đánh giá tín nhiệm và không đưa ra quyết định thay con người.</li>
+            </ul>
+          </div>
         </div>
 
-        <h3 style="margin-top: 6mm">Dữ liệu mẫu dùng trong demo</h3>
+        <h3 class="sub">1.4. Từ nhu cầu đến yêu cầu kiểm thử</h3>
+        <p>
+          Mỗi nhu cầu thực tế được chuyển thành một yêu cầu có thể kiểm chứng bằng phần mềm, không
+          chỉ bằng cảm nhận. Bảng dưới đây là sợi dây nối giữa Chương 1 và các kết quả ở Chương 4.
+        </p>
         <table class="data">
           <thead>
-            <tr><th>Mã</th><th>Tên sự kiện</th><th>Thời gian</th><th>Địa điểm</th><th>Nhóm</th></tr>
+            <tr>
+              <th style="width: 24%">Nhu cầu người dùng</th>
+              <th style="width: 38%">Yêu cầu sản phẩm</th>
+              <th>Minh chứng chính</th>
+            </tr>
           </thead>
           <tbody>
-            <tr><td>DEMO-GIT</td><td>Workshop Git &amp; GitHub cơ bản</td><td>18:00 · 12/12/2026</td><td>Phòng A2.201</td><td>Kỹ năng</td></tr>
-            <tr><td>DEMO-CLB</td><td>Ngày hội Câu lạc bộ</td><td>08:00 · 15/12/2026</td><td>Sân trường</td><td>CLB</td></tr>
-            <tr><td>DEMO-TALK</td><td>Talkshow Kỹ năng thuyết trình</td><td>19:00 · 18/12/2026</td><td>Hội trường B</td><td>Kỹ năng</td></tr>
-            <tr><td>DEMO-BLOOD</td><td>Hiến máu nhân đạo đợt 2</td><td>07:30 · 20/12/2026</td><td>Nhà thi đấu</td><td>Cộng đồng</td></tr>
-            <tr><td>DEMO-IDEA</td><td>Cuộc thi Ý tưởng sáng tạo 2026</td><td>13:30 · 22/12/2026</td><td>Phòng C1.301</td><td>Học thuật</td></tr>
-            <tr><td>DEMO-ENGLISH</td><td>CLB Tiếng Anh: English Night</td><td>18:00 · 05/12/2026</td><td>Phòng G3</td><td>CLB · đã kết thúc</td></tr>
+            <tr>
+              <td>Xem hoạt động tập trung, biết nguồn</td>
+              <td>Bảng tin chuẩn hóa từ feed công khai; thẻ có tiêu đề, thời gian, địa điểm, đơn vị, nhóm và liên kết nguồn.</td>
+              <td>Kiểm thử giao diện 5 kịch bản; ảnh desktop/mobile; API <code>/api/feed</code>.</td>
+            </tr>
+            <tr>
+              <td>Tìm nhanh hoạt động phù hợp</td>
+              <td>Tìm kiếm không dấu, lọc theo nhóm, xem chi tiết; giữ trạng thái nút rõ ràng cho trình đọc màn hình.</td>
+              <td>Kiểm thử tìm kiếm/lọc (bản tĩnh và kịch bản hiện tại); kiểm tra bàn phím.</td>
+            </tr>
+            <tr>
+              <td>Biết dữ liệu còn mới hay không</td>
+              <td>Hiển thị “Cập nhật lần cuối”; cảnh báo đồng bộ khi phiên đăng nhập hết hạn hoặc lần làm mới gần nhất thất bại.</td>
+              <td>Kịch bản dữ liệu hết hạn; <code>#syncWarning</code>; thời điểm cũ vẫn giữ trên footer.</td>
+            </tr>
+            <tr>
+              <td>Không bị “treo” khi máy chủ lỗi</td>
+              <td>Màn hình chờ có trạng thái lỗi, tự thử lại; khi làm mới lỗi thì giữ dữ liệu cũ, hiện thông báo và bật lại nút làm mới.</td>
+              <td>Kịch bản API 500; ảnh <code>truong-hop-may-chu-api-loi.png</code>; test error states.</td>
+            </tr>
+            <tr>
+              <td>Hỏi nhanh một thông tin</td>
+              <td>Trợ lý AI chỉ trả lời từ danh sách sự kiện, hiển thị nguồn chính thức, nói rõ khi chưa có thông tin, lưu lịch sử phía trình duyệt.</td>
+              <td>Bộ test <code>test-ask.js</code>; eval mock 20/20; kịch bản chatbot không có thông tin.</td>
+            </tr>
+            <tr>
+              <td>Dùng được trên điện thoại và máy tính</td>
+              <td>Bố cục responsive, không tràn ngang, vùng bấm đủ lớn, modal nằm trong viewport, hỗ trợ bàn phím và giảm chuyển động.</td>
+              <td>Playwright 1440×900 và 390×844; 0 overflow; ảnh <code>website-hoat-dong-desktop.png</code>, <code>website-hoat-dong-mobile.png</code>.</td>
+            </tr>
+            <tr>
+              <td>Thao tác điểm danh thuận tiện</td>
+              <td>QR/hàng chờ chỉ được xem là phần thử nghiệm có kiểm soát; tạm ẩn trên giao diện công khai cho đến khi có xác nhận phù hợp.</td>
+              <td>Kiểm tra <code>qrQueueHidden</code>; cấu hình <code>window.NTU_QR_QUEUE_ENABLED = false</code>.</td>
+            </tr>
           </tbody>
         </table>
-        <p class="small muted">Nguồn: nhóm tự tạo cho mục đích minh họa. Không phải bài đăng thật,
-        không chứa tên, số điện thoại hay email của người tổ chức.</p>
-
-        <div class="grid-2" style="margin-top: 5mm">
-          <div class="card card-soft">
-            <h3>QR trong bản demo</h3>
-            <p>Mã hóa URL hiện tại với hash <code>#checkin-DEMO-GIT</code> hoặc
-            <code>#checkout-DEMO-GIT</code>. Mở lại URL sẽ thấy banner mô phỏng và thẻ sự kiện
-            được đánh dấu.</p>
-          </div>
-          <div class="card card-soft">
-            <h3>Sản phẩm thật</h3>
-            <p>Bản thật dùng feed công khai và mã QR check-in/check-out của NTU Connections.
-            Website giới thiệu không gọi API, không lưu dữ liệu người xem.</p>
-          </div>
-        </div>
       </section>
 
       <section class="section page-break">
-        <h2>03. Thiết kế và kỹ thuật</h2>
+        <span class="kicker">Chương 2</span>
+        <h2>Công cụ và phương pháp sử dụng AI trong phát triển sản phẩm</h2>
         <p class="lead">
-          Trang được xây bằng HTML, CSS và JavaScript thuần, không framework, không build step.
-          Toàn bộ font, icon, ảnh và thư viện QR đều nằm trong thư mục website để chạy offline.
+          Em sử dụng AI xuyên suốt quá trình phát triển sản phẩm: từ gợi ý ý tưởng, viết mã, viết
+          kiểm thử đến rà soát giao diện và soạn tài liệu. Theo em, việc dùng AI không phải là hạn
+          chế. Điều quan trọng là em phải hiểu sản phẩm, biết AI đã làm gì, kiểm chứng bằng chạy
+          thật và chịu trách nhiệm về những gì được đưa vào báo cáo cũng như sản phẩm cuối.
         </p>
 
-        <div class="grid-2">
-          <div>
-            <h3>Hệ thống hình ảnh</h3>
-            <ul>
-              <li><strong>Màu:</strong> ink <code>#171a2e</code>, paper <code>#f4f6fb</code>, indigo <code>#3d46a6</code>, sky <code>#57c7f2</code>, green <code>#117a55</code>.</li>
-              <li><strong>Chữ:</strong> Be Vietnam Pro 400–800, tự lưu font tiếng Việt.</li>
-              <li><strong>Nhịp:</strong> thẻ sự kiện dạng bảng tin, đường kẻ mảnh, nhãn trạng thái rõ.</li>
-              <li><strong>Ảnh:</strong> hero SVG do nhóm vẽ; ảnh sản phẩm do nhóm chụp; không dùng stock.</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Kỹ thuật chính</h3>
-            <ul>
-              <li><strong>Lọc:</strong> chuẩn hóa tiếng Việt không dấu, tìm theo tên/địa điểm/đơn vị.</li>
-              <li><strong>QR:</strong> thư viện <code>qrcode-generator</code> (MIT) tạo data URL ngay trên máy.</li>
-              <li><strong>Hash:</strong> <code>#checkin-&lt;mã&gt;</code> và <code>#checkout-&lt;mã&gt;</code> để mở lại đúng trạng thái demo.</li>
-              <li><strong>Không backend:</strong> không form gửi dữ liệu, không API key, không cookie theo dõi.</li>
-            </ul>
-          </div>
-        </div>
-
-        <h3 style="margin-top: 6mm">Responsive và accessibility</h3>
-        <table class="data">
-          <thead><tr><th>Hạng mục</th><th>Cách làm</th><th>Kiểm tra</th></tr></thead>
-          <tbody>
-            <tr><td>Bố cục</td><td>3 cột → 2 cột → 1 cột; ảnh và modal co theo chiều rộng</td><td>1440×900, 390×844; overflow ngang = 0</td></tr>
-            <tr><td>Bàn phím</td><td>Skip link, thứ tự focus, Escape đóng modal, focus quay lại nút mở</td><td>Playwright kiểm tra focus</td></tr>
-            <tr><td>Trạng thái</td><td><code>aria-expanded</code>, <code>aria-pressed</code>, dialog có nhãn</td><td>Kiểm tra thuộc tính DOM</td></tr>
-            <tr><td>Chuyển động</td><td>Tôn trọng <code>prefers-reduced-motion</code></td><td>CSS media query</td></tr>
-          </tbody>
-        </table>
-
-        <figure class="shot">
-          <img src="screenshots/website-desktop.png" alt="Trang giới thiệu NTU-Event trên desktop với bảng tin hoạt động" />
-          <figcaption>Ảnh chụp trang giới thiệu trên desktop 1440×900, do nhóm chụp từ bản chạy local.</figcaption>
-        </figure>
-      </section>
-
-      <section class="section page-break">
-        <h2>04. Quy trình thực hiện và AI</h2>
-        <p class="lead">
-          Nhóm dùng AI ở hai giai đoạn: (1) coding agent hỗ trợ ý tưởng, cấu trúc, HTML/CSS/JS
-          và test; (2) review agent độc lập đọc lại giao diện, accessibility và nội dung.
-          Con người chọn hướng, sửa mã, chạy kiểm thử và chịu trách nhiệm cuối cùng.
+        <h3 class="sub">2.1. Công cụ AI đã sử dụng</h3>
+        <p>
+          Các công cụ dưới đây được dùng đúng theo vai trò của chúng. AI không phải nguồn dữ liệu sự
+          kiện: nguồn dữ liệu là feed công khai trên NTU Connections và các tài liệu kỹ thuật của
+          chính dự án. Gemini API xuất hiện trong bảng vì đó là một thành phần chạy trong sản phẩm,
+          không phải công cụ viết mã hay viết báo cáo.
         </p>
-
-        <div class="grid-2">
-          <div class="card">
-            <span class="tag">Giai đoạn 1 · Coding agent</span>
-            <h3 style="margin-top: 3mm">Từ ý tưởng đến prototype</h3>
-            <p>Gợi ý cấu trúc 8 phần, hệ thống màu/chữ, thẻ sự kiện, bộ lọc và modal QR.
-            Nhóm đọc lại từng đoạn, chỉnh nội dung và thay các chi tiết không đúng thực tế.</p>
-          </div>
-          <div class="card">
-            <span class="tag tag-green">Giai đoạn 2 · Review agent</span>
-            <h3 style="margin-top: 3mm">Đọc lại như người dùng</h3>
-            <p>Kiểm tra thứ tự tab, focus sau modal, tương phản, kích thước nút, câu chữ gây
-            hiểu nhầm và nguy cơ tuyên bố quá mức về QR/điểm danh.</p>
-          </div>
-        </div>
-
-        <h3 style="margin-top: 6mm">8 prompt đã dùng</h3>
-        <table class="data">
-          <thead><tr><th>#</th><th>Mục tiêu</th><th>Kết quả dùng trong bài</th></tr></thead>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 19%">Công cụ</th>
+              <th style="width: 19%">Giai đoạn sử dụng</th>
+              <th style="width: 31%">AI đã hỗ trợ gì</th>
+              <th>Vai trò kiểm soát của em</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td class="num">1</td><td>Chốt hướng sản phẩm</td><td>Bảng tin công khai + QR, bỏ hướng kiểm chứng tin</td></tr>
-            <tr><td class="num">2</td><td>Sắp xếp nội dung</td><td>8 phần, thứ tự vấn đề → giải pháp → demo → nhóm</td></tr>
-            <tr><td class="num">3</td><td>Thiết kế hình ảnh</td><td>Palette, font, thẻ sự kiện, nhãn trạng thái</td></tr>
-            <tr><td class="num">4</td><td>HTML/CSS</td><td>Hero, bảng tin, filter, modal QR, responsive</td></tr>
-            <tr><td class="num">5</td><td>JavaScript</td><td>Tìm kiếm không dấu, lọc, mở chi tiết, QR, hash</td></tr>
-            <tr><td class="num">6</td><td>Playwright</td><td>30 test case desktop/mobile, JSON minh chứng</td></tr>
-            <tr><td class="num">7</td><td>Review độc lập</td><td>6 lỗi UI/khả dụng được sửa</td></tr>
-            <tr><td class="num">8</td><td>Ảnh AI</td><td>Thử 3 lần, không dùng kết quả; thay bằng SVG nhóm vẽ</td></tr>
+            <tr>
+              <td><strong>AI coding assistant</strong><br />(OpenCode)</td>
+              <td>Toàn bộ vòng đời: bản giới thiệu tĩnh, backend/API, giao diện, kiểm thử, báo cáo.</td>
+              <td>Gợi ý kiến trúc và phương án; đọc/tạo/sửa mã HTML, CSS, JavaScript, Node.js; viết test Playwright; soạn tài liệu kỹ thuật.</td>
+              <td>Em xác định yêu cầu, chọn phương án, đọc lại mã và diff, chạy test thật, xem ảnh chụp, quyết định nhận/sửa/bỏ và tự chịu trách nhiệm.</td>
+            </tr>
+            <tr>
+              <td><strong>AI review độc lập</strong></td>
+              <td>Sau khi đã có bản chạy được.</td>
+              <td>Rà soát như người dùng mới: chỗ khó hiểu, khó bấm, thiếu focus, nguy cơ gây hiểu nhầm là “điểm danh thật”.</td>
+              <td>Em đối chiếu từng nhận xét với giao diện thật, sửa 6 điểm và kiểm chứng lại bằng Playwright/bàn phím.</td>
+            </tr>
+            <tr>
+              <td><strong>ChatGPT</strong></td>
+              <td>Phân tích kỹ thuật ban đầu về luồng NTU Connections và QR-NTU.</td>
+              <td>Trao đổi hướng phân tích, ghi chú bàn giao kỹ thuật (lưu cục bộ trong thư mục nghiên cứu, không chứa bí mật).</td>
+              <td>Em đối chiếu lại với mã nguồn, README và hành vi thực tế; chỉ giữ phần kiểm chứng được.</td>
+            </tr>
+            <tr>
+              <td><strong>AI tạo ảnh</strong></td>
+              <td>Thử nghiệm cho phần hero và phần minh chứng.</td>
+              <td>Thử tạo ảnh minh họa 3 lần.</td>
+              <td>Em kiểm tra bố cục, chữ tiếng Việt và tính phù hợp; cả 3 lần không đạt nên bị loại. Sản phẩm dùng SVG tự vẽ và ảnh chụp thật.</td>
+            </tr>
+            <tr>
+              <td><strong>Gemini API</strong><br />(thành phần sản phẩm)</td>
+              <td>Chức năng trợ lý hỏi đáp sự kiện.</td>
+              <td>Không viết mã cho đồ án. API này trả lời câu hỏi của người dùng dựa trên ngữ cảnh danh sách sự kiện do backend gửi lên.</td>
+              <td>Em giới hạn đầu vào/đầu ra, timeout, retry, rate limit, kiểm soát nguồn trả về và không trình bày kết quả mock là kết quả Gemini thật.</td>
+            </tr>
           </tbody>
         </table>
 
         <div class="callout">
-          <p><strong>Tuyên bố AI.</strong> AI hỗ trợ ý tưởng, mã và kiểm thử; không tạo dữ liệu
-          thật, không bịa kết quả test, không thay nhóm đưa ra quyết định. Prompt Log đầy đủ
-          nằm trong <code>do_an/PROMPT_LOG.md</code>; tuyên bố chi tiết trong
-          <code>do_an/AI_USE_STATEMENT.md</code>.</p>
+          <p>
+            <strong>Điểm em nhấn mạnh:</strong> AI có thể tạo mã nhanh, nhưng không thể thay em
+            quyết định điều gì là đúng, điều gì được phép công bố và bằng chứng nào đủ tin cậy.
+            Việc công khai sử dụng AI giúp người đọc đánh giá đúng vai trò của em và của công cụ.
+          </p>
         </div>
-      </section>
 
-      <section class="section page-break">
-        <h2>05. Kiểm thử bản giới thiệu tĩnh (giai đoạn đầu)</h2>
-        <p class="lead">
-          Phần này ghi nhận kết quả kiểm thử bản giới thiệu tĩnh <code>do_an/website/</code> ở giai
-          đoạn đầu. Bài kiểm thử dùng Chrome qua Playwright, chạy trên server tĩnh local; kết quả
-          được ghi tự động vào JSON. Kết quả chạy lại trên sản phẩm hiện tại nằm ở mục 08.
+        <h3 class="sub">2.2. Phương pháp xây dựng prompt</h3>
+        <p>
+          Em xây dựng prompt theo hướng <strong>giao việc nhỏ, nêu rõ ràng buộc và luôn kèm cách
+          kiểm chứng</strong>. Thay vì yêu cầu “làm hoàn chỉnh sản phẩm”, em chia theo từng mục
+          tiêu cụ thể: chốt hướng sản phẩm, cấu trúc nội dung, giao diện, từng phần mã, kiểm thử,
+          rà soát và tài liệu. Prompt tốt với em là prompt giúp AI trả lời đúng việc cần làm, chỉ ra
+          điều không được làm và cho em một cách để kiểm tra kết quả.
         </p>
 
-        <div class="stats">
-          <div class="stat"><strong>30</strong><span>test case</span></div>
-          <div class="stat"><strong>0</strong><span>failure</span></div>
-          <div class="stat"><strong>0</strong><span>console error</span></div>
-          <div class="stat"><strong>0</strong><span>request lỗi</span></div>
+        <div class="prompt-box">
+          <span class="label">Công thức prompt em thường dùng</span>
+          <p>
+            <strong>Bối cảnh</strong> (dự án, tệp, người dùng) + <strong>Mục tiêu</strong> (thay đổi
+            cụ thể, đo được) + <strong>Ràng buộc</strong> (kỹ thuật, dữ liệu, bảo mật, điều không
+            được làm) + <strong>Đầu ra</strong> (mã, test, ảnh, tài liệu) + <strong>Cách kiểm
+            chứng</strong> (lệnh chạy, tiêu chí đạt, bằng chứng cần lưu).
+          </p>
         </div>
 
-        <table class="data">
-          <thead><tr><th>Nhóm kiểm tra</th><th>Nội dung</th><th>Kết quả</th></tr></thead>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Năm thành phần chính</h3>
+            <ul>
+              <li><strong>Mục tiêu:</strong> một việc chính, có thể kiểm tra được.</li>
+              <li><strong>Bối cảnh và đối tượng:</strong> sản phẩm dành cho sinh viên, chạy trên trình duyệt nào, dữ liệu từ đâu.</li>
+              <li><strong>Ràng buộc:</strong> không bịa dữ liệu, không đưa bí mật, không sửa hành vi ngoài phạm vi.</li>
+              <li><strong>Đầu ra:</strong> nêu rõ tệp cần sửa, test cần viết hoặc kết quả cần lưu.</li>
+              <li><strong>Tiêu chí kiểm chứng:</strong> lệnh chạy, trạng thái mong đợi, ảnh/JSON cần đối chiếu.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Nguyên tắc viết prompt của em</h3>
+            <ul>
+              <li>Nêu rõ <strong>điều không được làm</strong> quan trọng hơn chỉ nêu điều cần làm.</li>
+              <li>Không dán mật khẩu, mã TGC, token, OTP, email hay dữ liệu cá nhân vào prompt.</li>
+              <li>Tách nhỏ theo tệp hoặc chức năng để đọc lại và kiểm tra được.</li>
+              <li>Yêu cầu AI giải thích ngắn hoặc chỉ ra bằng chứng; không chấp nhận “chắc là đúng”.</li>
+              <li>Khi kết quả sai, gửi lại prompt kèm lỗi thật, ảnh thật hoặc output test thật.</li>
+              <li>Lưu prompt tiêu biểu và quyết định chỉnh sửa vào nhật ký để có thể truy lại.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sub">2.3. Một số prompt tiêu biểu và kết quả kiểm chứng</h3>
+        <p>
+          Bảng dưới đây tóm tắt các prompt tiêu biểu, gồm 8 prompt của giai đoạn bản giới thiệu
+          tĩnh (giữ từ nhật ký ban đầu) và các prompt tóm tắt từ những phiên làm việc ở giai đoạn
+          sản phẩm hoàn chỉnh. Những prompt dài được lược bớt phần kỹ thuật nhưng giữ nguyên mục
+          tiêu, ràng buộc và cách kiểm chứng. Bản ghi đầy đủ hơn nằm trong
+          <code>do_an/PROMPT_LOG.md</code>.
+        </p>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 4%">#</th>
+              <th style="width: 13%">Giai đoạn</th>
+              <th style="width: 46%">Prompt chính (trích hoặc tóm tắt)</th>
+              <th>Kết quả · cách em kiểm chứng / quyết định</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td>Cấu trúc</td><td>Tiêu đề, H1, 8 section, 6 thẻ mẫu, hero QR</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>Tìm kiếm/lọc</td><td>“Git” còn 1; CLB còn 2; đã kết thúc còn 1; xóa lọc về 6</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>Chi tiết</td><td>Mở/đóng, <code>aria-expanded</code>, đổi nhãn Thu gọn</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>QR</td><td>Mở modal, đổi check-in/check-out, ảnh QR 264×264, mô phỏng</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>Deep link</td><td><code>#checkin-DEMO-CLB</code> mở banner đúng sự kiện</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>Responsive</td><td>Desktop/mobile overflow 0; mobile 1 cột; modal vừa 390×844</td><td><span class="tag tag-green">Pass</span></td></tr>
-            <tr><td>Accessibility</td><td>Focus modal, Escape trả focus, footer 4 nhãn, 0 link riêng tư</td><td><span class="tag tag-green">Pass</span></td></tr>
+            <tr>
+              <td class="num">1</td>
+              <td>Ý tưởng</td>
+              <td>“Đổi trang giới thiệu NTU-Event thành nơi tổng hợp các sự kiện được công khai trên NTU Connections, có thêm mã QR để điểm danh. Giữ tinh thần minh bạch, không bịa dữ liệu.”</td>
+              <td>AI gợi ý 3 hướng; em chọn bảng tin + QR, loại tuyên bố “điểm danh thật” vì bản tĩnh không có API.</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td>Cấu trúc nội dung</td>
+              <td>“Đề xuất 8 phần cho landing page: vấn đề, cách hoạt động, bảng tin mẫu, tính năng, minh chứng, nhóm, liên hệ, ghi chú dữ liệu.”</td>
+              <td>AI đề xuất thứ tự và CTA; em rút gọn còn 8 phần, đổi CTA thành “Xem bảng tin mẫu”, thêm disclaimer không phải kênh chính thức.</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td>Thiết kế</td>
+              <td>“Thiết kế giao diện bảng tin học đường, ưu tiên tiếng Việt, tương phản tốt, có thẻ sự kiện và hộp QR.”</td>
+              <td>AI gợi ý palette ink/paper/indigo/sky, thẻ và modal; em chọn Be Vietnam Pro self-host, chỉnh màu trạng thái và khoảng cách.</td>
+            </tr>
+            <tr>
+              <td class="num">4</td>
+              <td>HTML/CSS</td>
+              <td>“Viết lại <code>index.html</code> và CSS cho bảng tin mẫu, bộ lọc, thẻ sự kiện, modal QR; bảo đảm chạy được khi mở file tĩnh.”</td>
+              <td>AI tạo khung HTML/CSS, grid 3/2/1; em đọc lại mã, sửa selector, thêm skip link, alt và trạng thái focus.</td>
+            </tr>
+            <tr>
+              <td class="num">5</td>
+              <td>JavaScript</td>
+              <td>“Viết <code>app.js</code> cho tìm kiếm không dấu, lọc theo nhóm, mở/đóng chi tiết, modal QR, deep link <code>#checkin-...</code> và mô phỏng điểm danh.”</td>
+              <td>AI viết logic lọc, focus trap, parser hash; em test tay trên Chrome, phát hiện và sửa nút mobile trùng selector, lỗi so sánh chữ hoa do CSS.</td>
+            </tr>
+            <tr>
+              <td class="num">6</td>
+              <td>Kiểm thử</td>
+              <td>“Viết test Playwright cho desktop 1440×900 và mobile 390×844; kiểm tra 6 thẻ, tìm kiếm, bộ lọc, QR, deep link, overflow, console error.”</td>
+              <td>AI sinh <code>test-ui.mjs</code>; em chạy thật, đối chiếu ảnh; kết quả <code>pass: true</code>, <code>failures: []</code> (30 test).</td>
+            </tr>
+            <tr>
+              <td class="num">7</td>
+              <td>Review độc lập</td>
+              <td>“Review giao diện như một người dùng mới: chỗ nào khó hiểu, khó bấm, thiếu focus hoặc dễ hiểu nhầm là điểm danh thật?”</td>
+              <td>AI chỉ ra 6 điểm; em kiểm chứng và sửa cả 6 (tràn ngang, modal quá cao, mất focus, thiếu dấu, nút chi tiết, banner mô phỏng).</td>
+            </tr>
+            <tr>
+              <td class="num">8</td>
+              <td>Hình ảnh</td>
+              <td>“Tạo ảnh minh họa cho phần hero và phần minh chứng.”</td>
+              <td>Thử 3 lần không đạt bố cục/chữ tiếng Việt; em loại, dùng SVG tự vẽ và ảnh chụp thật.</td>
+            </tr>
+            <tr>
+              <td class="num">9</td>
+              <td>Backend/API <span class="muted">(tóm tắt)</span></td>
+              <td>Xây luồng lấy feed công khai từ NTU Connections bằng Playwright/CAS, lưu Redis và phục vụ qua API Vercel; không đưa mật khẩu, TGC hay token vào frontend.</td>
+              <td>Em kiểm tra luồng đăng nhập, các key lưu trữ, hành vi API và không commit <code>.env</code>, <code>.tgc</code>, <code>.profile</code>.</td>
+            </tr>
+            <tr>
+              <td class="num">10</td>
+              <td>Trợ lý AI <span class="muted">(tóm tắt)</span></td>
+              <td>Thêm trợ lý hỏi đáp sự kiện: chỉ dùng dữ liệu feed, trả lời “chưa có thông tin” khi thiếu dữ liệu, trả nguồn chính thức, lưu lịch sử, retry/timeout; viết test bằng mock.</td>
+              <td>Em kiểm tra ràng buộc nguồn, giới hạn đầu vào, test <code>test-ask.js</code> và ghi rõ eval 20/20 chỉ là mock.</td>
+            </tr>
+            <tr>
+              <td class="num">11</td>
+              <td>Bảo mật API <span class="muted">(tóm tắt)</span></td>
+              <td>Siết API: allowlist origin, chặn truy cập trực tiếp, thêm BotID cho <code>/api/feed</code>, <code>/api/queue</code>, <code>/api/ask</code>; giữ nguyên web UI; viết test bảo vệ.</td>
+              <td>Em chạy <code>test-botid-guard.js</code>, kiểm tra bot bị 403, người thật đi qua, local bỏ qua BotID; không tìm cách vượt BotID production.</td>
+            </tr>
+            <tr>
+              <td class="num">12</td>
+              <td>Giao diện &amp; trạng thái <span class="muted">(tóm tắt)</span></td>
+              <td>Tạm ẩn QR điểm danh và hàng chờ trên giao diện công khai; thêm lọc, cảnh báo đồng bộ, thời điểm cập nhật và sửa thanh tìm kiếm bị cuộn khuất trên điện thoại.</td>
+              <td>Em kiểm tra bằng ảnh desktop/mobile, test <code>test-error-states.js</code>; xác nhận <code>NTU_QR_QUEUE_ENABLED = false</code> và QR/queue không hiện.</td>
+            </tr>
+            <tr>
+              <td class="num">13</td>
+              <td>Kiểm thử &amp; báo cáo <span class="muted">(tóm tắt)</span></td>
+              <td>Bổ sung 5 kịch bản (rỗng, hết hạn, lỗi API, chatbot không có thông tin, desktop/mobile), lưu JSON và ảnh; không bypass BotID; ghi rõ mô phỏng; cơ cấu báo cáo theo 5 chương.</td>
+              <td>Em chạy lại, xem ảnh, sửa lỗi <code>.feed-tools[hidden]</code>; 56/56 kiểm tra đạt; báo cáo phân biệt rõ production, mô phỏng và mock.</td>
+            </tr>
           </tbody>
         </table>
 
-        <h3>6 lỗi đã sửa</h3>
-        <table class="data">
-          <thead><tr><th>#</th><th>Lỗi</th><th>Cách sửa</th></tr></thead>
+        <div class="prompt-box">
+          <span class="label">Prompt tiêu biểu A — ràng buộc tính trung thực</span>
+          <p>
+            “Đổi trang giới thiệu NTU-Event thành nơi tổng hợp các sự kiện được công khai trên NTU
+            Connections, có thêm mã QR để điểm danh. Giữ tinh thần minh bạch, không bịa dữ liệu.”
+          </p>
+          <p class="muted small">
+            Đây là prompt mở đầu cho hướng sản phẩm. Điều em giữ lại sau phiên đó không phải là lời
+            gợi ý cụ thể nào của AI, mà là quyết định: sản phẩm chỉ nói điều kiểm chứng được, mã QR
+            ở bản tĩnh chỉ là mô phỏng và phải ghi rõ như vậy.
+          </p>
+        </div>
+
+        <div class="prompt-box">
+          <span class="label">Prompt tiêu biểu B — buộc AI tự phản biện</span>
+          <p>
+            “Review giao diện như một người dùng mới: chỗ nào khó hiểu, khó bấm, thiếu focus hoặc
+            dễ hiểu nhầm là điểm danh thật?”
+          </p>
+          <p class="muted small">
+            Prompt này sinh ra 6 điểm sửa cụ thể. Em không sửa theo cảm tính mà kiểm chứng từng
+            điểm bằng thao tác bàn phím, kích thước 390×844 và test Playwright sau khi sửa.
+          </p>
+        </div>
+
+        <h3 class="sub">2.4. Quy trình kiểm chứng và ra quyết định</h3>
+        <p>
+          Em không xem câu trả lời của AI là kết quả cuối cùng. Mỗi thay đổi đều đi qua một vòng
+          kiểm chứng ngắn nhưng bắt buộc: đọc mã, chạy thử, so với yêu cầu và xem bằng chứng.
+        </p>
+        <div class="steps">
+          <div class="step">
+            <b>BƯỚC 01</b>
+            <h3>Xác định nguồn sự thật</h3>
+            <p>
+              Đọc README, mã nguồn, dữ liệu thật đang chạy và tài liệu liên quan trước khi yêu cầu
+              AI đề xuất. Không để AI tự bịa đặc tả của NTU Connections.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 02</b>
+            <h3>Giao việc nhỏ cho AI</h3>
+            <p>
+              Nêu rõ tệp, mục tiêu, ràng buộc, đầu ra và tiêu chí kiểm chứng. Không dán bí mật
+              hoặc dữ liệu cá nhân vào prompt.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 03</b>
+            <h3>Đọc mã và đo bằng chứng</h3>
+            <p>
+              Đọc lại diff, chạy test, mở giao diện thật, xem ảnh chụp, console và phản hồi API.
+              Ghi lại kết quả thật, kể cả khi fail.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 04</b>
+            <h3>Quyết định và lưu vết</h3>
+            <p>
+              Tự quyết định nhận, sửa hay bỏ; tạo commit rõ ràng; cập nhật nhật ký prompt, kết quả
+              JSON và ảnh minh chứng. Không đưa bí mật vào commit.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <p><strong>Thứ bậc bằng chứng em áp dụng khi viết báo cáo:</strong></p>
+          <ol>
+            <li><strong>Quan sát trên production:</strong> chạy thật tại <code>ntu-event.anhsang.qzz.io</code>, ghi lại đúng mã phản hồi (ví dụ <code>/api/feed</code> bị 403 <code>BOT_DETECTED</code>).</li>
+            <li><strong>Kiểm thử local trên frontend thật với API được mock:</strong> dùng cho 5 kịch bản, ảnh được dán nhãn “mô phỏng cục bộ”, không gọi là kiểm thử production.</li>
+            <li><strong>Kiểm thử bản giới thiệu tĩnh:</strong> minh chứng lịch sử cho giai đoạn đầu, tách khỏi sản phẩm hiện tại.</li>
+            <li><strong>Mock model / dữ liệu mẫu:</strong> dùng để kiểm tra luồng và giao diện, tuyệt đối không trình bày như kết quả Gemini hoặc dữ liệu NTU thật.</li>
+          </ol>
+        </div>
+
+        <h3 class="sub">2.5. Những nội dung em trực tiếp phân tích, thiết kế, kiểm chứng và quyết định</h3>
+        <p>
+          Em không tự nhận mình viết tay toàn bộ mã nguồn. Vai trò của em là người đặt vấn đề, đưa
+          ra tiêu chuẩn, kiểm soát chất lượng, kiểm chứng bằng chứng và chịu trách nhiệm cuối cùng
+          về sản phẩm. AI hỗ trợ tạo và sửa mã; em quyết định điều gì được giữ lại.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">Phân tích</span>
+            <h3>Hiểu bài toán và giới hạn dữ liệu</h3>
+            <ul>
+              <li>Phân tích hành trình sinh viên: xem hoạt động, kiểm tra thời gian/địa điểm, hỏi đáp nhanh và điểm danh tại chỗ.</li>
+              <li>Đối chiếu nguồn dữ liệu công khai của NTU Connections với giới hạn thực tế: cần đăng nhập phía máy chủ, dữ liệu có thể cũ nếu phiên hết hạn.</li>
+              <li>Đọc kiến trúc dự án để phân biệt rõ frontend tĩnh, API serverless, Redis, GitHub Actions và nơi được phép lưu bí mật.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Thiết kế &amp; quyết định</span>
+            <h3>Chọn điều cốt lõi, loại điều chưa chín</h3>
+            <ul>
+              <li>Chọn hướng bảng tin + tìm kiếm/lọc thay vì chỉ làm hồ sơ sự kiện hoặc trang giới thiệu.</li>
+              <li>Quyết định tách bạch bản giới thiệu tĩnh, sản phẩm hiện tại và phần QR/hàng chờ tạm ẩn.</li>
+              <li>Thiết kế nguyên tắc hiển thị: không dùng dữ liệu mẫu khi backend chưa sẵn sàng; nói rõ dữ liệu cũ; không bịa nguồn AI; không dùng ảnh AI.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag tag-green">Kiểm chứng</span>
+            <h3>Đo bằng chạy thật, không đo bằng lời AI</h3>
+            <ul>
+              <li>Tự chạy <code>npm test</code> (8 bộ), <code>eval-ask.js --self-test</code> (20 câu mock) và script Playwright 5 kịch bản (56 kiểm tra).</li>
+              <li>Đọc kết quả JSON, xem ảnh chụp, kiểm tra lỗi console, overflow và trạng thái nút/modal trên kích thước 1440×900 và 390×844.</li>
+              <li>Kiểm tra production bằng trình duyệt tự động, ghi nhận đúng 403 BotID; không cố vượt cơ chế bảo vệ.</li>
+              <li>Phát hiện lỗi CSS thật khiến thanh lọc vẫn hiện ở trạng thái rỗng và sửa tận gốc bằng <code>.feed-tools[hidden] { display: none; }</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag tag-amber">Trách nhiệm</span>
+            <h3>Minh bạch và giữ an toàn thông tin</h3>
+            <ul>
+              <li>Không đưa mật khẩu NTU, TGC, token, OTP, email hay dữ liệu cá nhân vào prompt, mã nguồn hoặc ảnh minh chứng.</li>
+              <li>Không bịa phản hồi người dùng, không coi 6 sự kiện mẫu là lịch thật của Trường.</li>
+              <li>Không đưa <code>Do_an_KNS.docx</code> hay các tệp cấu hình nhạy cảm vào commit; chỉ stage các tệp minh chứng dự định.</li>
+              <li>Ghi rõ mọi giới hạn chưa kiểm chứng được trong báo cáo thay vì che bằng kết luận “đã chạy tốt”.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <p><strong>Những quyết định em trực tiếp đưa ra:</strong> loại bỏ tuyên bố “điểm danh thật”;
+          không dùng ảnh AI; không trình bày mock là Gemini thật; không bypass BotID; tạm ẩn QR/hàng
+          chờ trên giao diện công khai; chỉ giữ các bước kiểm thử có thể tái lập; và xem việc giải
+          thích giới hạn là một phần trách nhiệm của người làm sản phẩm.</p>
+        </div>
+
+        <h3 class="sub">2.6. Lỗi phát sinh và cách em phát hiện, khắc phục</h3>
+        <p>
+          Bảng dưới đây ghi lại các lỗi tiêu biểu trong cả hai giai đoạn. Với mỗi lỗi, em cố gắng
+          ghi rõ dấu hiệu, cách phát hiện, cách sửa và kết quả kiểm chứng lại; riêng sự cố BotID ở
+          production là giới hạn bảo mật, không phải lỗi cần “vượt qua”.
+        </p>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 22%">Lỗi / hiện tượng</th>
+              <th style="width: 22%">Cách phát hiện</th>
+              <th style="width: 30%">Cách khắc phục / xử lý</th>
+              <th>Kết quả kiểm chứng</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td class="num">1</td><td>Bảng tin mobile bị tràn ngang</td><td>Giảm min-width, chuyển 1 cột ở ≤680px</td></tr>
-            <tr><td class="num">2</td><td>Modal QR cao hơn màn hình</td><td>Thêm <code>max-height</code>, cuộn trong dialog</td></tr>
-            <tr><td class="num">3</td><td>Đóng modal mất vị trí focus</td><td>Lưu nút mở và trả focus sau khi đóng</td></tr>
-            <tr><td class="num">4</td><td>Tìm “ngay hoi” không ra “Ngày hội”</td><td>Chuẩn hóa bỏ dấu trước khi so khớp</td></tr>
-            <tr><td class="num">5</td><td>Nút chi tiết không báo trạng thái</td><td>Thêm <code>aria-expanded</code> và đổi nhãn</td></tr>
-            <tr><td class="num">6</td><td>Banner mô phỏng khó nhận ra</td><td>Thêm <code>role=status</code>, focus, cuộn và highlight thẻ</td></tr>
+            <tr>
+              <td>Trang bị tràn ngang trên điện thoại ở bản tĩnh.</td>
+              <td>Playwright so sánh <code>scrollWidth</code> với chiều rộng viewport 390×844 và xem ảnh chụp.</td>
+              <td>Đặt <code>min-width: 0</code> cho thẻ/khung lưới, chuyển lưới về 1 cột ở màn hình ≤ 680px.</td>
+              <td><code>mobileOverflow: 0</code>; ảnh mobile không còn thanh cuộn ngang.</td>
+            </tr>
+            <tr>
+              <td>Modal QR quá cao, vượt khỏi màn hình điện thoại.</td>
+              <td>Đo hộp thoại bằng Playwright trên 390×844.</td>
+              <td>Giới hạn <code>max-height</code> theo chiều cao viewport, cho phép cuộn nội dung bên trong modal.</td>
+              <td>Modal nằm trong vùng 358×744 của màn hình 390×844; <code>mobileModalOverflow: 0</code>.</td>
+            </tr>
+            <tr>
+              <td>Đóng modal xong bị mất focus bàn phím.</td>
+              <td>Kiểm thử bằng phím Tab/Escape và đọc <code>document.activeElement</code>.</td>
+              <td>Lưu nút mở modal trước khi mở và trả focus về đúng nút đó khi đóng.</td>
+              <td>Focus trở lại nút QR của <code>DEMO-CLB</code>; các test bàn phím đạt.</td>
+            </tr>
+            <tr>
+              <td>Tìm kiếm “ngay hoi” không khớp tiêu đề “Ngày hội”.</td>
+              <td>Thử tay và bổ sung test tìm kiếm không dấu trên bản tĩnh.</td>
+              <td>Chuẩn hóa chuỗi về Unicode dựng sẵn, bỏ dấu tiếng Việt và đổi về chữ thường trước khi so khớp.</td>
+              <td>Từ khóa không dấu tìm đúng sự kiện; test tìm kiếm đạt.</td>
+            </tr>
+            <tr>
+              <td>Nút “Chi tiết” không thể hiện trạng thái mở/đóng; trình đọc màn hình khó hiểu.</td>
+              <td>Rà soát giao diện độc lập và kiểm tra thuộc tính ARIA.</td>
+              <td>Thêm <code>aria-expanded</code>, <code>aria-controls</code>; đổi nhãn giữa “Chi tiết” và “Thu gọn”.</td>
+              <td>Test kiểm tra <code>aria-expanded</code> và nhãn sau khi mở/đóng đều đạt.</td>
+            </tr>
+            <tr>
+              <td>Thông báo mô phỏng QR dễ bị bỏ qua, người xem có thể tưởng là điểm danh thật.</td>
+              <td>Review độc lập như người dùng mới; đối chiếu nội dung hiển thị.</td>
+              <td>Dùng <code>role="status"</code>, đưa focus/cuộn tới banner, làm nổi bật vùng cảnh báo và ghi rõ “mô phỏng, không phải điểm danh thật”.</td>
+              <td>Test xác nhận banner hiện sau thao tác và sau deep link; nội dung cảnh báo rõ ràng.</td>
+            </tr>
+            <tr>
+              <td>Ở trạng thái không có sự kiện, thanh tìm kiếm/lọc vẫn hiện dù đã đặt thuộc tính <code>hidden</code>.</td>
+              <td>Kịch bản kiểm thử <code>empty.toolsHidden</code> phát hiện <code>display: flex</code> của <code>.feed-tools</code> thắng thuộc tính <code>hidden</code>.</td>
+              <td>Thêm quy tắc <code>.feed-tools[hidden] { display: none; }</code> trong <code>frontend/site/assets/styles.css</code>.</td>
+              <td>Chạy lại: <code>empty.toolsHidden</code> = <code>none</code>; toàn bộ 56/56 kiểm tra đạt; ảnh trạng thái rỗng đã cập nhật.</td>
+            </tr>
+            <tr>
+              <td>Ảnh minh họa do AI tạo không đạt bố cục và chữ tiếng Việt.</td>
+              <td>Kiểm tra trực tiếp cả 3 lần thử.</td>
+              <td>Loại toàn bộ; dùng SVG tự vẽ cho hero và ảnh chụp thật của sản phẩm cho phần minh chứng.</td>
+              <td>Trong sản phẩm và báo cáo không còn ảnh AI; nguồn ảnh rõ ràng.</td>
+            </tr>
+            <tr>
+              <td><code>/api/feed</code> trên production trả 403 <code>BOT_DETECTED</code> khi kiểm tra bằng Playwright.</td>
+              <td>Gọi thật production từ trình duyệt headless và headed, ghi lại status/body; <code>/api/status</code> vẫn trả 200.</td>
+              <td>Không vượt qua hay vô hiệu hóa BotID. Ghi nhận là giới hạn kiểm thử tự động; kiểm thử 5 kịch bản trên frontend thật với API mock ở local.</td>
+              <td>Ảnh <code>that-te-production-botid-chan.png</code>; báo cáo nói rõ không phải kiểm thử production thành công.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub">2.7. Quá trình cải tiến sản phẩm qua các phiên bản</h3>
+        <p>
+          Lịch sử commit cho thấy sản phẩm không được làm một lần rồi dừng. Mỗi phiên bản giải quyết
+          một nhóm vấn đề và để lại minh chứng riêng; các thay đổi lớn đều có thể truy lại bằng
+          commit, test hoặc ảnh.
+        </p>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 13%">Phiên bản</th>
+              <th style="width: 13%">Thời gian</th>
+              <th style="width: 33%">Thay đổi chính</th>
+              <th>Minh chứng / bài học</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>V0</strong><br />Bản giới thiệu tĩnh</td>
+              <td>11–12/12/2026</td>
+              <td>8 phần nội dung, 6 sự kiện mẫu, tìm kiếm/lọc, thẻ chi tiết, QR mô phỏng; HTML/CSS/JS thuần, font self-host.</td>
+              <td>30 test Playwright đạt; sửa 6 lỗi giao diện/a11y. Minh chứng: <code>test-ui.mjs</code>, <code>ket-qua-kiem-tra.json</code>, ảnh static.</td>
+            </tr>
+            <tr>
+              <td><strong>V1</strong><br />Nền tảng dữ liệu</td>
+              <td>07–12/12/2026</td>
+              <td>Tự làm mới feed mỗi giờ; auto-login CAS; lưu Upstash Redis; API Vercel; lọc sự kiện hết hạn; chuyển website sang bảng tin thực tế. Commit tiêu biểu: <code>c11a870</code>, <code>4b5a1f8</code>, <code>30eb042</code>.</td>
+              <td>Luồng dữ liệu thật thay cho 6 sự kiện mẫu; bài học: tách dữ liệu mẫu khỏi sản phẩm đang chạy.</td>
+            </tr>
+            <tr>
+              <td><strong>V2</strong><br />Cứng hóa API</td>
+              <td>12–13/12/2026</td>
+              <td>BotID cho API; allowlist origin; chặn truy cập trực tiếp; cache ảnh qua CDN; bỏ analytics dễ gây lỗi dưới chế độ bảo vệ; chuẩn hóa redirect/404. Commit: <code>edc5ad9</code>, <code>c0e80a8</code>, <code>8bba7eb</code>, <code>c61be1f</code>.</td>
+              <td>Test bảo vệ BotID; kiểm tra API mở trực tiếp bị chuyển hướng. Bài học: bảo mật phải đi cùng trải nghiệm lỗi rõ ràng.</td>
+            </tr>
+            <tr>
+              <td><strong>V3</strong><br />AI &amp; QR thử nghiệm</td>
+              <td>14–16/12/2026</td>
+              <td>QR trực tiếp, giữ 5 giây để chuyển tiếp; trợ lý hỏi đáp Gemini, lịch sử hội thoại, retry/timeout, bản đồ địa điểm; giới hạn API, CI test, chuẩn hóa font. Commit: <code>1f2f401</code>, <code>02cd4a7</code>, <code>0d8a884</code>, <code>bf7850d</code>, <code>774f373</code>.</td>
+              <td>Xuất hiện các test <code>test-ask.js</code>, <code>test-queue-auth.js</code>; bài học: tính năng AI phải có nguồn, giới hạn và fallback.</td>
+            </tr>
+            <tr>
+              <td><strong>V4</strong><br />Tinh gọn &amp; minh bạch</td>
+              <td>17–18/12/2026</td>
+              <td>Tạm ẩn QR/hàng chờ trên giao diện công khai; lọc sự kiện, cảnh báo đồng bộ, nguồn trả lời AI; gửi toàn bộ sự kiện và lịch sử cho chatbot; sửa thanh tìm kiếm, thời điểm cập nhật trên điện thoại; bổ sung 5 kịch bản và báo cáo. Commit: <code>95d88e5</code>, <code>39d55ba</code>, <code>7caee94</code>, <code>288b02d</code>, <code>1da6b68</code>, <code>8dae3ad</code>.</td>
+              <td>8/8 bộ test đạt; 56/56 kiểm tra kịch bản đạt; phát hiện và sửa lỗi <code>.feed-tools[hidden]</code>. Bài học: sản phẩm trưởng thành khi thừa nhận điều chưa sẵn sàng.</td>
+            </tr>
           </tbody>
         </table>
 
         <div class="shot-pair">
           <figure class="shot">
-            <img src="screenshots/website-tool.png" alt="Bảng tin sự kiện mẫu với bộ lọc và các thẻ hoạt động" />
-            <figcaption>Bảng tin mẫu: tìm kiếm, lọc theo nhóm, trạng thái và nút mở QR.</figcaption>
+            <img src="screenshots/website-desktop.png" alt="Bản giới thiệu tĩnh NTU-Event giai đoạn đầu" />
+            <figcaption>V0 — Bản giới thiệu tĩnh giai đoạn đầu với 8 phần nội dung và 6 sự kiện mẫu.</figcaption>
           </figure>
           <figure class="shot">
-            <img src="screenshots/website-result.png" alt="Modal QR check-in của sự kiện mẫu" />
-            <figcaption>Modal QR check-in/check-out; nút mô phỏng chỉ minh họa luồng.</figcaption>
+            <img src="screenshots/website-result.png" alt="Modal QR mô phỏng của bản giới thiệu tĩnh" />
+            <figcaption>V0 — Modal QR mô phỏng trong bản tĩnh; không gửi dữ liệu điểm danh thật.</figcaption>
           </figure>
         </div>
-      </section>
 
-      <section class="section page-break">
-        <h2>06. Đánh giá và hạn chế</h2>
-        <p class="small muted">
-          Các đánh giá dưới đây gắn với bản giới thiệu tĩnh ở mục 05; kết quả và hạn chế của lần
-          kiểm thử sản phẩm hiện tại nằm ở mục 08.
-        </p>
+        <h3 class="sub">2.8. Kiến thức và kỹ năng em học được</h3>
         <div class="grid-2">
-          <div>
-            <h3>Điểm làm được</h3>
+          <div class="card">
+            <h3>Kỹ thuật &amp; kiến trúc hệ thống</h3>
             <ul>
-              <li>Nội dung sản phẩm rõ: bảng tin công khai + QR, không còn kể sai hướng kiểm chứng.</li>
-              <li>Demo chạy được, có tìm kiếm/lọc/chi tiết/QR và deep link.</li>
-              <li>Responsive desktop/mobile, không tràn ngang, modal vừa màn hình.</li>
-              <li>Có kiểm thử tự động, JSON minh chứng và 6 lỗi được ghi lại.</li>
-              <li>Không có API key, mật khẩu hay dữ liệu cá nhân trong website.</li>
+              <li>Hiểu luồng web thực tế: frontend tĩnh, API serverless, Redis, GitHub Actions, Playwright và biến môi trường.</li>
+              <li>Biết đọc mã nguồn và diff thay vì chỉ nhìn kết quả hiển thị; hiểu vì sao một selector CSS có thể phá thuộc tính <code>hidden</code>.</li>
+              <li>Nắm các khái niệm BotID, allowlist origin, CORS, cache ảnh, timeout, retry và giới hạn tài nguyên của API AI.</li>
             </ul>
           </div>
-          <div>
-            <h3>Hạn chế</h3>
+          <div class="card">
+            <h3>Kỹ năng viết prompt &amp; kiểm soát AI</h3>
             <ul>
-              <li>Sự kiện là dữ liệu mẫu, không phải lịch thật của NTU.</li>
-              <li>QR chỉ mô phỏng; không kết nối hệ thống điểm danh thật.</li>
-              <li>Website tĩnh không tự crawl hay cập nhật feed.</li>
-              <li>Chưa có tài khoản, phân quyền hay lưu lịch sử cá nhân.</li>
-              <li>Ảnh AI đã thử nhưng không dùng; hero là SVG do nhóm vẽ.</li>
+              <li>Biết biến yêu cầu mơ hồ thành prompt có mục tiêu, ràng buộc, đầu ra và tiêu chí kiểm chứng.</li>
+              <li>Nhận ra AI có thể trả lời trôi chảy nhưng sai dữ liệu hoặc bỏ qua ràng buộc; phải đối chiếu nguồn và chạy thử.</li>
+              <li>Biết dùng AI như người phản biện độc lập, sau đó tự quyết định điểm nào đáng sửa.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Kiểm thử, chất lượng &amp; minh chứng</h3>
+            <ul>
+              <li>Viết và chạy kiểm thử Playwright theo kịch bản, chụp ảnh, xuất JSON và đối chiếu bằng chứng thay vì mô tả cảm tính.</li>
+              <li>Kiểm tra trạng thái biên: danh sách rỗng, dữ liệu quá cũ, API 500, chatbot không có thông tin, màn hình nhỏ.</li>
+              <li>Phân biệt rõ kết quả thật, kết quả mock và giới hạn môi trường khi viết báo cáo.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>An toàn thông tin, đạo đức &amp; kỹ năng mềm</h3>
+            <ul>
+              <li>Rèn thói quen không đưa bí mật vào prompt/commit, không bịa dữ liệu, không vượt cơ chế bảo vệ.</li>
+              <li>Hiểu trách nhiệm của người làm sản phẩm khi sản phẩm ảnh hưởng tới thông tin và thời gian của sinh viên.</li>
+              <li>Cải thiện kỹ năng viết tài liệu kỹ thuật, trình bày quyết định, sắp xếp minh chứng và tự phản biện.</li>
             </ul>
           </div>
         </div>
-
-        <h3 style="margin-top: 6mm">Hướng tiếp theo</h3>
-        <ol>
-          <li>Nối bảng tin mẫu với feed công khai thật và giữ link gốc cho từng sự kiện.</li>
-          <li>Đọc mã QR thật, đối chiếu mã sự kiện và hiển thị trạng thái check-in/check-out.</li>
-          <li>Thêm bộ lọc theo khoa, khóa và thời gian; lưu sự kiện quan tâm ở trình duyệt.</li>
-          <li>Bổ sung kiểm thử với dữ liệu feed thật và các trường hợp mã QR sai/hết hạn.</li>
-        </ol>
-
-        <figure class="shot">
-          <img src="screenshots/website-mobile.png" alt="Trang giới thiệu NTU-Event trên mobile" />
-          <figcaption>Ảnh chụp mobile 390×844: bảng tin một cột, không tràn ngang.</figcaption>
-        </figure>
       </section>
 
       <section class="section page-break">
-        <h2>07. Kết luận</h2>
+        <span class="kicker">Chương 3</span>
+        <h2>Thiết kế hệ thống và các chức năng chính</h2>
         <p class="lead">
-          NTU-Event không cố thay sinh viên đánh giá độ tin cậy của mọi bài đăng. Sản phẩm tập trung
-          vào một việc cụ thể: gom các hoạt động <strong>công khai</strong> trên NTU Connections
-          thành một bảng tin dễ theo dõi, và đặt QR check-in/check-out ngay cạnh thông tin sự kiện.
+          NTU-Event được thiết kế theo hướng đơn giản ở phía người dùng nhưng có ranh giới rõ ràng ở
+          phía hệ thống: trình duyệt chỉ nhận dữ liệu đã chuẩn hóa và không bao giờ giữ thông tin
+          đăng nhập NTU; việc thu thập, lưu trữ, kiểm soát truy cập và gọi AI đều diễn ra ở phía
+          máy chủ. Cách chia này giúp frontend nhẹ, dễ kiểm thử và hạn chế rò rỉ bí mật.
         </p>
+
+        <h3 class="sub">3.1. Kiến trúc tổng thể</h3>
+        <div class="arch">
+          <div class="arch-label">Luồng cập nhật dữ liệu (định kỳ mỗi giờ)</div>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <span>Nguồn</span>
+              <b>NTU Connections</b>
+              <small>Phần hoạt động HDNK được công khai</small>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node">
+              <span>Thu thập</span>
+              <b>GitHub Actions · Playwright</b>
+              <small>Cron <code>0 * * * *</code> · Node 22 · CAS login · chuẩn hóa dữ liệu</small>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node">
+              <span>Lưu trữ</span>
+              <b>Upstash Redis</b>
+              <small><code>ntu:feed</code> · <code>ntu:status</code> · cache &amp; rate limit AI</small>
+            </div>
+          </div>
+
+          <div class="arch-label">Luồng phục vụ người dùng</div>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <span>Người dùng</span>
+              <b>Trình duyệt</b>
+              <small>Desktop 1440×900 · Mobile 390×844</small>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node">
+              <span>Ứng dụng</span>
+              <b>Vercel</b>
+              <small>Frontend tĩnh <code>frontend/site</code> · API serverless <code>/api/*</code> · vùng sin1</small>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node">
+              <span>Phụ thuộc phía máy chủ</span>
+              <b>Redis · Gemini · Ảnh</b>
+              <small>Đọc feed/status; gọi Gemini khi có key; proxy ảnh từ <code>connections.vn</code></small>
+            </div>
+          </div>
+          <p class="arch-note">
+            Local dev: <code>npm run frontend</code> (cổng 8080) và <code>npm start</code> (API cổng
+            12345) dùng Node server + Playwright, không cần triển khai Vercel. Production không chạy
+            Chromium; BotID bảo vệ các route <code>/api/feed</code>, <code>/api/queue</code>,
+            <code>/api/ask</code>.
+          </p>
+        </div>
         <p>
-          Sản phẩm hiện tại đã đi xa hơn bản giới thiệu tĩnh: backend đồng bộ feed công khai, hiển
-          thị hoạt động kèm nguồn, tìm kiếm/lọc, giao diện máy tính/điện thoại và trợ lý hỏi đáp.
-          Các phần chưa được xác minh đầy đủ — truy cập production khi BotID chặn, câu trả lời
-          Gemini thật, điểm danh thật — được ghi rõ là hạn chế thay vì tuyên bố quá mức.
+          Điểm đáng chú ý là frontend hiện tại là HTML/CSS/JS thuần, không dùng framework hay bước
+          build phức tạp. Nhờ vậy em có thể kiểm thử trực tiếp trên tệp tĩnh, dễ xem mã nguồn và dễ
+          chụp ảnh minh chứng. API được tổ chức thành một hàm serverless bắt mọi đường dẫn
+          <code>/api/*</code>, dùng chung lớp kiểm tra origin và BotID trước khi đi vào từng nghiệp vụ.
         </p>
-        <div class="callout">
-          <p><strong>Thông điệp của sản phẩm:</strong> một bảng tin chung để không bỏ lỡ hoạt động,
-          một mã QR để thao tác điểm danh nhanh hơn — phần còn lại vẫn do ban tổ chức và hệ thống
-          chính thức quyết định.</p>
+
+        <h3 class="sub">3.2. Luồng dữ liệu và xác thực</h3>
+        <div class="steps">
+          <div class="step">
+            <b>BƯỚC 01</b>
+            <h3>Thu thập phía máy chủ</h3>
+            <p>
+              Playwright đăng nhập CAS bằng tài khoản NTU lưu trong secrets. Nếu gặp OTP/2FA, tiến
+              trình dừng và chờ nhập tay thay vì vượt qua. Sai mật khẩu/OTP nhiều lần sẽ tạm dừng
+              auto-login 6 giờ để tránh khóa tài khoản.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 02</b>
+            <h3>Chuẩn hóa &amp; làm mới</h3>
+            <p>
+              GitHub Actions chạy mỗi giờ, ghi feed và trạng thái vào Redis. Sự kiện đã kết thúc quá
+              20 phút bị ẩn; frontend cũng giữ thêm 20 phút rồi tự loại bỏ theo thời gian thực.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 03</b>
+            <h3>Phân phối có trạng thái</h3>
+            <p>
+              <code>/api/feed</code> trả 202 nếu chưa có dữ liệu; <code>/api/status</code> cho biết
+              feed đang tải hay sẵn sàng và lần làm mới gần nhất có lỗi không. Frontend hiển thị
+              màn hình chờ hoặc cảnh báo đồng bộ tương ứng.
+            </p>
+          </div>
+          <div class="step">
+            <b>BƯỚC 04</b>
+            <h3>Kiểm soát truy cập</h3>
+            <p>
+              Origin phải nằm trong allowlist; gọi API trực tiếp hoặc từ origin lạ nhận chuyển hướng
+              302. BotID chặn bot ở 3 route nhạy cảm; khi không xác minh được BotID, API trả 503
+              thay vì mở cửa.
+            </p>
+          </div>
         </div>
-        <p class="small muted">
-          Sản phẩm hiện tại: <a href="https://ntu-event.anhsang.qzz.io/">https://ntu-event.anhsang.qzz.io/</a>.
-          Bản giới thiệu tĩnh trước đây: <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>.
-          Mã nguồn đồ án: kho GitHub riêng tư; giảng viên được cấp quyền khi nộp.
-        </p>
-      </section>
 
-      <section class="section page-break">
-        <h2>08. Chạy lại và kiểm thử bổ sung (12/2026)</h2>
-        <p class="lead">
-          Ngày 18/12/2026, nhóm chạy lại toàn bộ kiểm thử hiện có và bổ sung 5 trường hợp theo yêu
-          cầu. Kịch bản dùng Chrome qua Playwright trên frontend thật tại local; API được giả lập
-          bằng route. Số liệu dưới đây lấy từ kết quả chạy thật, không nhập tay.
+        <p>
+          Trong môi trường local không có <code>VERCEL</code>, BotID được bỏ qua có chủ đích để phát
+          triển và kiểm thử. Ở production, mọi request đến <code>/api/feed</code>,
+          <code>/api/queue</code> và <code>/api/ask</code> đều phải đi qua bước xác minh. Các tệp
+          <code>.env</code>, <code>.tgc</code>, <code>.profile*</code> và thư mục <code>research/</code>
+          đều nằm trong <code>.gitignore</code>; không có mật khẩu hay token nào xuất hiện trong mã
+          frontend.
         </p>
 
-        <div class="stats">
-          <div class="stat"><strong>8/8</strong><span>bộ kiểm thử đạt</span></div>
-          <div class="stat"><strong>56/56</strong><span>kiểm tra kịch bản đạt</span></div>
-          <div class="stat"><strong>20/20</strong><span>câu eval đạt (mock)</span></div>
-          <div class="stat"><strong>403</strong><span><code>/api/feed</code> production bị BotID chặn</span></div>
+        <h3 class="sub">3.3. Thiết kế giao diện và trải nghiệm người dùng</h3>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Ngôn ngữ thị giác</h3>
+            <p>
+              Giao diện theo tinh thần “bảng tin học đường”: nền sáng, chữ đậm rõ, màu nhấn indigo
+              và xanh da trời, thẻ sự kiện có nhãn trạng thái. Font Be Vietnam Pro được tự lưu để
+              không phụ thuộc mạng ngoài. Biểu tượng/hero dùng SVG tự vẽ và ảnh chụp thật.
+            </p>
+            <p class="small muted">
+              Mặc định là giao diện nhẹ, tối ưu hiệu năng (nền trắng, ít hiệu ứng). Chế độ “Giao
+              diện đẹp” có hiệu ứng nền/blur được bật thủ công và lưu trong
+              <code>localStorage</code>.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Trạng thái và phản hồi</h3>
+            <p>
+              Khi chưa có dữ liệu, người dùng thấy màn hình chờ có logo và lời nhắn, không thấy dữ
+              liệu mẫu giả làm thật. Khi danh sách rỗng, thanh tìm kiếm/lọc được ẩn để giao diện
+              không “trống mà vẫn nhiều nút”.
+            </p>
+            <p class="small muted">
+              Khi làm mới lỗi, thẻ cũ được giữ lại, toast báo lỗi xuất hiện và nút làm mới được bật
+              lại. Khi dữ liệu cũ hoặc phiên đăng nhập hết hạn, cảnh báo đồng bộ màu cam hiện rõ
+              cạnh thời điểm “Cập nhật lần cuối”.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Responsive &amp; khả năng truy cập</h3>
+            <ul>
+              <li>Lưới 3 cột trên desktop, 2 cột trên tablet, 1 cột trên mobile; không tràn ngang ở 1440×900 và 390×844.</li>
+              <li>Vùng bấm tối thiểu khoảng 44px; có skip link, thứ tự focus hợp lý, trạng thái focus rõ ràng.</li>
+              <li>Nút chi tiết dùng <code>aria-expanded</code>/<code>aria-controls</code>; bộ lọc dùng trạng thái <code>aria-pressed</code>.</li>
+              <li>Modal giữ focus, đóng bằng Escape và trả focus về nút mở; tôn trọng <code>prefers-reduced-motion</code>.</li>
+            </ul>
+          </div>
         </div>
 
-        <table class="data">
-          <thead><tr><th>Lệnh / bộ kiểm thử</th><th>Phạm vi</th><th>Kết quả</th></tr></thead>
+        <h3 class="sub">3.4. Các chức năng chính</h3>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 19%">Chức năng</th>
+              <th style="width: 13%">Hiện trạng</th>
+              <th>Điểm chính</th>
+            </tr>
+          </thead>
           <tbody>
             <tr>
-              <td><code>npm test</code> (8 suite)</td>
-              <td>Đăng nhập tự động, BotID, cache ảnh, API 404, chatbot, cửa sổ thời gian sự kiện, xác thực hàng chờ, trạng thái lỗi</td>
-              <td><span class="tag tag-green">8/8 đạt</span></td>
+              <td><strong>Bảng tin &amp; thẻ sự kiện</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td>Hiển thị sự kiện từ feed đã chuẩn hóa với tiêu đề, thời gian, địa điểm, đơn vị, nhóm, trạng thái và liên kết nguồn. Thẻ dùng ảnh proxy qua <code>/api/thumb</code>; không hiển thị dữ liệu mẫu khi backend chưa sẵn sàng.</td>
             </tr>
             <tr>
-              <td><code>eval-ask.js --self-test</code></td>
-              <td>20 câu hỏi kiểm tra trợ lý bằng mô hình giả lập (mock)</td>
-              <td><span class="tag tag-green">20/20 đạt</span></td>
+              <td><strong>Tìm kiếm &amp; lọc</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td>Tìm kiếm không phân biệt dấu, lọc theo nhóm và trạng thái “đang/đã diễn ra”. Trạng thái nút được thông báo qua ARIA; khi rỗng, thanh công cụ ẩn hoàn toàn.</td>
             </tr>
             <tr>
-              <td><code>test-truong-hop.mjs</code></td>
-              <td>5 trường hợp bổ sung, 6 ảnh minh chứng</td>
-              <td><span class="tag tag-green">56/56 đạt</span></td>
+              <td><strong>Chi tiết &amp; nguồn</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td>Mở rộng/thu gọn thông tin chi tiết bằng bàn phím; liên kết mở bài đăng gốc trên NTU Connections. Nguồn không bị thay bằng liên kết do AI tự bịa.</td>
+            </tr>
+            <tr>
+              <td><strong>Cập nhật, đồng bộ &amp; lỗi</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td>Footer hiển thị “Cập nhật lần cuối”; <code>#syncWarning</code> khi lần làm mới gần nhất thất bại/phiên hết hạn; màn hình chờ tự thử lại; lỗi 500 khi làm mới không xóa thẻ cũ; nút làm mới được bật lại.</td>
+            </tr>
+            <tr>
+              <td><strong>Trợ lý hỏi đáp AI</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động khi có key</span></td>
+              <td><code>POST /api/ask</code> nhận câu hỏi và lịch sử, gọi Gemini ở phía máy chủ với toàn bộ sự kiện trong feed. Câu trả lời chỉ dùng dữ liệu này, nói rõ khi thiếu thông tin; backend tự tạo nguồn chính thức từ mã sự kiện. Lịch sử lưu phía trình duyệt (tối đa 40 tin, gửi tối đa 8 tin gần nhất làm ngữ cảnh).</td>
+            </tr>
+            <tr>
+              <td><strong>Hình ảnh &amp; proxy</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td><code>/api/thumb</code> chỉ nhận URL thuộc <code>connections.vn</code> hoặc tên miền con, giới hạn 12 MB và timeout 15 giây, kiểm tra chữ ký ảnh; cache một năm với fallback khi lỗi.</td>
+            </tr>
+            <tr>
+              <td><strong>QR điểm danh &amp; hàng chờ</strong></td>
+              <td><span class="tag tag-amber">Tạm ẩn</span></td>
+              <td>Mã nguồn giai đoạn trước còn giữ (QR liên kết, trang chuyển tiếp, kiểm tra queue 5 giây, game chờ) nhưng giao diện công khai đặt <code>window.NTU_QR_QUEUE_ENABLED = false</code>. Test xác nhận QR/queue không hiện; không tính là chức năng đang hoạt động.</td>
+            </tr>
+            <tr>
+              <td><strong>Trang thông tin &amp; điều hướng</strong></td>
+              <td><span class="tag tag-green">Đang hoạt động</span></td>
+              <td>Các trang Hoạt động, FAQ, Pháp lý; mục Ủng hộ tạm ẩn/disabled. API không tồn tại hoặc gọi trực tiếp bị chuyển hướng 302; đường dẫn tĩnh không tồn tại trả <code>404.html</code> rồi về trang chính.</td>
             </tr>
           </tbody>
         </table>
+
+        <h3 class="sub">3.5. Giao diện API và dữ liệu</h3>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 17%">Endpoint</th>
+              <th style="width: 8%">Method</th>
+              <th style="width: 36%">Mục đích</th>
+              <th>Bảo vệ / ghi chú</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/api/feed</code></td>
+              <td class="num">GET</td>
+              <td>Trả feed đã chuẩn hóa (kèm URL ảnh đã chuyển qua proxy).</td>
+              <td>BotID; trả 202 nếu chưa có dữ liệu; giới hạn origin.</td>
+            </tr>
+            <tr>
+              <td><code>/api/status</code></td>
+              <td class="num">GET</td>
+              <td>Cho biết feed đang tải hay sẵn sàng, trạng thái lần làm mới gần nhất và queue.</td>
+              <td>Giới hạn origin; dùng cho cảnh báo đồng bộ trên giao diện.</td>
+            </tr>
+            <tr>
+              <td><code>/api/ask</code></td>
+              <td class="num">POST</td>
+              <td>Trợ lý hỏi đáp sự kiện; trả <code>answer</code> và <code>sources</code> đã kiểm duyệt.</td>
+              <td>BotID; giới hạn body 32 KB, câu hỏi 300 ký tự, lịch sử 8 tin/800 ký tự, output 500 token; timeout 10s/23s; cache 15 phút; rate limit theo IP và toàn cục.</td>
+            </tr>
+            <tr>
+              <td><code>/api/event</code></td>
+              <td class="num">GET</td>
+              <td>Tra tiêu đề sự kiện theo mã QR (dùng cho luồng chuyển tiếp khi QR được bật).</td>
+              <td>Trả 400/404 khi mã sai/không có; giới hạn origin.</td>
+            </tr>
+            <tr>
+              <td><code>/api/thumb</code></td>
+              <td class="num">GET</td>
+              <td>Proxy và cache ảnh từ nguồn NTU Connections.</td>
+              <td>Chỉ host <code>connections.vn</code>; kiểm tra ảnh, giới hạn kích thước; cache CDN.</td>
+            </tr>
+            <tr>
+              <td><code>/api/queue</code></td>
+              <td class="num">GET</td>
+              <td>Thực hiện một lượt join/leave hàng chờ khi tính năng được bật.</td>
+              <td>BotID; local trả trạng thái tắt; UI công khai hiện không dùng.</td>
+            </tr>
+            <tr>
+              <td><code>/api/health</code></td>
+              <td class="num">GET</td>
+              <td>Kiểm tra tình trạng dịch vụ, uptime, trạng thái lưu trữ.</td>
+              <td>Giới hạn origin; không lộ chi tiết bí mật.</td>
+            </tr>
+            <tr>
+              <td><code>/api/*</code> lạ</td>
+              <td class="num">GET</td>
+              <td>Chuyển hướng 302 tới video minh họa thay vì trả dữ liệu.</td>
+              <td>Áp dụng cho API không tồn tại hoặc gọi API mở trực tiếp.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Dữ liệu hiển thị trên mỗi thẻ được kế thừa từ feed công khai đã chuẩn hóa: mã sự kiện,
+          tiêu đề, URL bài đăng gốc, ảnh đại diện, trạng thái (sắp diễn ra/đang diễn ra/đã kết
+          thúc), thời gian bắt đầu và kết thúc, địa điểm, đơn vị tổ chức, nhóm hoạt động, mô tả, số
+          người tham gia và điểm rèn luyện nếu nguồn có. Khi trợ lý AI trả lời, backend chỉ cho phép
+          nguồn là URL sự kiện chính thức được xây từ dữ liệu feed, không nhận URL tùy ý do mô hình
+          sinh ra.
+        </p>
+
+        <h3 class="sub">3.6. Các quyết định thiết kế quan trọng</h3>
+        <div class="grid-2">
+          <div class="card card-soft">
+            <h3>Không để dữ liệu giả trông như thật</h3>
+            <p>
+              Frontend hiện tại không hiển thị 6 sự kiện mẫu khi backend chưa sẵn sàng. Thay vào đó
+              là màn hình chờ và lỗi rõ ràng; bản giới thiệu tĩnh được lưu riêng và chú thích rõ là
+              dữ liệu mẫu.
+            </p>
+          </div>
+          <div class="card card-soft">
+            <h3>AI trả lời dựa trên nguồn, không tự bịa</h3>
+            <p>
+              System prompt yêu cầu chỉ dùng danh sách sự kiện, nói rõ khi thiếu thông tin. Lớp
+              backend kiểm tra lại mã sự kiện và dựng URL nguồn; nếu không có dữ liệu, câu trả lời
+              nói “bảng tin hiện chưa có thông tin…” thay vì suy đoán.
+            </p>
+          </div>
+          <div class="card card-soft">
+            <h3>Bảo mật theo mặc định</h3>
+            <p>
+              Người dùng không bao giờ nhận secret hay gọi trực tiếp Gemini/NTU. API chỉ phục vụ
+              origin tin cậy, có BotID ở route nhạy cảm và giới hạn đầu vào. Lỗi bất ngờ trả JSON
+              ngắn, không lộ stack trace hay chi tiết nội bộ.
+            </p>
+          </div>
+          <div class="card card-soft">
+            <h3>Tính năng chưa chín thì ẩn</h3>
+            <p>
+              QR/hàng chờ được giữ ở mã nguồn để nghiên cứu nhưng không đưa ra giao diện công khai
+              khi chưa có xác nhận phù hợp. Đây là cách để sản phẩm không hứa những gì nó chưa làm
+              được một cách chính thức.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section page-break">
+        <span class="kicker">Chương 4</span>
+        <h2>Kết quả triển khai, kiểm thử và đánh giá</h2>
+        <p class="lead">
+          Chương này trình bày kết quả theo hai lớp: những gì đã được kiểm chứng bằng chạy thật ở
+          local và những gì quan sát được trên production. Em giữ nguyên sự khác biệt giữa kiểm
+          thử bản giới thiệu tĩnh, kiểm thử sản phẩm hiện tại với API mock và lần kiểm tra
+          production bị BotID chặn, để người đọc không hiểu nhầm phạm vi bằng chứng.
+        </p>
+
+        <div class="stats">
+          <div class="stat"><strong>30/30</strong><span>kiểm thử bản giới thiệu tĩnh (giai đoạn đầu)</span></div>
+          <div class="stat"><strong>8/8</strong><span>bộ kiểm thử tự động của sản phẩm hiện tại</span></div>
+          <div class="stat"><strong>56/56</strong><span>kiểm tra 5 kịch bản trên frontend thật (local)</span></div>
+          <div class="stat"><strong>20/20</strong><span>câu eval đạt với mock model</span></div>
+        </div>
+
+        <h3 class="sub">4.1. Kết quả triển khai</h3>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 22%">Hạng mục</th>
+              <th>Hiện trạng triển khai</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Frontend</td>
+              <td>HTML/CSS/JS thuần trong <code>frontend/site</code>, triển khai trên Vercel; sản phẩm hiện tại tại <a href="https://ntu-event.anhsang.qzz.io/">https://ntu-event.anhsang.qzz.io/</a>.</td>
+            </tr>
+            <tr>
+              <td>API serverless</td>
+              <td><code>api/[...path].js</code> trên Vercel (vùng <code>sin1</code>, <code>maxDuration</code> 30 giây), dùng chung lớp kiểm tra origin và BotID.</td>
+            </tr>
+            <tr>
+              <td>Làm mới feed</td>
+              <td>GitHub Actions <code>refresh-feed.yml</code>, cron <code>0 * * * *</code>, Node 22, Playwright Chromium, timeout 20 phút; ghi Redis và trạng thái làm mới.</td>
+            </tr>
+            <tr>
+              <td>Lưu trữ</td>
+              <td>Upstash Redis cho feed/trạng thái/cache; khi chạy local có thể lưu tệp trong <code>.cache/store</code>.</td>
+            </tr>
+            <tr>
+              <td>Trợ lý AI</td>
+              <td>Gemini API gọi ở phía máy chủ (mặc định <code>gemini-3.5-flash-lite</code>, fallback <code>gemini-3.8-flash</code>, <code>gemini-3.6-flash</code>). Môi trường local hiện không có key nên kiểm thử bằng mock/fallback.</td>
+            </tr>
+            <tr>
+              <td>Kiểm thử &amp; CI</td>
+              <td><code>npm test</code> gồm 8 bộ kiểm thử; workflow <code>test.yml</code> chạy trên push/pull request; bộ kịch bản UI chạy riêng bằng Playwright với frontend local.</td>
+            </tr>
+            <tr>
+              <td>Bản giới thiệu tĩnh</td>
+              <td>Lưu tại <code>do_an/website/</code> và có bản triển khai cũ <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>; được xem là minh chứng lịch sử, không đồng nhất với sản phẩm hiện tại.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub">4.2. Kiểm thử giai đoạn bản giới thiệu tĩnh</h3>
+        <p>
+          Ở giai đoạn đầu, bản giới thiệu tĩnh tại <code>do_an/website/</code> được kiểm thử bằng
+          Playwright trên hai kích thước 1440×900 và 390×844. Bộ <code>test-ui.mjs</code> gồm 30
+          kiểm tra thuộc 4 nhóm: nội dung/cấu trúc trang, bảng tin và bộ lọc, chi tiết và QR mô
+          phỏng, responsive và khả năng truy cập. Kết quả lưu trong
+          <code>do_an/minh-chung/ket-qua-kiem-tra.json</code> đạt <code>pass: true</code>, không có
+          lỗi trong danh sách <code>failures</code>.
+        </p>
+        <div class="grid-3">
+          <div class="card card-soft">
+            <span class="tag tag-green">Đạt</span>
+            <h3>30/30 kiểm tra</h3>
+            <p class="small">8 phần nội dung, 6 thẻ sự kiện mẫu, tìm kiếm/lọc, chi tiết, QR mô phỏng, deep link, bàn phím và responsive đều đạt.</p>
+          </div>
+          <div class="card card-soft">
+            <span class="tag tag-green">Đạt</span>
+            <h3>0 tràn ngang, 0 lỗi console</h3>
+            <p class="small">Cả desktop và mobile đều có <code>overflow: 0</code>; không có <code>consoleErrors</code> hay <code>failedRequests</code> trong lần chạy.</p>
+          </div>
+          <div class="card card-soft">
+            <span class="tag">Đã sửa</span>
+            <h3>6 lỗi giao diện / a11y</h3>
+            <p class="small">Tràn ngang mobile, modal quá cao, mất focus, thiếu dấu tìm kiếm, nút chi tiết thiếu trạng thái, banner mô phỏng chưa rõ — xem mục 2.6.</p>
+          </div>
+        </div>
+        <p class="small muted">
+          Lưu ý: 6 sự kiện trong bản tĩnh là dữ liệu mẫu tự tạo, không phải lịch thật của NTU; QR
+          trong bản tĩnh chỉ mô phỏng luồng và không gửi dữ liệu điểm danh. Ảnh minh họa bản tĩnh
+          nằm ở mục 2.7.
+        </p>
+
+        <h3 class="sub">4.3. Kiểm thử sản phẩm hiện tại (12/2026)</h3>
+        <p>
+          Ngày 18/12/2026, em chạy lại toàn bộ kiểm thử tự động và bổ sung bộ kịch bản giao diện
+          cho 5 trường hợp theo yêu cầu. Kết quả chi tiết được ghi trong
+          <code>do_an/KIEM_THU.md</code> và các tệp JSON đi kèm.
+        </p>
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 4%">#</th>
+              <th style="width: 24%">Bộ kiểm thử</th>
+              <th>Nội dung kiểm tra chính</th>
+              <th style="width: 11%">Kết quả</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td><code>test-login-auto.js</code></td>
+              <td>Đăng nhập tự động CAS, xử lý phiên và các trường hợp cần đăng nhập lại.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td><code>test-botid-guard.js</code></td>
+              <td>BotID bị chặn 403, người thật đi qua, local bỏ qua BotID; GitHub Pages cũ được miễn GET; thứ tự nạp BotID client trong trang chuyển tiếp.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td><code>test-thumb-cache.js</code></td>
+              <td>Proxy ảnh, kiểm tra miền cho phép, cache và chiến lược fallback ảnh.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">4</td>
+              <td><code>test-api-not-found.js</code></td>
+              <td>API không tồn tại hoặc gọi trực tiếp đều nhận redirect 302 tới cùng video và <code>Cache-Control: no-store</code>.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">5</td>
+              <td><code>test-ask.js</code></td>
+              <td>Trợ lý hỏi đáp: ràng buộc dữ liệu, nguồn, lịch sử hội thoại, giới hạn đầu vào và xử lý lỗi (dùng mock model khi không có key).</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">6</td>
+              <td><code>test-event-window.js</code></td>
+              <td>Sự kiện mới kết thúc dưới 20 phút vẫn hiển thị; quá 20 phút hoặc badge đã kết thúc thì ẩn.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">7</td>
+              <td><code>test-queue-auth.js</code></td>
+              <td>Quyền truy cập hàng chờ, token queue lưu từ Playwright vào Redis cho Vercel; trạng thái tắt an toàn khi không cấu hình.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+            <tr>
+              <td class="num">8</td>
+              <td><code>test-error-states.js</code></td>
+              <td>Mã lỗi API khi body thiếu/sai/quá lớn, feed chưa có trả 202, event sai trả 400/404, queue tắt trả trạng thái rỗng an toàn.</td>
+              <td><span class="tag tag-green">Đạt</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-good">
+          <p>
+            <strong>Kết quả <code>node backend/scripts/eval-ask.js --self-test</code>:</strong>
+            20/20 câu đạt (accuracy 1, answerAccuracy 1, sourceAccuracy 1, hallucination 2/2).
+            <strong>Giới hạn:</strong> đây là bộ eval chạy bằng <strong>mock model</strong> để kiểm
+            tra khung đánh giá và luồng xử lý, không phải chất lượng trả lời của Gemini thật. Môi
+            trường local không có <code>GEMINI_API_KEY</code>, vì vậy báo cáo không dùng con số này
+            làm bằng chứng về độ chính xác của mô hình AI.
+          </p>
+        </div>
+
+        <h3 class="sub">4.4. Kiểm thử 5 trường hợp theo yêu cầu</h3>
+        <p>
+          Bộ <code>do_an/minh-chung/test-truong-hop.mjs</code> mở frontend thật tại
+          <code>http://127.0.0.1:8080/</code> bằng Playwright, chặn và mock các API
+          <code>/api/feed</code>, <code>/api/status</code>, <code>/api/ask</code> theo từng kịch
+          bản. Kết quả lưu ở <code>do_an/minh-chung/ket-qua-truong-hop.json</code>: tổng 56 kiểm
+          tra, 56 đạt, 0 lỗi.
+        </p>
+        <div class="callout callout-warn">
+          <p>
+            <strong>Phân loại minh chứng:</strong> tất cả ảnh ở mục 4.4 là <strong>mô phỏng cục
+            bộ trên frontend thật</strong> với dữ liệu mẫu tự tạo (<code>DEMO001</code>–<code>DEMO003</code>)
+            và API được mock. Đây không phải kết quả kiểm thử production, không phải dữ liệu lịch
+            thật của NTU và câu trả lời chatbot trong kịch bản 4 là mock, không phải Gemini thật.
+          </p>
+        </div>
+
+        <h3 class="sub">4.4.1. Kịch bản 1 — Không có sự kiện nào</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-khong-co-su-kien.png" alt="Màn hình trạng thái không có sự kiện nào" />
+            <figcaption>Mô phỏng cục bộ — trạng thái rỗng: tiêu đề, lời nhắn và thanh lọc đã ẩn.</figcaption>
+          </figure>
+          <div class="case-note">
+            <h4>Thiết lập &amp; kết quả</h4>
+            <p>
+              Giả lập <code>/api/feed</code> trả <code>items: []</code>. Giao diện hiển thị tiêu
+              đề “Không có sự kiện nào”, lời nhắn “Hiện chưa có sự kiện nào đang diễn ra. Hãy quay
+              lại sau nhé.”; số thẻ là 0.
+            </p>
+            <ul>
+              <li><code>#feedTools</code> có <code>display: none</code> sau khi sửa CSS.</li>
+              <li>Footer vẫn giữ thời điểm cập nhật; không hiện cảnh báo đồng bộ.</li>
+              <li>Không có lỗi console hay page error.</li>
+            </ul>
+            <p class="small muted">
+              Lỗi phát hiện trong quá trình kiểm thử: <code>.feed-tools { display: flex; }</code>
+              thắng thuộc tính <code>hidden</code>; đã thêm
+              <code>.feed-tools[hidden] { display: none; }</code>.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub">4.4.2. Kịch bản 2 — Dữ liệu sự kiện đã hết hạn hoặc chưa được cập nhật</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-du-lieu-het-han.png" alt="Màn hình cảnh báo dữ liệu hết hạn" />
+            <figcaption>Mô phỏng cục bộ — dữ liệu cũ 3 ngày kèm cảnh báo đồng bộ và thời điểm cập nhật cũ.</figcaption>
+          </figure>
+          <div class="case-note">
+            <h4>Thiết lập &amp; kết quả</h4>
+            <p>
+              Giả lập feed có 2 sự kiện với <code>updatedAt</code> cũ 3 ngày và
+              <code>/api/status</code> báo lần làm mới gần nhất thất bại do phiên đăng nhập có thể
+              đã hết hạn.
+            </p>
+            <ul>
+              <li><code>#syncWarning</code> hiển thị rõ cảnh báo lỗi đồng bộ và dữ liệu có thể chưa cập nhật.</li>
+              <li>Footer giữ thời điểm “Cập nhật lần cuối” cũ thay vì giả làm mới.</li>
+              <li>Hai thẻ cũ vẫn được hiển thị để người dùng còn thông tin tham khảo.</li>
+              <li>Không có lỗi console/page error.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sub">4.4.3. Kịch bản 3 — Máy chủ hoặc API gặp lỗi</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-may-chu-api-loi.png" alt="Màn hình thông báo lỗi API và giữ dữ liệu cũ" />
+            <figcaption>Mô phỏng cục bộ — lỗi API 500 khi làm mới: toast lỗi, dữ liệu cũ vẫn còn và nút làm mới hoạt động lại.</figcaption>
+          </figure>
+          <div class="case-note">
+            <h4>Thiết lập &amp; kết quả</h4>
+            <p>
+              Giả lập <code>/api/feed</code> trả 500 ở lần làm mới; đồng thời kiểm tra lần tải đầu
+              tiên cũng gặp 500.
+            </p>
+            <ul>
+              <li>Hiện toast “Máy chủ tạm thời gặp sự cố. Vui lòng thử lại sau.”</li>
+              <li>Hai thẻ cũ vẫn được giữ; màn hình chờ đã ẩn; nút làm mới được bật lại.</li>
+              <li>Ở lần tải đầu, màn hình chờ hiển thị “Chờ chút, đang xử lý lỗi…” và tự thử lại.</li>
+              <li>Chỉ có lỗi console dự kiến do response 500; không có page error.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="sub">4.4.4. Kịch bản 4 — Chatbot không tìm được thông tin</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-chatbot-khong-tim-thay.png" alt="Hộp thoại chatbot trả lời chưa có thông tin" />
+            <figcaption>Mô phỏng cục bộ — chatbot trả lời “chưa có thông tin”, không bịa nguồn và không báo lỗi.</figcaption>
+          </figure>
+          <div class="case-note">
+            <h4>Thiết lập &amp; kết quả</h4>
+            <p>
+              Người dùng hỏi “Sự kiện nào có điểm rèn luyện 100 điểm?”. Mock
+              <code>/api/ask</code> trả lời rằng bảng tin hiện chưa có thông tin về hoạt động nào
+              đạt 100 điểm và gợi ý tham khảo các hoạt động đang có.
+            </p>
+            <ul>
+              <li>Hiển thị đúng câu hỏi và câu trả lời, không có nguồn nào được tạo thêm (<code>sources: []</code>).</li>
+              <li>Không có trạng thái lỗi; hộp thoại nằm gọn trong viewport (430×560 tại 1440×900).</li>
+              <li>Không có lỗi console hay page error.</li>
+            </ul>
+            <p class="small muted">Đây là mock để kiểm tra giao diện và luồng; không phải câu trả lời của Gemini thật.</p>
+          </div>
+        </div>
+
+        <h3 class="sub">4.4.5. Kịch bản 5 — Website hoạt động trên máy tính và điện thoại</h3>
+        <div class="shot-duo">
+          <figure class="shot">
+            <img src="screenshots/website-hoat-dong-desktop.png" alt="Giao diện NTU-Event hoạt động trên desktop 1440x900" />
+            <figcaption>Mô phỏng cục bộ — desktop 1440×900 với 3 sự kiện mẫu, tìm kiếm/lọc hoạt động.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/website-hoat-dong-mobile.png" alt="Giao diện NTU-Event hoạt động trên điện thoại 390x844" />
+            <figcaption>Mô phỏng cục bộ — mobile 390×844, không tràn ngang, QR/queue ẩn.</figcaption>
+          </figure>
+        </div>
+        <div class="case-note">
+          <h4>Thiết lập &amp; kết quả</h4>
+          <p>
+            Feed mẫu có 3 sự kiện, <code>/api/status</code> bình thường. Kiểm tra lần lượt ở
+            1440×900 và 390×844.
+          </p>
+          <ul>
+            <li>Cả hai kích thước hiển thị đủ 3 thẻ; tìm kiếm và lọc theo nhóm cho kết quả đúng.</li>
+            <li>Không tràn ngang (<code>scrollWidth</code> không vượt viewport), không có cảnh báo đồng bộ.</li>
+            <li>QR và hàng chờ vẫn ẩn vì <code>NTU_QR_QUEUE_ENABLED = false</code>; nút trợ lý hỏi đáp hiển thị.</li>
+            <li>Không có page error hay console error.</li>
+          </ul>
+        </div>
+
+        <h3 class="sub">4.5. Kiểm tra thực tế trên production và giới hạn minh chứng</h3>
+        <p>
+          Em mở trực tiếp <code>https://ntu-event.anhsang.qzz.io/</code> bằng Chrome qua Playwright
+          (cả headless lẫn headed) để đối chiếu với môi trường local. Kết quả quan sát: gọi
+          <code>/api/status</code> trả 200; <code>/api/feed</code> trả 403 với nội dung
+          <code>{"ok":false,"error":"Truy cập bị từ chối","code":"BOT_DETECTED"}</code>. Trang dừng
+          ở màn hình chờ với dòng “Chờ chút, đang xử lý lỗi…”, 0 thẻ sự kiện; footer vẫn giữ
+          thời điểm cập nhật gần nhất thay vì dữ liệu mới.
+        </p>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/that-te-production-botid-chan.png" alt="Ảnh chụp production bị BotID chặn ở API feed" />
+            <figcaption>Thực tế production — Chrome tự động nhận 403 <code>BOT_DETECTED</code> ở <code>/api/feed</code> và dừng ở màn hình chờ.</figcaption>
+          </figure>
+          <div class="case-note">
+            <h4>Em đã xử lý thế nào?</h4>
+            <ul>
+              <li>Em <strong>không tìm cách vượt BotID</strong> hay tắt cơ chế bảo vệ để lấy ảnh đẹp hơn.</li>
+              <li>Em lưu ảnh thất bại thật, ghi rõ giới hạn và dùng ảnh mô phỏng cục bộ cho 5 kịch bản giao diện.</li>
+              <li>Bằng chứng local: 8/8 bộ test đạt; 56/56 kiểm tra kịch bản đạt; 20/20 câu eval mock đạt.</li>
+              <li>Bằng chứng chưa có: phiên người thật trên production thấy feed thực; câu trả lời Gemini thật; phản hồi người dùng về khả dụng, độ chính xác và tính hữu ích.</li>
+            </ul>
+          </div>
+        </div>
 
         <div class="callout callout-warn">
-          <p><strong>Giới hạn bằng chứng.</strong> Kết quả <code>eval:ask --self-test</code> và phản
-          hồi chatbot ở kịch bản bổ sung là mock, không phải kết quả Gemini thật. Máy local không có
-          khóa Gemini và phiên NTU đã hết hạn; dữ liệu sự kiện trong kịch bản là dữ liệu mẫu.</p>
+          <p>
+            <strong>Giới hạn môi trường cần nêu rõ:</strong> local không có <code>GEMINI_API_KEY</code>
+            nên không có kết quả Gemini thật; phiên NTU local đã hết hạn và cache feed local cũ
+            (<code>updatedAt</code> 05/12/2026, 4 sự kiện) nên không dùng làm ca “dữ liệu mới”. Các
+            kịch bản dùng feed mẫu <code>DEMO001</code>–<code>DEMO003</code>; ảnh minh chứng không
+            phải ảnh sự kiện thật của Trường. Báo cáo cũng chưa có phản hồi người dùng thật về
+            khả dụng, độ chính xác hay tính hữu ích.
+          </p>
         </div>
 
-        <h3>Năm trường hợp kiểm thử bổ sung</h3>
-        <table class="data">
-          <thead><tr><th>Trường hợp</th><th>Cách mô phỏng / kiểm tra</th><th>Kết quả</th></tr></thead>
+        <h3 class="sub">4.6. Đánh giá tổng hợp</h3>
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag tag-green">Điểm đạt được</span>
+            <h3>Đã có một sản phẩm chạy được và minh chứng rõ ràng</h3>
+            <ul>
+              <li>Luồng từ NTU Connections đến bảng tin, tìm kiếm/lọc, trạng thái đồng bộ và trợ lý AI đã được thiết kế có lớp lang, không làm theo cảm hứng.</li>
+              <li>Có kiểm thử tự động cho nhiều lớp: đăng nhập, BotID, ảnh, API lỗi, chatbot, cửa sổ thời gian, hàng chờ và giao diện.</li>
+              <li>Trạng thái rỗng/cũ/lỗi được xử lý trung thực; phát hiện và sửa được lỗi CSS thật từ kịch bản kiểm thử.</li>
+              <li>Việc sử dụng AI được ghi lại có hệ thống: prompt, lỗi, phiên bản, quyết định và bài học.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag tag-amber">Hạn chế còn lại</span>
+            <h3>Những gì chưa được kiểm chứng thực tế</h3>
+            <ul>
+              <li>Chưa có bằng chứng end-to-end trên production bằng phiên người thật do BotID chặn trình duyệt tự động; không vượt cơ chế bảo vệ.</li>
+              <li>Chưa chạy eval với Gemini thật; 20/20 chỉ là mock; chất lượng câu trả lời thật chưa được định lượng.</li>
+              <li>QR/hàng chờ đang ẩn; chưa thể xem là chức năng chính thức hay đã kiểm chứng thực địa.</li>
+              <li>Chưa có phản hồi người dùng, chưa đo tải/hiệu năng thực tế, phụ thuộc cấu trúc feed và phiên đăng nhập NTU Connections.</li>
+            </ul>
+          </div>
+        </div>
+
+        <table class="data dense">
+          <thead>
+            <tr>
+              <th style="width: 29%">Mục tiêu ban đầu</th>
+              <th style="width: 32%">Kết quả</th>
+              <th style="width: 27%">Minh chứng</th>
+              <th>Đánh giá</th>
+            </tr>
+          </thead>
           <tbody>
             <tr>
-              <td><strong>Không có sự kiện nào</strong></td>
-              <td>Feed trả <code>items: []</code>; kiểm tra tiêu đề, thông báo, số thẻ và thanh lọc</td>
-              <td><span class="tag tag-green">Đạt</span> — hiện trạng thái rỗng, ẩn hẳn thanh tìm kiếm/lọc</td>
+              <td>Gom hoạt động công khai thành bảng tin dễ đọc, biết nguồn</td>
+              <td>Đã có frontend + API + feed Redis; trạng thái rỗng/lỗi/cũ rõ ràng</td>
+              <td>Kịch bản 1–3, 5; <code>/api/feed</code>, <code>/api/status</code></td>
+              <td>Đạt ở local; production bị BotID chặn khi kiểm thử tự động</td>
             </tr>
             <tr>
-              <td><strong>Dữ liệu sự kiện đã hết hạn hoặc chưa được cập nhật</strong></td>
-              <td>Feed còn 2 sự kiện nhưng <code>updatedAt</code> lùi 3 ngày; trạng thái đồng bộ báo lỗi phiên đăng nhập hết hạn</td>
-              <td><span class="tag tag-green">Đạt</span> — hiện banner cảnh báo đồng bộ, giữ mốc cập nhật cũ và 2 thẻ</td>
+              <td>Tìm kiếm, lọc, xem chi tiết trên desktop/mobile</td>
+              <td>Đạt cả 1440×900 và 390×844, không tràn ngang</td>
+              <td>Kịch bản 5; ảnh desktop/mobile; test giao diện</td>
+              <td>Đạt trên môi trường mô phỏng local</td>
             </tr>
             <tr>
-              <td><strong>Máy chủ hoặc API gặp lỗi</strong></td>
-              <td>Làm mới nhận HTTP 500 kèm thông báo bảo trì; thử thêm lần tải đầu nhận HTTP 500</td>
-              <td><span class="tag tag-green">Đạt</span> — toast lỗi, giữ thẻ cũ, khôi phục nút Làm mới; lần tải đầu chờ và tự thử lại</td>
+              <td>Trợ lý AI có nguồn, không bịa, có lịch sử</td>
+              <td>Luồng hỏi đáp, nguồn, lịch sử và trường hợp không có thông tin đã kiểm thử</td>
+              <td><code>test-ask.js</code>, eval mock 20/20, kịch bản 4</td>
+              <td>Đạt về logic với mock; chưa kiểm chứng Gemini thật</td>
             </tr>
             <tr>
-              <td><strong>Chatbot không tìm được thông tin</strong></td>
-              <td>Hỏi “Sự kiện nào có điểm rèn luyện 100 điểm?”; mock <code>/api/ask</code> trả lời “Bảng tin hiện chưa có thông tin…” và <code>sources: []</code></td>
-              <td><span class="tag tag-green">Đạt</span> — hiện câu trả lời, không bịa nguồn, hộp thoại vừa màn hình (chỉ kiểm tra giao diện)</td>
-            </tr>
-            <tr>
-              <td><strong>Website hoạt động trên máy tính và điện thoại</strong></td>
-              <td>3 sự kiện mẫu, trạng thái đồng bộ bình thường; đo ở 1440×900 và 390×844</td>
-              <td><span class="tag tag-green">Đạt</span> — đủ 3 thẻ, thanh tìm/lọc hoạt động, không tràn ngang, không cảnh báo; QR/hàng chờ vẫn ẩn</td>
+              <td>An toàn thông tin, minh bạch, đạo đức số</td>
+              <td>Có kiểm soát bí mật, BotID, allowlist, giới hạn API; không bịa minh chứng</td>
+              <td><code>test-botid-guard.js</code>, kịch bản production, tài liệu AI</td>
+              <td>Đạt về thiết kế và cam kết; còn giới hạn môi trường đã nêu</td>
             </tr>
           </tbody>
         </table>
+      </section>
 
-        <h3>Ảnh minh chứng mô phỏng local</h3>
-        <div class="shot-pair">
-          <figure class="shot">
-            <img src="screenshots/truong-hop-khong-co-su-kien.png" alt="Trạng thái Không có sự kiện nào trên giao diện NTU-Event" />
-            <figcaption>Không có sự kiện nào: trạng thái rỗng, không hiện thanh tìm kiếm/lọc.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="screenshots/truong-hop-du-lieu-het-han.png" alt="Cảnh báo dữ liệu chưa cập nhật và banner đồng bộ lỗi" />
-            <figcaption>Dữ liệu hết hạn/chưa cập nhật: banner cảnh báo đồng bộ lỗi, vẫn giữ thẻ cũ.</figcaption>
-          </figure>
+      <section class="section page-break">
+        <span class="kicker">Chương 5</span>
+        <h2>An toàn thông tin, đạo đức số, hạn chế và hướng phát triển</h2>
+        <p class="lead">
+          Với sản phẩm có dùng tài khoản NTU, dữ liệu công khai của Trường và một API AI, an toàn
+          thông tin không thể là phần thêm vào cuối. Em xem bảo mật, tính minh bạch và trách nhiệm
+          xã hội là điều kiện để sản phẩm học tập không gây hiểu nhầm hoặc gây hại cho người dùng.
+        </p>
+
+        <h3 class="sub">5.1. An toàn thông tin</h3>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Quản lý bí mật &amp; tài khoản NTU</h3>
+            <ul>
+              <li><code>.env</code>, <code>.tgc</code>, <code>.profile*</code> và các tệp cache được đưa vào <code>.gitignore</code>; không commit mật khẩu, token hay mã phiên.</li>
+              <li>Tài khoản NTU chỉ dùng ở phía máy chủ (local hoặc GitHub Actions secrets). Trình duyệt người xem không nhận và không lưu thông tin đăng nhập.</li>
+              <li>OTP/2FA không bị vượt qua: tiến trình dừng để chờ nhập tay. Đăng nhập sai nhiều lần khiến auto-login tạm dừng 6 giờ để tránh khóa tài khoản.</li>
+              <li>Prompt, mã nguồn, ảnh chụp và tài liệu không chứa mật khẩu, TGC, token, OTP, email hay dữ liệu cá nhân.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Kiểm soát origin &amp; bề mặt API</h3>
+            <ul>
+              <li>Chỉ các origin tin cậy (trang production, bản Vercel cũ, GitHub Pages cũ và cấu hình bổ sung) được gọi API; localhost/127.0.0.1 được phép khi chạy local.</li>
+              <li>Request từ origin lạ hoặc gọi API trực tiếp nhận redirect 302 tới video; API không tồn tại cũng bị chuyển hướng tương tự. Không trả dữ liệu cho nguồn không tin cậy.</li>
+              <li>Phương thức được kiểm tra: chủ yếu GET, riêng <code>/api/ask</code> là POST; sai phương thức trả 405.</li>
+              <li>Phản hồi JSON lỗi ngắn gọn, không lộ stack trace hay chi tiết nội bộ; API dùng <code>Cache-Control: no-store</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>BotID &amp; chống lạm dụng</h3>
+            <ul>
+              <li>BotID bảo vệ <code>/api/feed</code>, <code>/api/queue</code> và <code>/api/ask</code>; bot nhận 403 <code>BOT_DETECTED</code>, trường hợp không xác minh được nhận 503 <code>BOTID_UNAVAILABLE</code>.</li>
+              <li>Client BotID được nạp trước các script chính; logic local bỏ qua BotID chỉ khi không chạy trên Vercel, phục vụ phát triển và kiểm thử.</li>
+              <li>Em chấp nhận việc trình duyệt tự động bị chặn ở production và không tìm cách vượt qua. Đây là hành vi đúng của lớp bảo vệ.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Giới hạn đầu vào, chi phí AI &amp; proxy ảnh</h3>
+            <ul>
+              <li><code>/api/ask</code>: body tối đa 32 KB, câu hỏi 300 ký tự, 8 tin lịch sử/800 ký tự, mô tả 400 ký tự, tối đa 500 token đầu ra; timeout từng lần 10 giây, tổng 23 giây, tối thiểu 1 giây mỗi lần thử.</li>
+              <li>Kiểm soát chi phí: cache câu trả lời 15 phút, cooldown 3 giây, giới hạn 60 câu/IP/ngày và 600 câu toàn cục/ngày; trả lời làm sạch ký tự vô hình/điều khiển.</li>
+              <li>Nguồn trả lời AI chỉ được dựng từ URL sự kiện chính thức trong feed, không nhận URL mô hình tự bịa.</li>
+              <li><code>/api/thumb</code> chỉ proxy ảnh từ <code>connections.vn</code> hoặc tên miền con, tối đa 12 MB, timeout 15 giây, kiểm tra chữ ký tệp ảnh, cache dài hạn và có fallback.</li>
+            </ul>
+          </div>
         </div>
 
-        <div class="shot-pair">
-          <figure class="shot">
-            <img src="screenshots/truong-hop-may-chu-api-loi.png" alt="Toast lỗi máy chủ khi làm mới bảng tin" />
-            <figcaption>Máy chủ/API lỗi: toast báo lỗi, giữ nguyên dữ liệu đã tải.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="screenshots/truong-hop-chatbot-khong-tim-thay.png" alt="Chatbot trả lời bảng tin chưa có thông tin" />
-            <figcaption>Chatbot không tìm được thông tin (phản hồi mock local, không phải Gemini thật).</figcaption>
-          </figure>
+        <div class="callout">
+          <p>
+            <strong>Kiểm thử như một lớp bảo vệ:</strong> <code>npm test</code> gồm 8 bộ kiểm thử
+            chạy trong CI trên mỗi push/pull request; các test không in bí mật và không gọi mạng
+            thật khi kiểm tra BotID, nhờ đó có thể tái lập mà không cần tài khoản production.
+            Workflow <code>test.yml</code> và <code>refresh-feed.yml</code> chỉ dùng secrets được
+            cấu hình, không ghi giá trị ra log.
+          </p>
         </div>
 
-        <div class="shot-pair">
-          <figure class="shot">
-            <img src="screenshots/website-hoat-dong-desktop.png" alt="Website NTU-Event hoạt động trên desktop 1440x900" />
-            <figcaption>Website hoạt động trên máy tính (1440×900, dữ liệu mẫu local).</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="screenshots/website-hoat-dong-mobile.png" alt="Website NTU-Event hoạt động trên điện thoại 390x844" />
-            <figcaption>Website hoạt động trên điện thoại (390×844, dữ liệu mẫu local).</figcaption>
-          </figure>
+        <h3 class="sub">5.2. Đạo đức số và trách nhiệm của người thực hiện</h3>
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">Minh bạch</span>
+            <h3>Không giả mạo, không che giấu giới hạn</h3>
+            <ul>
+              <li>Ghi rõ NTU-Event là sản phẩm học tập, không phải kênh chính thức của Trường và không thay thế thông báo chính thức.</li>
+              <li>Tách bạch ba loại nội dung: sản phẩm hiện tại, bản giới thiệu tĩnh và kết quả mock; ảnh mô phỏng được dán nhãn rõ.</li>
+              <li>Không bịa nguồn, không bịa số liệu, không bịa phản hồi người dùng; nếu chưa có dữ liệu thì ghi là chưa có.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Quyền riêng tư</span>
+            <h3>Dữ liệu tối thiểu</h3>
+            <ul>
+              <li>Chỉ xử lý hoạt động công khai; không lưu hồ sơ, điểm rèn luyện hay dữ liệu cá nhân của sinh viên.</li>
+              <li>Lịch sử hỏi đáp nằm phía trình duyệt (tối đa 40 tin) và có thể xóa; không có cơ sở dữ liệu cá nhân trên máy chủ.</li>
+              <li>Không đưa thông tin thật của tài khoản hay dữ liệu cá nhân vào prompt, mã nguồn hoặc minh chứng.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Bản quyền &amp; tôn trọng</span>
+            <h3>Hình ảnh và nội dung có nguồn gốc rõ ràng</h3>
+            <ul>
+              <li>Logo NTU chỉ dùng cho mục đích học tập; ảnh minh chứng là ảnh chụp của chính sản phẩm; hero là SVG tự vẽ.</li>
+              <li>Không dùng ảnh AI vì không kiểm chứng được bố cục, chữ tiếng Việt và tính phù hợp.</li>
+              <li>Sự kiện mẫu được ghi “Dữ liệu mẫu”; QR bản tĩnh ghi rõ “mô phỏng, không phải điểm danh thật”.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag tag-amber">Trách nhiệm với AI</span>
+            <h3>AI hỗ trợ, con người chịu trách nhiệm</h3>
+            <ul>
+              <li>Công khai công cụ AI, cách xây dựng prompt, lỗi phát sinh và phần việc em trực tiếp làm.</li>
+              <li>Không dùng AI để tạo bằng chứng, không hợp thức hóa kết quả chưa chạy; mọi số liệu đều lấy từ lần chạy thật.</li>
+              <li>Không dùng AI để vượt BotID, OTP hay bất kỳ kiểm soát an toàn nào.</li>
+            </ul>
+          </div>
         </div>
 
-        <h3>Minh chứng production, hạn chế và lỗi đã sửa</h3>
-        <div class="shot-pair">
-          <figure class="shot">
-            <img src="screenshots/that-te-production-botid-chan.png" alt="Màn hình tải production khi API feed bị BotID chặn 403" />
-            <figcaption>Ảnh thật trên production: màn hình tải khi <code>/api/feed</code> bị chặn 403; không dùng ảnh này làm minh chứng giao diện thành công.</figcaption>
-          </figure>
-          <div>
-            <p><strong>Production.</strong> Kiểm tra trực tiếp <code>https://ntu-event.anhsang.qzz.io/</code>
-            bằng Chrome/Playwright (headless và có giao diện): <code>/api/status</code> trả 200 và báo
-            đồng bộ bình thường, nhưng <code>/api/feed</code> trả 403 <code>BOT_DETECTED</code>
-            (“Truy cập bị từ chối”). Trang dừng ở màn hình tải; nhóm không vượt qua BotID/security
-            checkpoint.</p>
-            <p><strong>Hạn chế.</strong> Vì vậy 6 ảnh của 5 trường hợp là mô phỏng local trên đúng
-            <code>frontend/site/</code> với API giả lập, không phải ảnh production thành công hay kết
-            quả Gemini thật. Chưa thu thập phản hồi người dùng về tính khả dụng, độ chính xác và hữu ích.</p>
-            <p><strong>Lỗi đã sửa.</strong> Trạng thái rỗng đặt <code>hidden</code> cho
-            <code>#feedTools</code> nhưng CSS <code>.feed-tools { display: flex; }</code> đè lên,
-            khiến thanh tìm kiếm/lọc rỗng vẫn hiện. Đã thêm
-            <code>.feed-tools[hidden] { display: none; }</code> vào
-            <code>frontend/site/assets/styles.css</code>; chạy lại kịch bản xác nhận 56/56 kiểm tra đạt.</p>
+        <h3 class="sub">5.3. Hạn chế</h3>
+        <div class="callout callout-warn">
+          <p>
+            <strong>Em không xem việc sử dụng AI là hạn chế.</strong> Hạn chế là những điều kiện
+            chưa được kiểm chứng thực tế hoặc chưa thể đưa vào sản phẩm một cách có trách nhiệm.
+            Các hạn chế dưới đây được giữ nguyên trong báo cáo thay vì lược bỏ.
+          </p>
+          <ul>
+            <li><strong>Production chưa được kiểm thử end-to-end bằng phiên người thật:</strong> trình duyệt tự động nhận 403 <code>BOT_DETECTED</code> ở <code>/api/feed</code>; em không vượt BotID.</li>
+            <li><strong>Chưa có kết quả Gemini thật:</strong> môi trường local không có <code>GEMINI_API_KEY</code>; eval 20/20 và kịch bản chatbot đều dùng mock/fallback. Chất lượng, độ trễ và chi phí của model thật chưa được đo.</li>
+            <li><strong>Dữ liệu local không phải dữ liệu mới:</strong> phiên NTU local hết hạn, cache feed cũ từ 05/12/2026; 5 kịch bản dùng sự kiện mẫu <code>DEMO001</code>–<code>DEMO003</code> nên không phản ánh lịch thật.</li>
+            <li><strong>QR/hàng chờ chưa phải chức năng chính thức:</strong> mã nguồn còn giữ nhưng giao diện công khai đang ẩn; chưa kiểm chứng thực địa hay phối hợp với đơn vị tổ chức.</li>
+            <li><strong>Chưa có phản hồi người dùng:</strong> chưa thu thập đánh giá về khả dụng, độ chính xác và tính hữu ích; chưa có nhóm thử nghiệm thực tế.</li>
+            <li><strong>Chưa có kiểm thử tải, đo uptime hay giám sát production:</strong> phụ thuộc cấu trúc HTML của NTU Connections và phiên đăng nhập CAS; nếu nguồn thay đổi, luồng làm mới có thể hỏng và chỉ được phát hiện qua trạng thái lỗi.</li>
+            <li><strong>Bản giới thiệu tĩnh có giới hạn riêng:</strong> 6 sự kiện mẫu, QR mô phỏng, không backend, không người dùng thật; chỉ là minh chứng lịch sử.</li>
+          </ul>
+        </div>
+
+        <h3 class="sub">5.4. Hướng phát triển</h3>
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag">Ưu tiên 1</span>
+            <h3>Kiểm chứng trên production một cách hợp lệ</h3>
+            <p>
+              Phối hợp với người dùng/phiên trình duyệt được phép để kiểm tra luồng feed thật trên
+              production, ghi lại kết quả bằng ảnh và log; không tìm cách vượt BotID. Thu thập phản
+              hồi người dùng có đồng thuận về khả dụng, độ chính xác và tính hữu ích.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag">Ưu tiên 2</span>
+            <h3>Đánh giá Gemini thật và hoàn thiện trợ lý AI</h3>
+            <p>
+              Cấu hình key bí mật trên Vercel, chạy bộ câu hỏi chuẩn với model thật để đo độ chính
+              xác, chất lượng nguồn và hành vi từ chối khi thiếu dữ liệu; bổ sung test hồi quy và
+              giám sát chi phí.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag">Ưu tiên 3</span>
+            <h3>Tăng độ ổn định và khả năng quan sát</h3>
+            <p>
+              Theo dõi lỗi làm mới feed, cảnh báo khi dữ liệu quá cũ hoặc phiên NTU hết hạn; kiểm
+              thử tải, uptime, khả năng tương thích trình duyệt; hoàn thiện trải nghiệm mobile và
+              khả năng truy cập theo phản hồi thực tế.
+            </p>
+          </div>
+          <div class="card">
+            <span class="tag">Ưu tiên 4</span>
+            <h3>Chỉ bật QR/hàng chờ khi đủ điều kiện</h3>
+            <p>
+              Nếu đơn vị tổ chức xác nhận và có cơ chế phối hợp chính thức, mới mở lại QR/hàng chờ
+              kèm kiểm thử thực địa và hướng dẫn sử dụng. Khi chưa đủ điều kiện, tiếp tục giữ ẩn để
+              sản phẩm không hứa quá khả năng.
+            </p>
           </div>
         </div>
       </section>
 
       <section class="section page-break">
-        <h2>09. Tài liệu tham khảo</h2>
-        <ol class="refs">
-          <li>NTU Connections — bảng tin hoạt động ngoại khóa công khai. <a href="https://ntu.connections.vn/">https://ntu.connections.vn/</a> (truy cập 11/12/2026).</li>
-          <li>Trường Đại học Nha Trang — cổng thông tin. <a href="https://www.ntu.edu.vn/">https://www.ntu.edu.vn/</a> (truy cập 11/12/2026).</li>
-          <li>W3C — Web Content Accessibility Guidelines (WCAG) 2.2. <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>.</li>
-          <li>W3C WAI — ARIA Authoring Practices Guide, Dialog (Modal) Pattern. <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/</a>.</li>
-          <li>MDN — Responsive design. <a href="https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design">https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design</a>.</li>
-          <li>web.dev — Responsive web design basics. <a href="https://web.dev/articles/responsive-web-design-basics">https://web.dev/articles/responsive-web-design-basics</a>.</li>
-          <li>Peng, S. và cộng sự — The Impact of AI on Developer Productivity: Evidence from GitHub Copilot. arXiv:2302.06590. <a href="https://arxiv.org/abs/2302.06590">https://arxiv.org/abs/2302.06590</a>.</li>
-          <li>ISO/IEC 18004:2015 — QR Code bar code symbology specification. <a href="https://www.iso.org/standard/62021.html">https://www.iso.org/standard/62021.html</a>.</li>
-        </ol>
-        <p class="footer-note">
-          Ghi chú: dữ liệu sự kiện trong báo cáo là dữ liệu mẫu do nhóm tự tạo. Báo cáo không sử dụng
-          tên, số điện thoại, email hay thông tin cá nhân từ feed thật. Kết quả kiểm thử lấy từ
-          <code>do_an/minh-chung/ket-qua-truong-hop.json</code> (bổ sung 12/2026) và
-          <code>do_an/minh-chung/ket-qua-kiem-tra.json</code> (bản giới thiệu tĩnh giai đoạn đầu);
-          ảnh mô phỏng local không phải kết quả production hay Gemini thật.
+        <h2>Kết luận</h2>
+        <p class="lead">
+          NTU-Event bắt đầu từ một nhu cầu nhỏ nhưng cụ thể của sinh viên: nhìn thấy hoạt động trong
+          một bảng tin gọn gàng, biết nguồn và biết dữ liệu còn mới hay không. Qua các phiên bản,
+          sản phẩm đã đi từ trang giới thiệu tĩnh với 6 sự kiện mẫu và QR mô phỏng đến một ứng dụng
+          có frontend thật, API serverless, làm mới dữ liệu định kỳ, trợ lý hỏi đáp dựa trên nguồn,
+          cảnh báo đồng bộ và bộ kiểm thử tự động.
         </p>
+
+        <p>
+          Điều em coi trọng nhất sau đồ án không phải là số tính năng, mà là cách em làm việc với
+          AI. Em dùng AI xuyên suốt quá trình phát triển và xem đó là một cách làm hợp lệ, không
+          phải hạn chế. Tuy nhiên, em không giao quyết định cho AI: em đặt ràng buộc, đọc lại mã,
+          chạy kiểm thử thật, xem ảnh, phát hiện lỗi, sửa lỗi và quyết định điều gì đủ tin cậy để
+          công bố. Em cũng không tự nhận mình viết tay toàn bộ mã nguồn; vai trò của em là người
+          hiểu sản phẩm, kiểm soát chất lượng, kiểm chứng bằng chứng và chịu trách nhiệm cuối cùng.
+          Những gì chưa kiểm chứng được — đặc biệt là production bị BotID chặn khi kiểm thử tự
+          động, Gemini thật chưa chạy và chưa có phản hồi người dùng — được giữ nguyên trong báo
+          cáo thay vì được làm đẹp bằng suy đoán.
+        </p>
+
+        <div class="callout">
+          <p>
+            <strong>Thông điệp cuối:</strong> một sản phẩm học tập tốt không phải là sản phẩm nói
+            hay nhất, mà là sản phẩm nói đúng điều mình làm được, chỉ rõ điều mình chưa làm được
+            và để lại đủ bằng chứng để người khác kiểm tra lại.
+          </p>
+        </div>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width: 25%">Hạng mục</th>
+              <th>Thông tin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sản phẩm hiện tại</td>
+              <td><a href="https://ntu-event.anhsang.qzz.io/">https://ntu-event.anhsang.qzz.io/</a></td>
+            </tr>
+            <tr>
+              <td>Bản giới thiệu tĩnh</td>
+              <td>Lưu tại <code>do_an/website/</code>; bản triển khai cũ: <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a></td>
+            </tr>
+            <tr>
+              <td>Kho mã nguồn</td>
+              <td>https://github.com/AppleSang/ntu-checker (kho riêng tư; cấp quyền cho giảng viên khi nộp)</td>
+            </tr>
+            <tr>
+              <td>Minh chứng kiểm thử</td>
+              <td><code>do_an/KIEM_THU.md</code>, <code>do_an/minh-chung/ket-qua-truong-hop.json</code>, <code>do_an/minh-chung/ket-qua-kiem-tra.json</code>, <code>do_an/screenshots/</code></td>
+            </tr>
+            <tr>
+              <td>Nhật ký AI</td>
+              <td><code>do_an/PROMPT_LOG.md</code>, <code>do_an/AI_USE_STATEMENT.md</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section page-break">
+        <h2>Tài liệu tham khảo</h2>
+        <ol class="refs">
+          <li>
+            NTU Connections. <em>Nền tảng kết nối sinh viên và hoạt động ngoại khóa</em>.
+            <a href="https://ntu.connections.vn/">https://ntu.connections.vn/</a> (truy cập 11/12/2026).
+          </li>
+          <li>
+            Trường Đại học Nha Trang. <em>Cổng thông tin điện tử</em>.
+            <a href="https://www.ntu.edu.vn/">https://www.ntu.edu.vn/</a>.
+          </li>
+          <li>
+            W3C. <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>.
+            <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>.
+          </li>
+          <li>
+            W3C Web Accessibility Initiative. <em>ARIA Authoring Practices Guide: Dialog (Modal) Pattern</em>.
+            <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/</a>.
+          </li>
+          <li>
+            MDN Web Docs. <em>Responsive design</em>.
+            <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design">https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design</a>.
+          </li>
+          <li>
+            web.dev. <em>Responsive web design basics</em>.
+            <a href="https://web.dev/articles/responsive-web-design-basics">https://web.dev/articles/responsive-web-design-basics</a>.
+          </li>
+          <li>
+            Peng, S., Kalliamvakou, E., Cihon, P., &amp; Demirer, M. (2023).
+            <em>The Impact of AI on Developer Productivity: Evidence from GitHub Copilot</em>.
+            arXiv:2302.06590. <a href="https://arxiv.org/abs/2302.06590">https://arxiv.org/abs/2302.06590</a>.
+          </li>
+          <li>
+            ISO/IEC 18004:2015. <em>Information technology — Automatic identification and data capture
+            techniques — QR Code bar code symbology specification</em>.
+            <a href="https://www.iso.org/standard/62021.html">https://www.iso.org/standard/62021.html</a>.
+          </li>
+        </ol>
+
+        <h3 class="sub">Nguồn nội bộ và minh chứng của đồ án</h3>
+        <ul class="small">
+          <li><code>README.md</code> (thư mục gốc): kiến trúc, API, triển khai, cấu hình môi trường và quy trình vận hành.</li>
+          <li><code>do_an/KIEM_THU.md</code>: nhật ký kiểm thử hai giai đoạn, lệnh chạy lại và giới hạn.</li>
+          <li><code>do_an/PROMPT_LOG.md</code> và <code>do_an/AI_USE_STATEMENT.md</code>: prompt tiêu biểu, phương pháp dùng AI, đóng góp cá nhân và cam kết.</li>
+          <li><code>do_an/THIET_KE.md</code>, <code>do_an/README.md</code>: thiết kế bản giới thiệu tĩnh và hồ sơ đồ án.</li>
+          <li><code>do_an/minh-chung/test-truong-hop.mjs</code> &amp; <code>ket-qua-truong-hop.json</code>: 56 kiểm tra mô phỏng cục bộ (18/12/2026).</li>
+          <li><code>do_an/minh-chung/test-ui.mjs</code> &amp; <code>ket-qua-kiem-tra.json</code>: 30 kiểm thử bản giới thiệu tĩnh.</li>
+          <li><code>do_an/screenshots/</code>: 7 ảnh minh chứng của đợt kiểm thử 18/12/2026 (6 ảnh mô phỏng cục bộ và 1 ảnh production bị BotID chặn).</li>
+        </ul>
+
+        <div class="footer-note">
+          <p>
+            Báo cáo được cập nhật ngày 18/12/2026. Các con số 30/30, 8/8, 56/56 và 20/20 lấy từ kết
+            quả chạy thật trong môi trường local; riêng 20/20 là eval với mock model, không phải
+            Gemini thật. Ảnh minh chứng 5 kịch bản là mô phỏng cục bộ trên frontend thật với API
+            được mock; ảnh production ghi nhận đúng phản hồi 403 <code>BOT_DETECTED</code> khi kiểm
+            tra tự động. Không có thông tin bí mật, dữ liệu cá nhân hay phản hồi người dùng chưa
+            thu thập nào trong báo cáo.
+          </p>
+        </div>
       </section>
     </main>
   </body>
