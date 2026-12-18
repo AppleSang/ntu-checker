@@ -257,7 +257,7 @@
         color: var(--muted);
         font-size: 8.5pt;
       }
-      .shot-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4mm; align-items: start; }
+      .shot-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4mm; align-items: start; break-inside: avoid; }
 
       .refs { padding-left: 16pt; }
       .refs li { margin-bottom: 4pt; font-size: 9.2pt; }
@@ -293,7 +293,9 @@
           <h2 class="cover-title">NTU-Event — bảng tin hoạt động và QR check-in</h2>
           <p class="cover-note">
             Bản giới thiệu tĩnh dùng dữ liệu mẫu. Sự kiện trong báo cáo không phải lịch thật của NTU;
-            mã QR trong bản demo là mô phỏng, không ghi nhận điểm danh thật.
+            mã QR trong bản demo là mô phỏng, không ghi nhận điểm danh thật. Mục 05 ghi nhận kiểm thử
+            bản giới thiệu tĩnh ban đầu; mục 08 trình bày lần chạy lại và kiểm thử bổ sung trên sản
+            phẩm NTU-Event hiện tại ngày 18/12/2026.
           </p>
 
           <table class="meta-table">
@@ -322,13 +324,14 @@
           <li><strong>Kiểm thử và minh chứng</strong><span>30 test case, kết quả thật</span></li>
           <li><strong>Đánh giá và hạn chế</strong><span>Điều làm được, điều chưa làm</span></li>
           <li><strong>Kết luận</strong><span>Tóm tắt và hướng tiếp theo</span></li>
+          <li><strong>Kiểm thử bổ sung (12/2026)</strong><span>Chạy lại 8 bộ test, 5 trường hợp, ảnh minh chứng</span></li>
           <li><strong>Tài liệu tham khảo</strong><span>8 nguồn đã kiểm tra</span></li>
         </ol>
         <div class="callout" style="margin-top: 8mm">
-          <p><strong>Cách đọc báo cáo.</strong> Các con số kiểm thử lấy từ lần chạy thật
-          <code>do_an/minh-chung/test-ui.mjs</code> và file
-          <code>ket-qua-kiem-tra.json</code>. Dữ liệu sự kiện là dữ liệu mẫu do nhóm tự tạo,
-          không phải dữ liệu cá nhân hay lịch thật của NTU.</p>
+          <p><strong>Cách đọc báo cáo.</strong> Mục 05 và 06 gắn với bản giới thiệu tĩnh ở giai đoạn
+          đầu (<code>do_an/minh-chung/ket-qua-kiem-tra.json</code>). Mục 08 là lần chạy lại và kiểm
+          thử bổ sung trên sản phẩm hiện tại (<code>do_an/minh-chung/ket-qua-truong-hop.json</code>);
+          các ảnh mô phỏng local được ghi rõ, không thay thế kết quả production hay Gemini thật.</p>
         </div>
       </section>
 
@@ -525,10 +528,11 @@
       </section>
 
       <section class="section page-break">
-        <h2>05. Kiểm thử và minh chứng</h2>
+        <h2>05. Kiểm thử bản giới thiệu tĩnh (giai đoạn đầu)</h2>
         <p class="lead">
-          Bài kiểm thử dùng Chrome qua Playwright, chạy trên server tĩnh local. Kết quả được ghi
-          tự động vào JSON; báo cáo chỉ dùng số liệu từ lần chạy thật, không nhập tay.
+          Phần này ghi nhận kết quả kiểm thử bản giới thiệu tĩnh <code>do_an/website/</code> ở giai
+          đoạn đầu. Bài kiểm thử dùng Chrome qua Playwright, chạy trên server tĩnh local; kết quả
+          được ghi tự động vào JSON. Kết quả chạy lại trên sản phẩm hiện tại nằm ở mục 08.
         </p>
 
         <div class="stats">
@@ -578,6 +582,10 @@
 
       <section class="section page-break">
         <h2>06. Đánh giá và hạn chế</h2>
+        <p class="small muted">
+          Các đánh giá dưới đây gắn với bản giới thiệu tĩnh ở mục 05; kết quả và hạn chế của lần
+          kiểm thử sản phẩm hiện tại nằm ở mục 08.
+        </p>
         <div class="grid-2">
           <div>
             <h3>Điểm làm được</h3>
@@ -623,10 +631,10 @@
           thành một bảng tin dễ theo dõi, và đặt QR check-in/check-out ngay cạnh thông tin sự kiện.
         </p>
         <p>
-          Bản giới thiệu trong <code>do_an/website</code> đã thể hiện đúng hướng đó: có vấn đề,
-          giải pháp, demo bảng tin, QR, phần nhóm và minh chứng kiểm thử. Các phần chưa làm được
-          — crawl feed thật, điểm danh thật, tài khoản — được ghi rõ là hạn chế thay vì tuyên bố
-          quá mức.
+          Sản phẩm hiện tại đã đi xa hơn bản giới thiệu tĩnh: backend đồng bộ feed công khai, hiển
+          thị hoạt động kèm nguồn, tìm kiếm/lọc, giao diện máy tính/điện thoại và trợ lý hỏi đáp.
+          Các phần chưa được xác minh đầy đủ — truy cập production khi BotID chặn, câu trả lời
+          Gemini thật, điểm danh thật — được ghi rõ là hạn chế thay vì tuyên bố quá mức.
         </p>
         <div class="callout">
           <p><strong>Thông điệp của sản phẩm:</strong> một bảng tin chung để không bỏ lỡ hoạt động,
@@ -634,13 +642,146 @@
           chính thức quyết định.</p>
         </div>
         <p class="small muted">
-          Sản phẩm thật: <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>.
+          Sản phẩm hiện tại: <a href="https://ntu-event.anhsang.qzz.io/">https://ntu-event.anhsang.qzz.io/</a>.
+          Bản giới thiệu tĩnh trước đây: <a href="https://ntu-checker-delta.vercel.app/">https://ntu-checker-delta.vercel.app/</a>.
           Mã nguồn đồ án: kho GitHub riêng tư; giảng viên được cấp quyền khi nộp.
         </p>
       </section>
 
       <section class="section page-break">
-        <h2>08. Tài liệu tham khảo</h2>
+        <h2>08. Chạy lại và kiểm thử bổ sung (12/2026)</h2>
+        <p class="lead">
+          Ngày 18/12/2026, nhóm chạy lại toàn bộ kiểm thử hiện có và bổ sung 5 trường hợp theo yêu
+          cầu. Kịch bản dùng Chrome qua Playwright trên frontend thật tại local; API được giả lập
+          bằng route. Số liệu dưới đây lấy từ kết quả chạy thật, không nhập tay.
+        </p>
+
+        <div class="stats">
+          <div class="stat"><strong>8/8</strong><span>bộ kiểm thử đạt</span></div>
+          <div class="stat"><strong>56/56</strong><span>kiểm tra kịch bản đạt</span></div>
+          <div class="stat"><strong>20/20</strong><span>câu eval đạt (mock)</span></div>
+          <div class="stat"><strong>403</strong><span><code>/api/feed</code> production bị BotID chặn</span></div>
+        </div>
+
+        <table class="data">
+          <thead><tr><th>Lệnh / bộ kiểm thử</th><th>Phạm vi</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>npm test</code> (8 suite)</td>
+              <td>Đăng nhập tự động, BotID, cache ảnh, API 404, chatbot, cửa sổ thời gian sự kiện, xác thực hàng chờ, trạng thái lỗi</td>
+              <td><span class="tag tag-green">8/8 đạt</span></td>
+            </tr>
+            <tr>
+              <td><code>eval-ask.js --self-test</code></td>
+              <td>20 câu hỏi kiểm tra trợ lý bằng mô hình giả lập (mock)</td>
+              <td><span class="tag tag-green">20/20 đạt</span></td>
+            </tr>
+            <tr>
+              <td><code>test-truong-hop.mjs</code></td>
+              <td>5 trường hợp bổ sung, 6 ảnh minh chứng</td>
+              <td><span class="tag tag-green">56/56 đạt</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-warn">
+          <p><strong>Giới hạn bằng chứng.</strong> Kết quả <code>eval:ask --self-test</code> và phản
+          hồi chatbot ở kịch bản bổ sung là mock, không phải kết quả Gemini thật. Máy local không có
+          khóa Gemini và phiên NTU đã hết hạn; dữ liệu sự kiện trong kịch bản là dữ liệu mẫu.</p>
+        </div>
+
+        <h3>Năm trường hợp kiểm thử bổ sung</h3>
+        <table class="data">
+          <thead><tr><th>Trường hợp</th><th>Cách mô phỏng / kiểm tra</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Không có sự kiện nào</strong></td>
+              <td>Feed trả <code>items: []</code>; kiểm tra tiêu đề, thông báo, số thẻ và thanh lọc</td>
+              <td><span class="tag tag-green">Đạt</span> — hiện trạng thái rỗng, ẩn hẳn thanh tìm kiếm/lọc</td>
+            </tr>
+            <tr>
+              <td><strong>Dữ liệu sự kiện đã hết hạn hoặc chưa được cập nhật</strong></td>
+              <td>Feed còn 2 sự kiện nhưng <code>updatedAt</code> lùi 3 ngày; trạng thái đồng bộ báo lỗi phiên đăng nhập hết hạn</td>
+              <td><span class="tag tag-green">Đạt</span> — hiện banner cảnh báo đồng bộ, giữ mốc cập nhật cũ và 2 thẻ</td>
+            </tr>
+            <tr>
+              <td><strong>Máy chủ hoặc API gặp lỗi</strong></td>
+              <td>Làm mới nhận HTTP 500 kèm thông báo bảo trì; thử thêm lần tải đầu nhận HTTP 500</td>
+              <td><span class="tag tag-green">Đạt</span> — toast lỗi, giữ thẻ cũ, khôi phục nút Làm mới; lần tải đầu chờ và tự thử lại</td>
+            </tr>
+            <tr>
+              <td><strong>Chatbot không tìm được thông tin</strong></td>
+              <td>Hỏi “Sự kiện nào có điểm rèn luyện 100 điểm?”; mock <code>/api/ask</code> trả lời “Bảng tin hiện chưa có thông tin…” và <code>sources: []</code></td>
+              <td><span class="tag tag-green">Đạt</span> — hiện câu trả lời, không bịa nguồn, hộp thoại vừa màn hình (chỉ kiểm tra giao diện)</td>
+            </tr>
+            <tr>
+              <td><strong>Website hoạt động trên máy tính và điện thoại</strong></td>
+              <td>3 sự kiện mẫu, trạng thái đồng bộ bình thường; đo ở 1440×900 và 390×844</td>
+              <td><span class="tag tag-green">Đạt</span> — đủ 3 thẻ, thanh tìm/lọc hoạt động, không tràn ngang, không cảnh báo; QR/hàng chờ vẫn ẩn</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Ảnh minh chứng mô phỏng local</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-khong-co-su-kien.png" alt="Trạng thái Không có sự kiện nào trên giao diện NTU-Event" />
+            <figcaption>Không có sự kiện nào: trạng thái rỗng, không hiện thanh tìm kiếm/lọc.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/truong-hop-du-lieu-het-han.png" alt="Cảnh báo dữ liệu chưa cập nhật và banner đồng bộ lỗi" />
+            <figcaption>Dữ liệu hết hạn/chưa cập nhật: banner cảnh báo đồng bộ lỗi, vẫn giữ thẻ cũ.</figcaption>
+          </figure>
+        </div>
+
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/truong-hop-may-chu-api-loi.png" alt="Toast lỗi máy chủ khi làm mới bảng tin" />
+            <figcaption>Máy chủ/API lỗi: toast báo lỗi, giữ nguyên dữ liệu đã tải.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/truong-hop-chatbot-khong-tim-thay.png" alt="Chatbot trả lời bảng tin chưa có thông tin" />
+            <figcaption>Chatbot không tìm được thông tin (phản hồi mock local, không phải Gemini thật).</figcaption>
+          </figure>
+        </div>
+
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/website-hoat-dong-desktop.png" alt="Website NTU-Event hoạt động trên desktop 1440x900" />
+            <figcaption>Website hoạt động trên máy tính (1440×900, dữ liệu mẫu local).</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/website-hoat-dong-mobile.png" alt="Website NTU-Event hoạt động trên điện thoại 390x844" />
+            <figcaption>Website hoạt động trên điện thoại (390×844, dữ liệu mẫu local).</figcaption>
+          </figure>
+        </div>
+
+        <h3>Minh chứng production, hạn chế và lỗi đã sửa</h3>
+        <div class="shot-pair">
+          <figure class="shot">
+            <img src="screenshots/that-te-production-botid-chan.png" alt="Màn hình tải production khi API feed bị BotID chặn 403" />
+            <figcaption>Ảnh thật trên production: màn hình tải khi <code>/api/feed</code> bị chặn 403; không dùng ảnh này làm minh chứng giao diện thành công.</figcaption>
+          </figure>
+          <div>
+            <p><strong>Production.</strong> Kiểm tra trực tiếp <code>https://ntu-event.anhsang.qzz.io/</code>
+            bằng Chrome/Playwright (headless và có giao diện): <code>/api/status</code> trả 200 và báo
+            đồng bộ bình thường, nhưng <code>/api/feed</code> trả 403 <code>BOT_DETECTED</code>
+            (“Truy cập bị từ chối”). Trang dừng ở màn hình tải; nhóm không vượt qua BotID/security
+            checkpoint.</p>
+            <p><strong>Hạn chế.</strong> Vì vậy 6 ảnh của 5 trường hợp là mô phỏng local trên đúng
+            <code>frontend/site/</code> với API giả lập, không phải ảnh production thành công hay kết
+            quả Gemini thật. Chưa thu thập phản hồi người dùng về tính khả dụng, độ chính xác và hữu ích.</p>
+            <p><strong>Lỗi đã sửa.</strong> Trạng thái rỗng đặt <code>hidden</code> cho
+            <code>#feedTools</code> nhưng CSS <code>.feed-tools { display: flex; }</code> đè lên,
+            khiến thanh tìm kiếm/lọc rỗng vẫn hiện. Đã thêm
+            <code>.feed-tools[hidden] { display: none; }</code> vào
+            <code>frontend/site/assets/styles.css</code>; chạy lại kịch bản xác nhận 56/56 kiểm tra đạt.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section page-break">
+        <h2>09. Tài liệu tham khảo</h2>
         <ol class="refs">
           <li>NTU Connections — bảng tin hoạt động ngoại khóa công khai. <a href="https://ntu.connections.vn/">https://ntu.connections.vn/</a> (truy cập 11/12/2026).</li>
           <li>Trường Đại học Nha Trang — cổng thông tin. <a href="https://www.ntu.edu.vn/">https://www.ntu.edu.vn/</a> (truy cập 11/12/2026).</li>
@@ -653,8 +794,10 @@
         </ol>
         <p class="footer-note">
           Ghi chú: dữ liệu sự kiện trong báo cáo là dữ liệu mẫu do nhóm tự tạo. Báo cáo không sử dụng
-          tên, số điện thoại, email hay thông tin cá nhân từ feed thật. Các kết quả kiểm thử lấy từ
-          file <code>do_an/minh-chung/ket-qua-kiem-tra.json</code>.
+          tên, số điện thoại, email hay thông tin cá nhân từ feed thật. Kết quả kiểm thử lấy từ
+          <code>do_an/minh-chung/ket-qua-truong-hop.json</code> (bổ sung 12/2026) và
+          <code>do_an/minh-chung/ket-qua-kiem-tra.json</code> (bản giới thiệu tĩnh giai đoạn đầu);
+          ảnh mô phỏng local không phải kết quả production hay Gemini thật.
         </p>
       </section>
     </main>

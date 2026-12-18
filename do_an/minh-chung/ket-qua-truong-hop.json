@@ -1,0 +1,232 @@
+{
+  "title": "Kiểm thử bổ sung các trường hợp NTU-Event",
+  "checkedAt": "2026-12-18T02:01:39.319Z",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "simulation": true,
+  "note": "Dùng frontend thật tại local, mock API /api/feed, /api/status và /api/ask bằng Playwright route. Không phải kiểm thử production hay Gemini thật.",
+  "pass": true,
+  "summary": {
+    "total": 56,
+    "passed": 56,
+    "failed": 0,
+    "failures": []
+  },
+  "screenshots": [
+    "truong-hop-khong-co-su-kien.png",
+    "truong-hop-du-lieu-het-han.png",
+    "truong-hop-may-chu-api-loi.png",
+    "truong-hop-chatbot-khong-tim-thay.png",
+    "website-hoat-dong-desktop.png",
+    "website-hoat-dong-mobile.png"
+  ],
+  "checks": {
+    "empty.title": {
+      "pass": true,
+      "detail": "Không có sự kiện nào"
+    },
+    "empty.message": {
+      "pass": true,
+      "detail": "Hiện chưa có sự kiện nào đang diễn ra. Hãy quay lại sau nhé."
+    },
+    "empty.noCards": {
+      "pass": true,
+      "detail": 0
+    },
+    "empty.toolsHidden": {
+      "pass": true,
+      "detail": "none"
+    },
+    "empty.footerUpdated": {
+      "pass": true,
+      "detail": "Cập nhật lần cuối: 18/12-08:51"
+    },
+    "empty.noSyncWarning": true,
+    "empty.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "empty.noConsoleErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "stale.warningVisible": true,
+    "stale.warningMessage": {
+      "pass": true,
+      "detail": "Lần đồng bộ gần nhất gặp lỗi: Không mở được danh sách hoạt động (phiên đăng nhập có thể đã hết hạn).. Dữ liệu hiển thị có thể chưa được cập nhật."
+    },
+    "stale.oldFooter": {
+      "pass": true,
+      "detail": "Cập nhật lần cuối: 15/12-09:01"
+    },
+    "stale.cardsStillVisible": {
+      "pass": true,
+      "detail": 2
+    },
+    "stale.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "stale.noConsoleErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "apiError.toastShown": {
+      "pass": true,
+      "detail": "Máy chủ tạm thời gặp sự cố. Vui lòng thử lại sau."
+    },
+    "apiError.keepsCards": {
+      "pass": true,
+      "detail": 2
+    },
+    "apiError.loadingHidden": true,
+    "apiError.refreshReenabled": true,
+    "apiError.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "apiError.consoleErrorsExpectedOnly": {
+      "pass": true,
+      "detail": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ]
+    },
+    "apiError.initialLoadingVisible": {
+      "pass": true,
+      "detail": {
+        "loadingHidden": false,
+        "status": "Chờ chút, đang xử lý lỗi…",
+        "toast": "Máy chủ tạm thời gặp sự cố. Vui lòng thử lại sau."
+      }
+    },
+    "apiError.initialRetryStatus": {
+      "pass": true,
+      "detail": "Chờ chút, đang xử lý lỗi…"
+    },
+    "apiError.initialToastText": {
+      "pass": true,
+      "detail": "Máy chủ tạm thời gặp sự cố. Vui lòng thử lại sau."
+    },
+    "apiError.initialNoPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "ask.noInfo.requestQuestion": {
+      "pass": true,
+      "detail": {
+        "question": "Sự kiện nào có điểm rèn luyện 100 điểm?",
+        "history": []
+      }
+    },
+    "ask.noInfo.requestHistoryArray": {
+      "pass": true,
+      "detail": []
+    },
+    "ask.noInfo.dialogOpen": true,
+    "ask.noInfo.userMessage": {
+      "pass": true,
+      "detail": "Sự kiện nào có điểm rèn luyện 100 điểm?"
+    },
+    "ask.noInfo.botAnswer": {
+      "pass": true,
+      "detail": [
+        "Chào bạn! Mình trả lời các câu hỏi về hoạt động trong bảng tin NTU-Event.",
+        "Bảng tin hiện chưa có thông tin về hoạt động nào có điểm rèn luyện 100 điểm. Bạn có thể tham khảo các hoạt động đang có trong bảng tin hoặc quay lại sau nhé."
+      ]
+    },
+    "ask.noInfo.noSources": {
+      "pass": true,
+      "detail": 0
+    },
+    "ask.noInfo.noError": {
+      "pass": true,
+      "detail": 0
+    },
+    "ask.noInfo.modalFitsViewport": {
+      "pass": true,
+      "detail": {
+        "width": 430,
+        "height": 560,
+        "x": 505,
+        "y": 170
+      }
+    },
+    "ask.noInfo.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "ask.noInfo.noConsoleErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "desktop.cardsVisible": {
+      "pass": true,
+      "detail": 3
+    },
+    "desktop.noHorizontalOverflow": {
+      "pass": true,
+      "detail": 0
+    },
+    "desktop.feedToolsVisible": true,
+    "desktop.noSyncWarning": true,
+    "desktop.qrQueueHidden": {
+      "pass": true,
+      "detail": 0
+    },
+    "desktop.askFabVisible": true,
+    "desktop.brandSub": {
+      "pass": true,
+      "detail": "Hoạt động ngoại khóa"
+    },
+    "desktop.footerUpdated": {
+      "pass": true,
+      "detail": "Cập nhật lần cuối: 18/12-08:51"
+    },
+    "desktop.countText": {
+      "pass": true,
+      "detail": "Hiển thị 3/3 sự kiện"
+    },
+    "desktop.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "desktop.noConsoleErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "mobile.cardsVisible": {
+      "pass": true,
+      "detail": 3
+    },
+    "mobile.noHorizontalOverflow": {
+      "pass": true,
+      "detail": 0
+    },
+    "mobile.feedToolsVisible": true,
+    "mobile.noSyncWarning": true,
+    "mobile.qrQueueHidden": {
+      "pass": true,
+      "detail": 0
+    },
+    "mobile.askFabVisible": true,
+    "mobile.brandSub": {
+      "pass": true,
+      "detail": "Hoạt động ngoại khóa"
+    },
+    "mobile.footerUpdated": {
+      "pass": true,
+      "detail": "Cập nhật lần cuối: 18/12-08:51"
+    },
+    "mobile.countText": {
+      "pass": true,
+      "detail": "Hiển thị 3/3 sự kiện"
+    },
+    "mobile.noPageErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "mobile.noConsoleErrors": {
+      "pass": true,
+      "detail": []
+    }
+  }
+}

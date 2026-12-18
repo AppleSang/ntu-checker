@@ -799,6 +799,7 @@
     gap: 8px;
     margin: 0 0 16px;
   }
+  .feed-tools[hidden] { display: none; }
   .feed-search-input,
   .feed-select {
     min-height: 38px;
