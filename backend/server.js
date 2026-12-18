@@ -142,6 +142,7 @@ const server = http.createServer(async (req, res) => {
       const result = await answerQuestion(body && body.question, {
         ip: clientIp(req),
         feed: getCachedFeed(),
+        history: body && body.history,
       });
       sendJson(res, 200, {
         ok: true,

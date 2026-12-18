@@ -118,6 +118,7 @@ export default async function handler(req, res) {
       const body = await readJsonBody(req);
       const result = await answerQuestion(body && body.question, {
         ip: clientIp(req),
+        history: body && body.history,
       });
       sendJson(res, 200, {
         ok: true,

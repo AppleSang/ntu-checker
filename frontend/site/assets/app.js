@@ -1769,9 +1769,10 @@ if (QR_QUEUE_ENABLED) {
 refreshFooterUpdated();
 setInterval(refreshFooterUpdated, 5 * 60 * 1000);
 
-// Chat hỏi đáp: lịch sử chỉ để hiển thị, không gửi lại Gemini.
+// Chat hỏi đáp: chỉ gửi vài lượt gần nhất làm ngữ cảnh, không coi lịch sử là dữ liệu sự kiện.
 const ASK_HISTORY_KEY = 'ntu-ask-history-v1';
 const ASK_HISTORY_LIMIT = 40;
+const ASK_CONTEXT_LIMIT = 8;
 const askFab = document.getElementById('askFab');
 const askModal = document.getElementById('askModal');
 const askClose = document.getElementById('askClose');
@@ -1865,7 +1866,6 @@ function sanitizeAskSources(value) {
     const title = normalizeAskDisplayText(source.title || '').trim().slice(0, 160) || url;
     sources.push({ title, url });
     seen.add(url);
-    if (sources.length >= 5) break;
   }
   return sources;
 }
@@ -2041,6 +2041,19 @@ async function sendAsk(value, options = {}) {
   if (askBusy) return;
 
   const retry = options.retry === true;
+  const history = askHistory
+    .slice(-ASK_CONTEXT_LIMIT)
+    .filter(
+      (message) =>
+        message &&
+        (message.role === 'user' || message.role === 'bot') &&
+        typeof message.text === 'string' &&
+        message.text.trim(),
+    )
+    .map((message) => ({
+      role: message.role,
+      text: message.text.slice(0, message.role === 'user' ? 300 : 800),
+    }));
   askBusy = true;
   if (retry) {
     if (options.errorNode) options.errorNode.remove();
@@ -2067,7 +2080,7 @@ async function sendAsk(value, options = {}) {
     const response = await fetch(apiUrl('/api/ask'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question })
+      body: JSON.stringify({ question, history })
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || !data.answer) {
