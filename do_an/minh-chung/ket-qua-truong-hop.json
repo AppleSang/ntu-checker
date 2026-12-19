@@ -1,13 +1,13 @@
 {
   "title": "Kiểm thử bổ sung các trường hợp NTU-Event",
-  "checkedAt": "2026-12-18T02:01:39.319Z",
+  "checkedAt": "2026-12-18T03:29:24.635Z",
   "baseUrl": "http://127.0.0.1:8080/",
   "simulation": true,
   "note": "Dùng frontend thật tại local, mock API /api/feed, /api/status và /api/ask bằng Playwright route. Không phải kiểm thử production hay Gemini thật.",
   "pass": true,
   "summary": {
-    "total": 56,
-    "passed": 56,
+    "total": 60,
+    "passed": 60,
     "failed": 0,
     "failures": []
   },
@@ -38,7 +38,7 @@
     },
     "empty.footerUpdated": {
       "pass": true,
-      "detail": "Cập nhật lần cuối: 18/12-08:51"
+      "detail": "Cập nhật lần cuối: 18/12-10:19"
     },
     "empty.noSyncWarning": true,
     "empty.noPageErrors": {
@@ -49,19 +49,29 @@
       "pass": true,
       "detail": []
     },
-    "stale.warningVisible": true,
-    "stale.warningMessage": {
+    "stale.warningHidden": true,
+    "stale.brandAura": {
       "pass": true,
-      "detail": "Lần đồng bộ gần nhất gặp lỗi: Không mở được danh sách hoạt động (phiên đăng nhập có thể đã hết hạn).. Dữ liệu hiển thị có thể chưa được cập nhật."
+      "detail": "brand-sync-pulse"
+    },
+    "stale.brandLabel": {
+      "pass": true,
+      "detail": "Cảnh báo đồng bộ: bấm để xem chi tiết"
     },
     "stale.oldFooter": {
       "pass": true,
-      "detail": "Cập nhật lần cuối: 15/12-09:01"
+      "detail": "Cập nhật lần cuối: 15/12-10:29"
     },
     "stale.cardsStillVisible": {
       "pass": true,
       "detail": 2
     },
+    "stale.toastMessage": {
+      "pass": true,
+      "detail": "Lần đồng bộ gần nhất gặp lỗi: Không mở được danh sách hoạt động (phiên đăng nhập có thể đã hết hạn).. Dữ liệu hiển thị có thể chưa được cập nhật."
+    },
+    "stale.toastStays": true,
+    "stale.toastGone": true,
     "stale.noPageErrors": {
       "pass": true,
       "detail": []
@@ -179,7 +189,7 @@
     },
     "desktop.footerUpdated": {
       "pass": true,
-      "detail": "Cập nhật lần cuối: 18/12-08:51"
+      "detail": "Cập nhật lần cuối: 18/12-10:19"
     },
     "desktop.countText": {
       "pass": true,
@@ -214,7 +224,7 @@
     },
     "mobile.footerUpdated": {
       "pass": true,
-      "detail": "Cập nhật lần cuối: 18/12-08:51"
+      "detail": "Cập nhật lần cuối: 18/12-10:19"
     },
     "mobile.countText": {
       "pass": true,

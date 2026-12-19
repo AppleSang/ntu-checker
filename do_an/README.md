@@ -1,150 +1,57 @@
-# NTU-Event — Một bảng tin, một mã QR
+# NTU-Event — Bảng tin hoạt động cho sinh viên NTU
 
-> Hồ sơ đồ án Kỹ năng số · Website giới thiệu sản phẩm **NTU-Event**.
-> Đây là sản phẩm học tập, không phải kênh chính thức của Trường Đại học Nha Trang.
+> Hồ sơ đồ án học phần INT6001 — Kỹ năng số.
+> Sản phẩm hiện tại: https://ntu-event.anhsang.qzz.io/ · Kho mã nguồn (riêng tư): https://github.com/AppleSang/ntu-checker
 
-## 1. Thông tin nhóm
+## 1. Thông tin người thực hiện
 
-- **Tên nhóm:** [Tên nhóm]
+- **Họ và tên:** Nguyễn Anh Sang — **MSSV:** 68132819 — **Lớp:** 68.CNTT-CLC
 - **Giảng viên hướng dẫn:** Phạm Thị Thu Thúy
 - **Học phần:** INT6001 — Kỹ năng số
-- **Kho mã nguồn:** https://github.com/AppleSang/ntu-checker (kho private; cấp quyền cho giảng viên khi nộp)
-- **Sản phẩm đang chạy:** https://ntu-checker-delta.vercel.app/
+- **Sản phẩm hiện tại:** https://ntu-event.anhsang.qzz.io/
+- **Kho mã nguồn:** https://github.com/AppleSang/ntu-checker (kho riêng tư)
 
-| Vai trò | Họ và tên | MSSV | Lớp | Phân công chính |
-|---|---|---|---|---|
-| | Nguyễn Anh Sang | 68132819 | 68.CNTT-CLC | |
-| Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Giao diện, responsive |
-| Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Dữ liệu, mã QR, kiểm thử |
-| Thành viên | [Họ và tên] | [MSSV] | [Lớp] | Tài liệu, minh chứng, báo cáo |
+## 2. Ý tưởng và sản phẩm
 
-> Thay các ô `[Họ và tên]`, `[MSSV]`, `[Lớp]`, `[Tên nhóm]`, `[Tên giảng viên]`, `[Mã học phần]`, `[Email liên hệ]` bằng thông tin thật trước khi nộp. Không tự bịa thông tin nhóm.
+NTU-Event gom các hoạt động ngoại khóa được công khai trên NTU Connections về một bảng tin dễ đọc trên máy tính và điện thoại. Sản phẩm hiện tại gồm:
 
-## 2. Ý tưởng
+- **Bảng tin sự kiện:** thẻ hiển thị tiêu đề, thời gian, địa điểm, đơn vị tổ chức, nhóm, trạng thái và liên kết nguồn; ảnh đi qua proxy `/api/thumb`.
+- **Tìm kiếm và lọc:** tìm kiếm không dấu, lọc theo nhóm và trạng thái; trạng thái rỗng ẩn thanh công cụ.
+- **Chi tiết và nguồn:** mở/thu gọn bằng bàn phím, giữ liên kết về bài đăng gốc.
+- **Cập nhật và cảnh báo đồng bộ:** footer ghi “Cập nhật lần cuối”; khi dữ liệu cũ hoặc phiên hết hạn, logo có aura vàng và bấm logo mở toast cảnh báo 10 giây.
+- **Trợ lý hỏi đáp:** `POST /api/ask` gọi Gemini phía máy chủ, chỉ trả lời từ dữ liệu feed, kèm nguồn và giới hạn đầu vào.
+- **Trang thông tin:** Hoạt động, FAQ, Pháp lý.
 
-Sinh viên NTU thường phải theo dõi nhiều nơi để biết hoạt động ngoại khóa: bảng tin NTU Connections, fanpage khoa/CLB, nhóm chat, email. Thông tin nằm rải rác nên dễ bỏ lỡ deadline, nhầm địa điểm hoặc không biết mã điểm danh.
+Backend chạy trên Vercel, đọc feed đã được GitHub Actions làm mới mỗi giờ vào Upstash Redis; đăng nhập NTU bằng Playwright/CAS. Không đưa mật khẩu, TGC, token hay OTP vào mã công khai.
 
-**NTU-Event** gom các bài đăng sự kiện **công khai trên NTU Connections** về một bảng tin thống nhất. Mỗi sự kiện có:
+## 3. Báo cáo và tài liệu
 
-- tên, thời gian, địa điểm, đơn vị tổ chức;
-- liên kết về bài đăng gốc;
-- mã QR check-in/check-out để thao tác điểm danh nhanh.
+- `BAO_CAO.html` — nguồn báo cáo đồ án; `BAO_CAO.pdf` và `BAO_CAO.docx` là bản xuất.
+- `KIEM_THU.md` — kết quả kiểm thử bản giới thiệu tĩnh và sản phẩm hiện tại.
+- `PROMPT_LOG.md` — nhật ký prompt tiêu biểu.
+- `AI_USE_STATEMENT.md` — tuyên bố sử dụng AI.
+- `TAI_LIEU_THAM_KHAO.md` — nguồn tham khảo.
+- `minh-chung/` — mã kiểm thử, kết quả JSON và ảnh minh chứng.
+- `screenshots/` — ảnh chụp giao diện và kịch bản kiểm thử.
 
-Website trong thư mục này là **bản giới thiệu tĩnh** dùng dữ liệu mẫu. Sản phẩm thật chạy tại Vercel và lấy feed công khai từ NTU Connections; website giới thiệu không gọi API, không thu thập dữ liệu người xem.
-
-## 3. Sản phẩm
-
-- **Website giới thiệu:** `do_an/website/index.html`
-- **Bảng tin mẫu:** 6 sự kiện mô phỏng, có tìm kiếm, lọc theo nhóm, xem chi tiết và mở mã QR.
-- **Mã QR:** minh họa luồng check-in/check-out; QR chứa mã sự kiện và trạng thái, không chứa thông tin cá nhân.
-- **Sản phẩm thật:** https://ntu-checker-delta.vercel.app/
-
-### Giới hạn của bản giới thiệu
-
-- Toàn bộ sự kiện trong `website/` là **dữ liệu mẫu**, không phải lịch thật của NTU.
-- Nút “Mô phỏng quét QR” chỉ minh họa luồng điểm danh; không ghi danh, không gửi dữ liệu lên server.
-- Website không có đăng nhập, không có API key, không lưu thông tin cá nhân.
-- Sản phẩm thật cần đăng nhập NTU để lấy dữ liệu; phần đó nằm ngoài website giới thiệu tĩnh.
-
-## 4. Cách chạy
+## 4. Kiểm thử và xuất báo cáo
 
 ```powershell
-cd do_an/website
-node serve.mjs
-# mở http://127.0.0.1:8090/
+# Terminal 1: frontend + API local (xem hướng dẫn ở README gốc)
+npm start
+npm run frontend
+
+# Terminal 2
+npm.cmd test                              # 8 bộ kiểm thử
+node do_an/minh-chung/test-truong-hop.mjs # 5 kịch bản, 60/60 kiểm tra
+node do_an/minh-chung/build-pdf.mjs       # xuất lại do_an/BAO_CAO.pdf
 ```
 
-Kiểm thử giao diện:
+Kịch bản hiện tại dùng dữ liệu mẫu `DEMO001`–`DEMO003` và API giả lập cục bộ; local không có `GEMINI_API_KEY` nên phần đánh giá trợ lý AI chỉ là mock 20/20. Trên production, `/api/status` trả 200 nhưng `/api/feed` trả 403 `BOT_DETECTED` khi trình duyệt tự động truy cập.
 
-```powershell
-# từ thư mục gốc repo
-node do_an/minh-chung/test-ui.mjs
-```
+## 5. Giới hạn đã ghi trong báo cáo
 
-Máy cần Node.js >= 20.12 và Chrome/Chromium cho Playwright. Kết quả mới nhất nằm ở `do_an/minh-chung/ket-qua-kiem-tra.json`.
-
-## 5. Cấu trúc
-
-```text
-do_an/
-├─ website/
-│  ├─ index.html                 # trang giới thiệu + bảng tin mẫu + modal QR
-│  ├─ assets/app.js              # tìm kiếm, lọc, chi tiết, QR, thông báo mô phỏng
-│  ├─ assets/styles.css          # giao diện responsive
-│  ├─ assets/qrcode-generator.js # thư viện QR MIT (Kazuhiko Arase)
-│  ├─ assets/fonts/              # Be Vietnam Pro, self-host
-│  ├─ assets/img/                # logo, SVG nhóm vẽ, ảnh chụp sản phẩm
-│  └─ serve.mjs                  # static server local
-├─ data/
-│  ├─ tieu-chi.csv               # tiêu chí đưa sự kiện công khai vào bảng tin
-│  ├─ vi-du-kiem-chung.csv       # 6 sự kiện mẫu khớp website
-│  └─ README.md
-├─ minh-chung/
-│  ├─ test-ui.mjs                # kiểm thử Playwright
-│  ├─ ket-qua-kiem-tra.json      # kết quả kiểm thử mới nhất
-│  ├─ capture.mjs                # chụp ảnh minh chứng
-│  └─ build-pdf.mjs              # xuất báo cáo PDF
-├─ screenshots/                  # ảnh desktop/mobile/bảng tin/QR
-├─ README.md
-├─ KIEM_THU.md
-├─ THIET_KE.md
-├─ PROMPT_LOG.md
-├─ AI_USE_STATEMENT.md
-├─ TAI_LIEU_THAM_KHAO.md
-├─ CHECKLIST_NOP_BAI.md
-├─ BAO_CAO.html
-└─ BAO_CAO.pdf
-```
-
-## 6. Đối chiếu yêu cầu đề tài
-
-| Yêu cầu | Đáp ứng |
-|---|---|
-| Website có ít nhất 4 phần: vấn đề, giải pháp, chức năng, nhóm/liên hệ | 8 phần trong `main`: hero, nguyên tắc, vấn đề, cách hoạt động, bảng tin mẫu, tính năng, minh chứng, nhóm; footer liên hệ |
-| Có thể chạy hoặc link triển khai | Chạy local bằng `serve.mjs`; sản phẩm thật tại Vercel |
-| Dùng AI hỗ trợ HTML/CSS/JS nhưng nhóm đọc và chỉnh sửa | Có; xem `AI_USE_STATEMENT.md` và `PROMPT_LOG.md` |
-| Kiểm tra desktop và mobile; sửa ít nhất 3 vấn đề giao diện/khả dụng | Đã kiểm tra 1440×900 và 390×844; các lỗi được ghi ở `KIEM_THU.md` |
-| Hình ảnh có nguồn hoặc ghi rõ do AI tạo | Logo NTU, ảnh chụp sản phẩm, SVG nhóm vẽ; không dùng ảnh AI/stock |
-| Không đưa API key hoặc thông tin tài khoản thật vào mã công khai | Website tĩnh không có API, không có `.env`, không có dữ liệu cá nhân |
-| README kèm sản phẩm | File này |
-| Prompt Log tối thiểu 6 prompt | 8 prompt trong `PROMPT_LOG.md` |
-| AI Use Statement | `AI_USE_STATEMENT.md` |
-| Ít nhất 5 nguồn, trong đó ≥2 nguồn chính thức/học thuật | 8 nguồn trong `TAI_LIEU_THAM_KHAO.md` |
-
-## 7. Dữ liệu
-
-- `data/tieu-chi.csv`: 7 tiêu chí để một sự kiện công khai được đưa vào bảng tin.
-- `data/vi-du-kiem-chung.csv`: 6 sự kiện mẫu khớp với thẻ trên website.
-- Cả hai file dùng UTF-8 **có BOM** để Excel trên Windows hiển thị đúng tiếng Việt.
-- Không có tên, số điện thoại, email hay mã sinh viên của người khác trong dữ liệu.
-- Các mã `DEMO-*` chỉ dùng cho bản mô phỏng.
-
-## 8. Kiểm thử
-
-Xem `KIEM_THU.md` để đọc 20 trường hợp kiểm thử và kết quả thật. Tóm tắt lần chạy mới nhất:
-
-- `pass: true`, `failures: []`.
-- 8 phần trong `main`, 6 thẻ sự kiện mẫu.
-- Tìm kiếm, lọc, xóa lọc, xem chi tiết, mở QR, đổi check-in/check-out, mô phỏng quét QR và deep link đều hoạt động.
-- Không tràn ngang ở desktop 1440×900 và mobile 390×844.
-- Menu mobile mở/đóng được; hộp thoại QR nằm trong viewport.
-- `consoleErrors: []`, `failedRequests: []`.
-
-## 9. AI
-
-- AI được dùng ở 2 giai đoạn: (1) coding agent hỗ trợ ý tưởng, cấu trúc, HTML/CSS/JS; (2) review agent độc lập rà soát UX/khả dụng.
-- Nhóm đọc, chạy thử và chỉnh sửa mã; không dán nguyên văn kết quả AI.
-- Ba lần thử tạo ảnh AI không đạt nên nhóm không dùng ảnh AI; hình minh họa là SVG do nhóm vẽ.
-- Chi tiết: `AI_USE_STATEMENT.md`, `PROMPT_LOG.md`.
-
-## 10. Nguồn tham khảo
-
-Xem `TAI_LIEU_THAM_KHAO.md` — 8 nguồn, gồm NTU Connections, website NTU, W3C WCAG, MDN, Denso Wave QR, arXiv và web.dev.
-
-## 11. Liên hệ
-
-- GitHub công khai: https://github.com/AppleSang
-- Email liên hệ: sang.na.68cntt@ntu.edu.vn
-- Sản phẩm: https://ntu-checker-delta.vercel.app/
-
-> Trước khi nộp: điền đủ thông tin nhóm, cấp quyền kho private cho giảng viên, chạy lại kiểm thử và xuất lại PDF nếu có sửa bìa.
+- Số liệu 30/30, 60/60, 20/20 là kết quả chạy thật trong môi trường mô phỏng cục bộ; không đại diện cho dữ liệu production thật.
+- Chưa có phản hồi từ người dùng thật; chưa đánh giá được Gemini thật trên production vì thiếu key cục bộ và BotID chặn truy cập tự động.
+- Cache feed local cũ ghi ngày 05/12/2026; không công bố là dữ liệu hiện tại.
+- Sản phẩm không thay thế kênh thông tin chính thức của Trường Đại học Nha Trang.

@@ -29,6 +29,7 @@ function setFooterUpdated(value) {
 }
 let feedUpdatedValue = null;
 let latestRefreshStatus = null;
+let syncWarningMessage = '';
 function updateSyncWarning(updatedAt, refresh) {
   if (updatedAt !== undefined) feedUpdatedValue = updatedAt;
   if (refresh !== undefined) latestRefreshStatus = refresh;
@@ -47,7 +48,24 @@ function updateSyncWarning(updatedAt, refresh) {
     message = 'Bảng tin chưa được cập nhật trong hơn 2 giờ qua. Thông tin có thể đã thay đổi.';
   }
   warning.textContent = message;
-  warning.hidden = !message;
+  warning.hidden = true;
+  syncWarningMessage = message;
+  if (!brandMark) return;
+  const active = Boolean(message);
+  brandMark.classList.toggle('is-sync-warning', active);
+  if (active) {
+    brandMark.setAttribute('role', 'button');
+    brandMark.setAttribute('tabindex', '0');
+    brandMark.setAttribute('aria-label', 'Cảnh báo đồng bộ: bấm để xem chi tiết');
+  } else {
+    brandMark.removeAttribute('role');
+    brandMark.removeAttribute('tabindex');
+    brandMark.removeAttribute('aria-label');
+  }
+}
+function showSyncWarningToast() {
+  if (!syncWarningMessage) return;
+  toast(syncWarningMessage, 'warning', { duration: 10000, force: true });
 }
 function brandSubSlides() {
   const formatted = formatFooterUpdated(feedUpdatedValue);
@@ -143,6 +161,7 @@ const feed = document.getElementById('feed');
 const starfield = document.getElementById('starfield');
 const footerQueue = document.getElementById('footerQueue');
 const footerUpdated = document.getElementById('footerUpdated');
+const brandMark = document.getElementById('brandMark');
 const brandSub = document.querySelector('.brand-sub');
 const brandSubBase = brandSub ? brandSub.textContent.trim() || 'Hoạt động ngoại khóa' : 'Hoạt động ngoại khóa';
 let brandSubStep = 0;
@@ -164,6 +183,14 @@ const loadingScreen = document.getElementById('loadingScreen');
 const loadingTip = document.getElementById('loadingTip');
 const loadingStatus = document.getElementById('loadingStatus');
 const toasts = document.getElementById('toasts');
+if (brandMark) {
+  brandMark.addEventListener('click', showSyncWarningToast);
+  brandMark.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    showSyncWarningToast();
+  });
+}
 const qrModal = document.getElementById('qrModal');
 const qrModalImg = document.getElementById('qrModalImg');
 const qrModalLink = document.getElementById('qrModalLink');
@@ -663,14 +690,15 @@ function toast(message, type, options) {
 
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
-  const iconName = kind === 'success' ? 'check' : kind === 'error' ? 'alert' : 'sparkles';
+  const iconName = kind === 'success' ? 'check' : kind === 'error' || kind === 'warning' ? 'alert' : 'sparkles';
   el.innerHTML = '<span class="toast-icon">' + icon(iconName) + '</span><span class="toast-text"></span>';
   el.querySelector('.toast-text').textContent = message;
   toasts.appendChild(el);
   while (toasts.children.length > 4) toasts.firstElementChild.remove();
 
   requestAnimationFrame(() => el.classList.add('in'));
-  const timer = setTimeout(() => dismissToast(el), 4600);
+  const duration = Number(options && options.duration) || 4600;
+  const timer = setTimeout(() => dismissToast(el), duration);
   el.addEventListener('click', () => {
     clearTimeout(timer);
     dismissToast(el);

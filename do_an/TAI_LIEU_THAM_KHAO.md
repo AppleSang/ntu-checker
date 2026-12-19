@@ -23,11 +23,10 @@
 7. **Peng, S., Kalliamvakou, E., Cihon, P., & Demirer, M. (2023).** *The Impact of AI on Developer Productivity: Evidence from GitHub Copilot.* arXiv:2302.06590 (bài báo học thuật).
    https://arxiv.org/abs/2302.06590
 
-8. **ISO/IEC 18004:2015** — *Information technology — Automatic identification and data capture techniques — QR Code bar code symbology specification* (chuẩn QR Code).
-   https://www.iso.org/standard/62021.html
 
 ## Ghi chú về nguồn dữ liệu
 
-- Sáu sự kiện trong `data/vi-du-kiem-chung.csv` và trên website là **dữ liệu mẫu do nhóm tự tạo**, không phải bài đăng thật trên NTU Connections.
-- Website không lấy dữ liệu trực tiếp từ NTU Connections ở bản tĩnh; sản phẩm thật dùng feed công khai tại `https://ntu-checker-delta.vercel.app/`.
+- Sáu sự kiện trong `data/vi-du-kiem-chung.csv` và bản giới thiệu tĩnh `do_an/website/` là **dữ liệu mẫu tự tạo**, không phải bài đăng thật trên NTU Connections; đây là minh chứng lịch sử, không phải sản phẩm hiện tại.
+- Sản phẩm hiện tại `https://ntu-event.anhsang.qzz.io/` đọc feed qua API cùng miền; backend lấy hoạt động công khai trên NTU Connections bằng luồng đăng nhập riêng ở máy chủ/GitHub Actions, không đưa mật khẩu, TGC, token hay OTP ra frontend.
+- Kịch bản `do_an/minh-chung/test-truong-hop.mjs` chạy frontend thật tại local với dữ liệu mẫu `DEMO001`–`DEMO003` và API giả lập bằng Playwright; phản hồi chatbot là mock, không phải Gemini thật. Kiểm tra production ngày 18/12/2026: `/api/status` trả 200 nhưng `/api/feed` trả 403 `BOT_DETECTED` với trình duyệt tự động.
 - Không sử dụng tên, số điện thoại, email hoặc thông tin cá nhân của người tổ chức trong dữ liệu mẫu.

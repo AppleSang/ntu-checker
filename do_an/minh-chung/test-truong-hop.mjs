@@ -218,22 +218,33 @@ try {
     });
     await waitForCards(page, 2);
     await page.waitForFunction(() => {
-      const warning = document.getElementById('syncWarning');
-      return warning && !warning.hidden && warning.textContent.includes('Lần đồng bộ gần nhất gặp lỗi');
+      const brand = document.getElementById('brandMark');
+      return brand && brand.classList.contains('is-sync-warning');
     }, { timeout: 10000 });
     const state = await page.evaluate(() => ({
-      warningHidden: document.getElementById('syncWarning')?.hidden,
-      warningText: document.getElementById('syncWarning')?.textContent || '',
+      warningHidden: document.getElementById('syncWarning')?.hidden === true,
+      brandWarning: document.getElementById('brandMark')?.classList.contains('is-sync-warning'),
+      brandAnimation: getComputedStyle(document.getElementById('brandMark')).animationName,
+      brandLabel: document.getElementById('brandMark')?.getAttribute('aria-label') || '',
       footerUpdated: document.getElementById('footerUpdated')?.textContent || '',
       cards: document.querySelectorAll('#grid .card').length,
     }));
-    check('stale.warningVisible', state.warningHidden === false);
-    check('stale.warningMessage', state.warningText.includes(staleMessage) && state.warningText.includes('Dữ liệu hiển thị có thể chưa được cập nhật'), state.warningText);
+    check('stale.warningHidden', state.warningHidden);
+    check('stale.brandAura', state.brandWarning && state.brandAnimation.includes('brand-sync-pulse'), state.brandAnimation);
+    check('stale.brandLabel', state.brandLabel.includes('Cảnh báo đồng bộ'), state.brandLabel);
     check('stale.oldFooter', state.footerUpdated === `Cập nhật lần cuối: ${(() => { const p = vnParts(old); return `${pad(p.day)}/${pad(p.month)}-${pad(p.hour)}:${pad(p.minute)}`; })()}`, state.footerUpdated);
     check('stale.cardsStillVisible', state.cards === 2, state.cards);
+    await page.click('#brandMark');
+    await page.waitForSelector('.toast.warning .toast-text', { timeout: 3000 });
+    const toastText = await page.evaluate(() => document.querySelector('.toast.warning .toast-text')?.textContent || '');
+    check('stale.toastMessage', toastText.includes(staleMessage) && toastText.includes('Dữ liệu hiển thị có thể chưa được cập nhật'), toastText);
+    await shoot(page, 'truong-hop-du-lieu-het-han.png');
+    await page.waitForTimeout(5200);
+    check('stale.toastStays', await page.locator('.toast.warning').count() === 1);
+    await page.waitForTimeout(5200);
+    check('stale.toastGone', await page.locator('.toast.warning').count() === 0);
     check('stale.noPageErrors', pageErrors.length === 0, pageErrors);
     check('stale.noConsoleErrors', consoleErrors.length === 0, consoleErrors);
-    await shoot(page, 'truong-hop-du-lieu-het-han.png');
     await context.close();
   }
 
